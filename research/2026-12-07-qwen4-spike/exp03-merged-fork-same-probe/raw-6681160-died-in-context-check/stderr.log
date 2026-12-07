@@ -1,0 +1,66 @@
+[disk_budget][INFO]: VLM prompt cache disk budget: stage=provisional cap_gib=30.00
+[cache_store][INFO]: VLM prompt cache disk store: lifetime=model_load storage=temporary cleanup=model_unload_or_process_exit
+[context_fit][INFO]: Model context auto-fit: family=qwen4_moe_text max=1,048,576 fitted=1,033,216 working_set=77.76GiB reserve=3.00GiB baseline=30.33GiB full_kv=25640B/token prompt_inputs=4096B/token attention_coefficient=32B/context/step rotating_constant=0.00GiB rotating_per_step=0B steps=512:1,033,216
+[cache_store][INFO]: VLM prompt cache context target: configured=65,536 fitted=1,033,216 effective=1,033,216
+[coordinator][INFO]: Prompt cache restore: cached_tokens=0 uncached_tokens=6764 lifetime_efficiency=0.00%
+[model_kit][INFO]: Request prefill plan: prompt=6,765 cached=0 segments=512:6,765
+[cache_store][INFO]: VLM prompt cache disk usage: used_mib=5.6 cap_mib=30720.0 lifetime_evicted_mib=0.0 records=1 lifetime=model_load
+[model_kit][ERROR]: Encountered fatal exception in the backend generation thread: Traceback (most recent call last):
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/model_kit/batched_vision/model_kit.py", line 462, in _generate_with_exception_handling
+    self._generate()
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/model_kit/batched_vision/model_kit.py", line 801, in _generate
+    controller.step_generation()
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/model_kit/batched_vision/request_lifecycle.py", line 219, in step_generation
+    prompt_responses, generation_responses = state.batch_generator.next()
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/model_kit/batched_vision/batch_generator.py", line 1344, in next
+    return self._next()
+           ^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/model_kit/batched_vision/batch_generator.py", line 1382, in _next
+    self._prompt_batch.prompt_step()
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/model_kit/batched_vision/batch_generator.py", line 908, in prompt_step
+    self._meter.add(segment_start, take_final_hidden(output, added=True))
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/model_kit/batched_vision/context_check.py", line 88, in add
+    logits = self._project(block).reshape(block.shape[1], -1).astype(mx.float32)
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/011534169002/scratchpad/venv-upstream/lib/python3.11/site-packages/mlx/nn/layers/quantized.py", line 273, in __call__
+    x = mx.quantized_matmul(
+        ^^^^^^^^^^^^^^^^^^^^
+ValueError: [quantized_matmul] Last dimension of first input with shape (..., 8192) does not match the expanded quantized matrix (2048, 248320) computed from shape (248320,256) with group_size=64, bits=4 and transpose=true
+
+Traceback (most recent call last):
+  File "$HOME/src/lmk/research/2026-12-07-qwen4-spike/exp03-merged-fork-same-probe/../exp01-upstream-engine-standalone/spike.py", line 92, in <module>
+    text_a, ids_a = run("A-cold", tokens_a, 200)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/research/2026-12-07-qwen4-spike/exp03-merged-fork-same-probe/../exp01-upstream-engine-standalone/spike.py", line 56, in run
+    for result in create_generator(kit, tokens, prompt_progress_reporter=recorder, max_tokens=max_tokens, temp=0.0,
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/generate.py", line 821, in _batched_generation
+    yield from _batched_results(model_kit, stream, tokenizer, stop_string_processor, top_logprobs, request_id)
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/generate.py", line 835, in _batched_results
+    generation_result: BatchedGenerationResponse = next(stream)
+                                                   ^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/model_kit/batched_vision/model_kit.py", line 394, in _inner
+    raise response
+Exception: Encountered fatal exception in the backend generation thread: Traceback (most recent call last):
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/model_kit/batched_vision/model_kit.py", line 462, in _generate_with_exception_handling
+    self._generate()
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/model_kit/batched_vision/model_kit.py", line 801, in _generate
+    controller.step_generation()
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/model_kit/batched_vision/request_lifecycle.py", line 219, in step_generation
+    prompt_responses, generation_responses = state.batch_generator.next()
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/model_kit/batched_vision/batch_generator.py", line 1344, in next
+    return self._next()
+           ^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/model_kit/batched_vision/batch_generator.py", line 1382, in _next
+    self._prompt_batch.prompt_step()
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/model_kit/batched_vision/batch_generator.py", line 908, in prompt_step
+    self._meter.add(segment_start, take_final_hidden(output, added=True))
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/model_kit/batched_vision/context_check.py", line 88, in add
+    logits = self._project(block).reshape(block.shape[1], -1).astype(mx.float32)
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/011534169002/scratchpad/venv-upstream/lib/python3.11/site-packages/mlx/nn/layers/quantized.py", line 273, in __call__
+    x = mx.quantized_matmul(
+        ^^^^^^^^^^^^^^^^^^^^
+ValueError: [quantized_matmul] Last dimension of first input with shape (..., 8192) does not match the expanded quantized matrix (2048, 248320) computed from shape (248320,256) with group_size=64, bits=4 and transpose=true
+

@@ -1,7 +1,7 @@
 # lmk backlog —— 现在到哪了、还欠什么
 
 会变的东西放这里（`CLAUDE.md` 放不变的）。改了状态就回来改这份；条目做完就删，结论归到设计文档或 research。
-最后核对：2026-09-26。
+最后核对：2026-09-26（2026-12-07 只加了 Qwen4 一节，其余未重核）。
 
 ## 现在到哪了
 | 块 | 状态 | 出处 |
@@ -23,6 +23,28 @@
 测试：单测 214、跳过 8（`make test`，468ed98）。集成测试与真机验收的数字按功能分散记在各自 `research/` 里，不在此复述。
 
 
+
+## 2026-12-07 Qwen4-35B-A3B（分支 `qwen4` + fork 分支 `lmk-qwen4`，未合、未 push）
+- 取证 `research/2026-12-07-qwen4-spike/`（Q4-001..020，exp01–10）。lmstudio 4bit（32.2 GB）下一步首 token 0.24–0.31 秒，decode 69–70 tok/s，
+  加载后 30.3 GiB（M3 Ultra 96GB，单请求，贪心，≤6.9k token，单次）。
+- **第 1 段完成：fork 与上游 `bfe8e16` 合并**（merge，不是 rebase——我定的，待 owner 确认，Q4-015）。fork `lmk-qwen4` = `6681160` 合并 +
+  `c720f1e` 上下文校验认 Qwen4 的多流隐状态 + `19005d2` 投机校验接到 mlx-vlm 0.8.3 的 cache 事务（Q4-020）。`ENGINE_COMMIT` = `19005d2`。
+  27B 验收：`make test` 270 过、`make lint` 过、`make cache-compat` 过（不用升 `CACHE_FORMAT_VERSION`）；itest 缺省 10、thinking off 10、
+  mtp 12、dflash2 12、kv8+dflash2 12 全过；带草稿的 bench 行没变差（exp10）。
+- `19005d2` 上补齐（2026-12-07）：`make itest` 缺省 10 过、`make cache-compat` 过；`make install` 部署到 owner 机器（常驻 27B uncensored 4bit，
+  MTP 草稿，16-bit KV），照 agent 的样子三轮带 `tools` 的对话：工具调用正确，第二、三轮 3,171 / 3,238 token 来自 cache（0.8 秒 / 4.5 秒），
+  起草接受 193/249（78%，三个请求全带 tools）。
+- **欠**：kv8 单独的 itest 在钩子修好后没重跑（kv8+dflash2 那轮覆盖了同一个测试）；kv8+草稿与 DFlash 的 bench。
+- **要 owner 做**：push fork 分支（`lmk-qwen4`，或把 `lmk` ff 过去）之后 CI / install.sh 才拿得到这个 hash。
+- 下一段（未开工）：lmk 接线——力度档 `off`/`xhigh`、`thinking: false` 与 `reasoning_effort` 冲突的启动校验、`TestedModel` 条目与实测内存、
+  然后进表门槛（itest 开关各 5/5、三个 agent 任务、带 tools 的请求、`lmk bench`、模型页）。
+- 等 owner 定：第一版是否 16-bit KV、不带草稿器；1M 窗口怎么标；用户文本里的字面 `<think>` 变控制 token（Q4-006）算拦路还是写进 Known issues；
+  Qwen4 的 prefill 块（512 读得慢 16–19%，对输出质量两边都没有证据，Q4-019）；要不要把"放大 1e-6 扰动"报给 mlx-vlm 上游。
+- **TODO（owner 2026-12-07 要求记入）：Qwen4 把 ~1e-6 的扰动放大约 10^5 倍，是不是 bug、在哪**（Q4-019）。已排除分块代码与我们的合并；
+  没分开的三种可能：mlx-vlm 的 Qwen4 实现、4-bit 量化、模型本性。区分实验：exp09 的加噪声探针换到 8-bit 或未量化权重（下载约 40 / 70 GB）；
+  还敏感就对 PyTorch 参考实现——参考不敏感 = mlx-vlm 的 bug，报上游；也敏感 = 写进 Known issues。上架前要有结论（输出随块大小 / cache 命中 / KV 精度漂移）。
+- 本机留下的东西：HF cache 里的 `lmstudio-community/Qwen4-35B-A3B-MLX-4bit`（32 GB）；引擎 worktree `.engine/mlx-engine-qwen4`；
+  exp01 用的上游引擎树与 venv 在会话临时目录，重启可能没了，重建方法在 exp01 的 `run.sh` 头部。
 
 ## 2026-11-01 prefill 块 512（分支 `prefill-chunk`，待合）与 sink-mask 修复（已合 main）
 - 裁决 `docs/design/2026-11-01-prefill-chunk.md`；取证 `research/2026-11-01-sink-mask-review/`（SMR-001..013，exp01–05）。

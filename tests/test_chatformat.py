@@ -53,6 +53,9 @@ def test_template_kwargs_reach_the_chat_template_on_every_render():
 
     class Tok:
         chat_template = ""
+
+        def get_vocab(self):   # mlx-lm falls back to the vocabulary when the template names no tool format
+            return {}
         calls = []
 
         def apply_chat_template(self, messages, **kw):
@@ -136,6 +139,9 @@ def test_qwen_leaves_tool_results_in_openai_shape():
 class _WordTokenizer:
     """One id per whitespace word; the markers are single ids as in Qwen's vocabulary."""
     chat_template = "{% if x %}<think>{% endif %}"
+
+    def get_vocab(self):
+        return {}
     VOCAB = {"<|im_start|>": 1, "<|im_end|>": 2, "assistant": 3, "user": 4, "system": 5}
 
     def encode(self, text, add_special_tokens=False):

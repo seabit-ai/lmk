@@ -1,0 +1,21 @@
+[cache_store][INFO]: VLM prompt cache disk store disabled
+[context_fit][INFO]: Model context auto-fit: family=qwen4_moe_text max=1,048,576 fitted=1,033,216 working_set=77.76GiB reserve=3.00GiB baseline=30.33GiB full_kv=25640B/token prompt_inputs=4096B/token attention_coefficient=32B/context/step rotating_constant=0.00GiB rotating_per_step=0B steps=8192:163,328,2048:500,224,1024:762,368,512:1,033,216
+[cache_store][INFO]: VLM prompt cache context target: configured=65,536 fitted=1,033,216 effective=1,033,216
+[coordinator][INFO]: Prompt cache restore: cached_tokens=0 uncached_tokens=1464 lifetime_efficiency=0.00%
+[model_kit][INFO]: Request prefill plan: prompt=1,465 cached=0 segments=8192:1,465
+[coordinator][INFO]: Prompt cache restore: cached_tokens=0 uncached_tokens=6764 lifetime_efficiency=0.00%
+[model_kit][INFO]: Request prefill plan: prompt=6,765 cached=0 segments=8192:6,765
+[cache_store][INFO]: VLM prompt cache disk store disabled
+[context_fit][INFO]: Model context auto-fit: family=qwen4_moe_text max=1,048,576 fitted=1,033,216 working_set=77.76GiB reserve=3.00GiB baseline=30.33GiB full_kv=25640B/token prompt_inputs=4096B/token attention_coefficient=32B/context/step rotating_constant=0.00GiB rotating_per_step=0B steps=4096:296,448,2048:500,224,1024:762,368,512:1,033,216
+[cache_store][INFO]: VLM prompt cache context target: configured=65,536 fitted=1,033,216 effective=1,033,216
+[coordinator][INFO]: Prompt cache restore: cached_tokens=0 uncached_tokens=1464 lifetime_efficiency=0.00%
+[model_kit][INFO]: Request prefill plan: prompt=1,465 cached=0 segments=4096:1,465
+[coordinator][INFO]: Prompt cache restore: cached_tokens=0 uncached_tokens=6764 lifetime_efficiency=0.00%
+[model_kit][INFO]: Request prefill plan: prompt=6,765 cached=0 segments=4096:6,765
+[cache_store][INFO]: VLM prompt cache disk store disabled
+[context_fit][INFO]: Model context auto-fit: family=qwen4_moe_text max=1,048,576 fitted=1,033,216 working_set=77.76GiB reserve=3.00GiB baseline=30.33GiB full_kv=25640B/token prompt_inputs=4096B/token attention_coefficient=32B/context/step rotating_constant=0.00GiB rotating_per_step=0B steps=2048:500,224,1024:762,368,512:1,033,216
+[cache_store][INFO]: VLM prompt cache context target: configured=65,536 fitted=1,033,216 effective=1,033,216
+[coordinator][INFO]: Prompt cache restore: cached_tokens=0 uncached_tokens=1464 lifetime_efficiency=0.00%
+[model_kit][INFO]: Request prefill plan: prompt=1,465 cached=0 segments=2048:1,465
+[coordinator][INFO]: Prompt cache restore: cached_tokens=0 uncached_tokens=6764 lifetime_efficiency=0.00%
+[model_kit][INFO]: Request prefill plan: prompt=6,765 cached=0 segments=2048:6,765

@@ -1,0 +1,13 @@
+qwen4-35b-a3b
+  prompt  1465 tok  chunk 8192: top 'The' p=1.0000  second p=0.0032  TV vs 8192 = 0.0000
+  prompt  1465 tok  chunk 4096: top 'The' p=1.0000  second p=0.0032  TV vs 8192 = 0.0000
+  prompt  1465 tok  chunk 2048: top 'The' p=1.0000  second p=0.0032  TV vs 8192 = 0.0000
+  prompt  6765 tok  chunk 8192: top 'The' p=1.0000  second p=0.0076  TV vs 8192 = 0.0000
+  prompt  6765 tok  chunk 4096: top 'The' p=1.0000  second p=0.0076  TV vs 8192 = 0.0000
+  prompt  6765 tok  chunk 2048: top 'The' p=1.0000  second p=0.0012  TV vs 8192 = 0.0077
+[model_kit][INFO]: Request prefill plan: prompt=1,465 cached=0 segments=8192:1,465
+[model_kit][INFO]: Request prefill plan: prompt=6,765 cached=0 segments=8192:6,765
+[model_kit][INFO]: Request prefill plan: prompt=1,465 cached=0 segments=4096:1,465
+[model_kit][INFO]: Request prefill plan: prompt=6,765 cached=0 segments=4096:6,765
+[model_kit][INFO]: Request prefill plan: prompt=1,465 cached=0 segments=2048:1,465
+[model_kit][INFO]: Request prefill plan: prompt=6,765 cached=0 segments=2048:6,765
