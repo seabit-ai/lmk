@@ -1,0 +1,6 @@
+lmk 4bc7b20 engine 19005d2 Mon Dec  7 15:07:02 PST 2026
+300000 done 15:12:48:   model      6a3a6ed7b4200b658fb10b690d869272e93cb598 · text, image in · 1,033,216 tokens (asked for 1,048,576; lowered to fit this Mac's memory)
+  memory     pressure: normal · 50% of 96.0 GB free · lmk holds 41.6 GB
+  requests   answering 0 of 1 · waiting 0 of 4 · tokens in memory 0 of 1,860,602
+ 45G	/tmp/lmk-exp14-ghmH/cache
+done Mon Dec  7 15:12:49 PST 2026

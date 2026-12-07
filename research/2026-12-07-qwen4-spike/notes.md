@@ -378,6 +378,14 @@ the planted code word and a follow-up answered right at each size, lmk holding 3
 The follow-up's first token came after 0.75 s / 1.5 s / 7.4 s with all but ~250 tokens from the cache. Nothing past
 324k has been run: the table's 1,033k on a 96 GB Mac is the engine's arithmetic, tested to a third of it.
 
+## Q4-024 The 7 s after a 324k prompt are the state coming back from disk; the first time is twice as slow
+From the server's own request lines (exp13, exp14): `restoreMs` is 0.27 s at 31k, 0.97 s at 107k (110–117k tok/s),
+and 6.2–6.5 s at 324k on the step right after the read (50k tok/s) — with or without the cache directory filling
+up. The same 324k state restored again one step later took 3.4 s (96k tok/s). The rest of the wait (reading the
+~250 new tokens, the first token) is 0.45–0.9 s at every size. The engine does not keep a finished conversation in
+memory, so every step pays the restore; that it grows with length is by design, the doubled first restore is
+unexplained.
+
 ## Experiments
 
 - [exp01-upstream-engine-standalone](exp01-upstream-engine-standalone/README.md) — loads,
@@ -397,6 +405,7 @@ The follow-up's first token came after 0.75 s / 1.5 s / 7.4 s with all but ~250 
 - [exp11-lmk-as-is-on-qwen4](exp11-lmk-as-is-on-qwen4/README.md) — today's lmk on Qwen4 under nine config spellings: five start and hold an agent conversation, four are refused cleanly with unhelpful wording.
 - [exp12-listing-gate](exp12-listing-gate/README.md) — itest on/off 10 of 10, agent tasks 5/5 at four effort levels, bench identical across them.
 - [exp13-long-prompts](exp13-long-prompts/README.md) — 31k / 107k / 324k tokens: reads at 1,351 → 1,031 tok/s, answers right, next step 0.75 s → 7.4 s.
+- [exp14-restore-at-324k](exp14-restore-at-324k/README.md) — no eviction, still 6.2 s to restore on the first follow-up; 3.4 s on the second.
 
 ## Decision log
 
