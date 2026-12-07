@@ -24,7 +24,7 @@
 
 
 
-## 2026-12-07 Qwen4-35B-A3B（分支 `qwen4` + fork 分支 `lmk-qwen4`，未合、未 push）
+## 2026-12-07 Qwen4-35B-A3B（引擎升级已合 main `e6124b6`，fork `lmk` = `19005d2`，push 归 owner；进表在分支 `qwen4-wiring`，未合）
 - 取证 `research/2026-12-07-qwen4-spike/`（Q4-001..020，exp01–10）。lmstudio 4bit（32.2 GB）下一步首 token 0.24–0.31 秒，decode 69–70 tok/s，
   加载后 30.3 GiB（M3 Ultra 96GB，单请求，贪心，≤6.9k token，单次）。
 - **第 1 段完成：fork 与上游 `bfe8e16` 合并**（merge，不是 rebase——我定的，待 owner 确认，Q4-015）。fork `lmk-qwen4` = `6681160` 合并 +
@@ -46,7 +46,7 @@
 - 欠：Qwen4 的质量评测（对 27B、各力度）；324k 第二步 7.4 秒花在哪；kv8 / 草稿 / 并发；`presence_penalty`。
 - **TODO（owner 2026-12-07 要求记入）：Qwen4 把 ~1e-6 的扰动放大约 10^5 倍，是不是 bug、在哪**（Q4-019）。已排除分块代码与我们的合并；
   没分开的三种可能：mlx-vlm 的 Qwen4 实现、4-bit 量化、模型本性。区分实验：exp09 的加噪声探针换到 8-bit 或未量化权重（下载约 40 / 70 GB）；
-  还敏感就对 PyTorch 参考实现——参考不敏感 = mlx-vlm 的 bug，报上游；也敏感 = 写进 Known issues。上架前要有结论（输出随块大小 / cache 命中 / KV 精度漂移）。
+  还敏感就对 PyTorch 参考实现——参考不敏感 = mlx-vlm 的 bug，报上游；也敏感 = 写进 Known issues。现在页上按"原因未明"写着；这条是否拦上架由 owner 定（输出随块大小 / cache 命中 / KV 精度漂移）。
 - 本机留下的东西：HF cache 里的 `lmstudio-community/Qwen4-35B-A3B-MLX-4bit`（32 GB）；引擎 worktree `.engine/mlx-engine-qwen4`；
   exp01 用的上游引擎树与 venv 在会话临时目录，重启可能没了，重建方法在 exp01 的 `run.sh` 头部。
 
