@@ -69,6 +69,9 @@ class Engine(Protocol):
     def reasoning_effort(self) -> Optional[str]:
         """The configured model.reasoning_effort, None when the template's own default applies."""
         ...
+    def reasoning_effort_levels(self) -> tuple[list[str], Optional[str]]:
+        """(the effort levels this model's template takes, its default); ([], None) when it has none."""
+        return [], None
     def preflight(self, prompt_text: str, images_b64: Optional[list[str]] = None) -> Preflight: ...
     def token_budget(self) -> Optional[int]: ...
     def gpu_memory_bytes(self) -> int: ...
@@ -158,6 +161,9 @@ class MlxEngine:
 
     def reasoning_effort(self) -> Optional[str]:
         return self._effort
+
+    def reasoning_effort_levels(self) -> tuple[list[str], Optional[str]]:
+        return self._format.effort_levels()
 
     def chat_format(self) -> ChatFormat:
         return self._format
@@ -314,8 +320,10 @@ class FakeEngine:
                  prefill_steps: Optional[list[int]] = None, modalities: Optional[list[str]] = None,
                  cache: Optional[dict] = None, token_budget: Optional[int] = None, gpu_bytes: int = 0,
                  sampling_defaults: Optional[dict] = None, thinking: bool = True,
-                 reasoning_effort: Optional[str] = None, draft: Optional[dict] = None):
+                 reasoning_effort: Optional[str] = None, draft: Optional[dict] = None,
+                 effort_levels: tuple[list[str], Optional[str]] = ([], None)):
         self._model = model
+        self._effort_levels = effort_levels
         self._sampling_defaults = sampling_defaults or {}
         self._thinking = thinking
         self._effort = reasoning_effort
@@ -357,6 +365,9 @@ class FakeEngine:
 
     def reasoning_effort(self) -> Optional[str]:
         return self._effort
+
+    def reasoning_effort_levels(self) -> tuple[list[str], Optional[str]]:
+        return self._effort_levels
 
     def draft_stats(self) -> Optional[dict]:
         return self._draft

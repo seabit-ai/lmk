@@ -91,7 +91,9 @@ def serve() -> int:
     except Exception as e:  # noqa: BLE001 - the template raises its own exception type
         said = " with ".join(f"model.{key}: {str(value).lower() if isinstance(value, bool) else value}" for key, value in
                              (("thinking", cfg.model.thinking), ("reasoning_effort", cfg.model.reasoning_effort)) if value is not None)
-        log.error("LmkConfigInvalid", f"this model does not accept {said or 'its own thinking defaults'} — its chat template says: {e}",
+        levels, _ = engine.reasoning_effort_levels()
+        takes = f" With thinking as set, model.reasoning_effort takes: {' / '.join(levels)}." if levels else ""
+        log.error("LmkConfigInvalid", f"this model does not accept {said or 'its own thinking defaults'} — its chat template says: {e}{takes}",
                   path=str(config_path()), templateKwargs=cfg.model.template_kwargs())
         engine.close()
         return EXIT_WILL_NOT_FIX_ITSELF

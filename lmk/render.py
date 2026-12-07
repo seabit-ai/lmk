@@ -141,8 +141,15 @@ def model_settings(model: dict) -> str:
     """The switches a user can set, each stated even when off: a reader must be able to tell
     'off' from 'this lmk does not have it' (explicit over short). `model` is the status document's."""
     thinking = "on" if model.get("thinking") else "off"
-    if model.get("reasoning_effort"):
-        thinking += f" (effort {model['reasoning_effort']})"
+    effort, levels = model.get("reasoning_effort"), model.get("reasoning_effort_levels") or []
+    if model.get("thinking") and effort and levels:
+        # the level, where it came from, and what else this model takes: nobody should need the model card to
+        # learn that levels exist (owner, 2026-12-07: "hard to find and hard to config")
+        others = " / ".join(level for level in levels if level != effort)
+        source = "set in config" if model.get("reasoning_effort_set") else "the model's default"
+        thinking += f", effort {effort} ({source}" + (f"; model.reasoning_effort also takes {others})" if others else ")")
+    elif effort:
+        thinking += f" (effort {effort})"
     speculative = "on" if model.get("speculative_decoding") else "off"
     if model.get("speculative_decoding") and model.get("draft_kind"):
         speculative += f" ({model['draft_kind']}" + _head_from(model.get("draft_weights")) + ")"

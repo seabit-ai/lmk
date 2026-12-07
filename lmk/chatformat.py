@@ -105,6 +105,11 @@ PLAIN = Dialect(name="plain", think_open=None, think_close=None, thinking_defaul
                 for_template=lambda messages: [_for_template(m) for m in messages])
 
 
+# The words chat templates use for reasoning effort, weakest first: the candidates effort_levels() tries.
+# Seen in templates: Qwen3.8 low / medium / xhigh, Qwen4 low / high / xhigh; minimal and max are OpenAI's and others'.
+EFFORT_WORDS = ("minimal", "low", "medium", "high", "xhigh", "max")
+
+
 def dialect_for_template(chat_template: Optional[str]) -> Dialect:
     text = chat_template or ""
     if "<|channel>thought" in text:
@@ -124,6 +129,7 @@ class TemplateChatFormat:
 
         self._tokenizer = tokenizer
         self._template_kwargs = dict(template_kwargs or {})
+        self._effort_levels: Optional[tuple[list[str], Optional[str]]] = None
         template = getattr(tokenizer, "chat_template", None)
         parser_type = _infer_tool_parser(tokenizer)  # reads the template, then falls back to the vocabulary
         self._parser = importlib.import_module(f"mlx_lm.tool_parsers.{parser_type}") if parser_type else None
@@ -143,6 +149,29 @@ class TemplateChatFormat:
 
     def starts_in_reasoning(self, prompt_text):
         return self.dialect.starts_in_reasoning(prompt_text)
+
+    def effort_levels(self) -> tuple[list[str], Optional[str]]:
+        """(the reasoning_effort words this template takes, the one it uses when given none), asked of the
+        template itself by rendering a probe with each candidate — every family names its levels differently
+        (Qwen3.8 low / medium / xhigh, Qwen4 low / high / xhigh) and the user should not have to look them up.
+        ([], None) when the template ignores the setting, or refuses every level next to this thinking setting."""
+        if self._effort_levels is None:
+            base = {k: v for k, v in self._template_kwargs.items() if k != "reasoning_effort"}
+            probe = self.dialect.for_template([{"role": "user", "content": "probe"}])
+
+            def rendered(**kwargs) -> Optional[str]:
+                try:
+                    return self._tokenizer.apply_chat_template(probe, tools=None, tokenize=False,
+                                                               add_generation_prompt=True, **base, **kwargs)
+                except Exception:  # noqa: BLE001 - a template refuses a word with its own exception type
+                    return None
+            by_word = {word: text for word in EFFORT_WORDS if (text := rendered(reasoning_effort=word)) is not None}
+            if len(set(by_word.values())) < 2 and len(by_word) != 1:   # all alike: the template never reads it
+                by_word = {}
+            plain = rendered()
+            default = next((word for word, text in by_word.items() if text == plain), None)
+            self._effort_levels = (list(by_word), default)
+        return self._effort_levels
 
     def assistant_token_indices(self, tokens: list[int]) -> Optional[list[int]]:
         """Indices of the tokens inside the model's own turns (after `<|im_start|>assistant`, through `<|im_end|>`),

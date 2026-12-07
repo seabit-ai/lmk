@@ -170,3 +170,38 @@ def test_a_family_without_turn_markers_names_no_tokens():
         chat_template = "{{ messages }}"
 
     assert TemplateChatFormat(Plain()).assistant_token_indices(_ids("a b c")) is None
+
+
+class _EffortTokenizer:
+    """A template that knows some effort words, refuses the rest, and has a default — like Qwen4's."""
+    chat_template = "<think>"
+
+    def __init__(self, levels, default, refuses_next_to_thinking_off=False):
+        self.levels, self.default, self.strict = levels, default, refuses_next_to_thinking_off
+
+    def get_vocab(self):
+        return {}
+
+    def apply_chat_template(self, messages, reasoning_effort=None, enable_thinking=True, **kw):
+        if reasoning_effort is not None and (reasoning_effort not in self.levels or (self.strict and not enable_thinking)):
+            raise ValueError(f"Unexpected reasoning effort {reasoning_effort}")
+        return f"effort={reasoning_effort or self.default} think={enable_thinking}"
+
+
+def test_the_effort_levels_and_the_default_are_asked_of_the_template():
+    from lmk.chatformat import TemplateChatFormat
+    fmt = TemplateChatFormat(_EffortTokenizer(("low", "high", "xhigh"), "high"), {"reasoning_effort": "low"})
+    assert fmt.effort_levels() == (["low", "high", "xhigh"], "high")      # whatever the config set, the default is the template's
+    fmt = TemplateChatFormat(_EffortTokenizer(("low", "medium", "xhigh"), "xhigh"))
+    assert fmt.effort_levels() == (["low", "medium", "xhigh"], "xhigh")
+    # thinking off on a template that then refuses every level: there is nothing to set
+    fmt = TemplateChatFormat(_EffortTokenizer(("low", "high"), "high", refuses_next_to_thinking_off=True), {"enable_thinking": False})
+    assert fmt.effort_levels() == ([], None)
+
+
+def test_a_template_that_ignores_reasoning_effort_has_no_levels():
+    class Ignores(_EffortTokenizer):
+        def apply_chat_template(self, messages, **kw):
+            return "the same prompt whatever the effort"
+    from lmk.chatformat import TemplateChatFormat
+    assert TemplateChatFormat(Ignores((), None)).effort_levels() == ([], None)
