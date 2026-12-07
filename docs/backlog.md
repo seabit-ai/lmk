@@ -31,8 +31,10 @@
   `c720f1e` 上下文校验认 Qwen4 的多流隐状态 + `19005d2` 投机校验接到 mlx-vlm 0.8.3 的 cache 事务（Q4-020）。`ENGINE_COMMIT` = `19005d2`。
   27B 验收：`make test` 270 过、`make lint` 过、`make cache-compat` 过（不用升 `CACHE_FORMAT_VERSION`）；itest 缺省 10、thinking off 10、
   mtp 12、dflash2 12、kv8+dflash2 12 全过；带草稿的 bench 行没变差（exp10）。
-- **欠**：`19005d2` 上没重跑的——缺省 / thinking-off / kv8 单独的 itest（改动只碰投机路径，c720f1e 上跑过）、`make cache-compat`；
-  kv8+草稿与 DFlash 的 bench；真机 `make install` 照用户的样子跑（要重启常驻服务，没做）。
+- `19005d2` 上补齐（2026-12-07）：`make itest` 缺省 10 过、`make cache-compat` 过；`make install` 部署到 owner 机器（常驻 27B uncensored 4bit，
+  MTP 草稿，16-bit KV），照 agent 的样子三轮带 `tools` 的对话：工具调用正确，第二、三轮 3,171 / 3,238 token 来自 cache（0.8 秒 / 4.5 秒），
+  起草接受 193/249（78%，三个请求全带 tools）。
+- **欠**：kv8 单独的 itest 在钩子修好后没重跑（kv8+dflash2 那轮覆盖了同一个测试）；kv8+草稿与 DFlash 的 bench。
 - **要 owner 做**：push fork 分支（`lmk-qwen4`，或把 `lmk` ff 过去）之后 CI / install.sh 才拿得到这个 hash。
 - 下一段（未开工）：lmk 接线——力度档 `off`/`xhigh`、`thinking: false` 与 `reasoning_effort` 冲突的启动校验、`TestedModel` 条目与实测内存、
   然后进表门槛（itest 开关各 5/5、三个 agent 任务、带 tools 的请求、`lmk bench`、模型页）。
