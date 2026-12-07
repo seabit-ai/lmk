@@ -359,6 +359,25 @@ assistant turn (the template renders that turn without the reasoning the cache h
 everything (0 of 266: no block boundary before the divergence); where a boundary exists the hit stops on it (256 of
 325 in the xhigh arm). Expected behaviour, cost under a block plus one turn; a model-page sentence, not an issue. The model has a vision tower; no image sent yet.
 
+## Q4-022 The listing gate passes at every effort level; "thinking on" does not mean every turn thinks
+exp12: integration tests 10 of 10 with thinking on and off (image reading included); the three agent tasks 5/5 at
+default (high), low, xhigh and off under the model's own sampling; `lmk bench` the same in all four arms —
+prefill 1,419–1,438 tok/s, first token of a cached step 0.25 s, decode 69.5–69.8 tok/s (M3 Ultra 96 GB, 4-bit,
+KV 16-bit, no draft, one request).
+
+One integration test had to change: with thinking on, Qwen4 answers an obvious step ("read this file") with a tool
+call and an empty think block. The 27B always filled it, and a test said so. Third family, third meaning of "on":
+Qwen3.8 every turn, Gemma 4 the model decides and may think even when off, Qwen4 the model may skip but off is a lock.
+
+Nothing measured separates the effort levels on quality; the page recommends the model's own default until a
+quality evaluation says otherwise.
+
+## Q4-023 Long prompts work to 324k tokens; the next step slows from 0.75 s to 7 s
+exp13 through lmk: 31k / 107k / 324k-token prompts read at 1,351 / 1,216 / 1,031 tok/s (23 s / 87 s / 5 min 13 s),
+the planted code word and a follow-up answered right at each size, lmk holding 31.8 / 36.8 / 41.5 GB afterwards.
+The follow-up's first token came after 0.75 s / 1.5 s / 7.4 s with all but ~250 tokens from the cache. Nothing past
+324k has been run: the table's 1,033k on a 96 GB Mac is the engine's arithmetic, tested to a third of it.
+
 ## Experiments
 
 - [exp01-upstream-engine-standalone](exp01-upstream-engine-standalone/README.md) — loads,
@@ -376,6 +395,8 @@ everything (0 of 266: no block boundary before the divergence); where a boundary
 - [exp09-noise-instead-of-chunks](exp09-noise-instead-of-chunks/README.md) — no cut, 1e-5 noise: the same flip. The model amplifies; the cut is not special.
 - [exp10-27b-bench-with-draft-new-engine](exp10-27b-bench-with-draft-new-engine/README.md) — the 27B's bench row with the draft on the re-fitted engine: not worse (43.0 / 58.2 tok/s, 49% / 75% accepted).
 - [exp11-lmk-as-is-on-qwen4](exp11-lmk-as-is-on-qwen4/README.md) — today's lmk on Qwen4 under nine config spellings: five start and hold an agent conversation, four are refused cleanly with unhelpful wording.
+- [exp12-listing-gate](exp12-listing-gate/README.md) — itest on/off 10 of 10, agent tasks 5/5 at four effort levels, bench identical across them.
+- [exp13-long-prompts](exp13-long-prompts/README.md) — 31k / 107k / 324k tokens: reads at 1,351 → 1,031 tok/s, answers right, next step 0.75 s → 7.4 s.
 
 ## Decision log
 

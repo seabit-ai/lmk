@@ -114,6 +114,12 @@ TESTED_MODELS: dict[str, TestedModel] = {
         thinking="off by default; same as the 26B-A4B",
         good_for="Gemma at the 27B's size; slower, shorter ctx",
         fit=MemoryFit(17.15, 81920, 10752, 64, 0.78, 819200), speed=Speed(252, 26_000, 33.0)),
+    # fit: the engine's own figures at load (exp11 serve logs, family qwen4_moe_text); speed: exp12, default arm
+    "qwen4-35b-a3b-4bit": TestedModel(
+        repo="lmstudio-community/Qwen4-35B-A3B-MLX-4bit", size_gb=32.2, max_context=1_048_576, images=True,
+        thinking="on by default at effort `high`; `low` / `xhigh` by `reasoning_effort`, `thinking: false` for none",
+        good_for="fast reader, long ctx; MoE, 3B active — 32 GB of weights",
+        fit=MemoryFit(30.33, 25640, 4096, 32, measured_context_on_96gb=1_033_216), speed=Speed(1_424, 98_000, 69.7)),
 }
 DEFAULT_MODEL_NAME = "qwen3.8-27b-4bit"
 

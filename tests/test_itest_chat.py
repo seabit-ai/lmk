@@ -63,8 +63,9 @@ def test_tool_call_round_trip(server):
     assert call["function"]["name"] == "file_read"
     args = json.loads(call["function"]["arguments"])
     assert args["path"] == "notes.md" and args.get("max_lines", 20) == 20  # an integer, not "20"
-    if server.engine.chat_format().dialect.prompt_decides_thinking:      # Qwen: the prompt settles it either way
-        assert bool(first["reasoning"]) == server.engine.thinking_enabled()
+    if server.engine.chat_format().dialect.prompt_decides_thinking and not server.engine.thinking_enabled():
+        assert not first["reasoning"]      # Qwen: the prompt closes the think block, off is a lock
+    # on is not "every turn thinks": Qwen4 closes the block at once before an obvious tool call (Q4-022);
     # Gemma: the model decides per turn whatever the setting says (exp05 F1, F3) — nothing to assert
     assert "think>" not in first["content"] and "<|channel>" not in first["content"]
 

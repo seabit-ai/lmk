@@ -36,10 +36,14 @@
   起草接受 193/249（78%，三个请求全带 tools）。
 - **欠**：kv8 单独的 itest 在钩子修好后没重跑（kv8+dflash2 那轮覆盖了同一个测试）；kv8+草稿与 DFlash 的 bench。
 - **要 owner 做**：push fork 分支（`lmk-qwen4`，或把 `lmk` ff 过去）之后 CI / install.sh 才拿得到这个 hash。
-- 下一段（未开工）：lmk 接线——力度档 `off`/`xhigh`、`thinking: false` 与 `reasoning_effort` 冲突的启动校验、`TestedModel` 条目与实测内存、
-  然后进表门槛（itest 开关各 5/5、三个 agent 任务、带 tools 的请求、`lmk bench`、模型页）。
-- 等 owner 定：第一版是否 16-bit KV、不带草稿器；1M 窗口怎么标；用户文本里的字面 `<think>` 变控制 token（Q4-006）算拦路还是写进 Known issues；
-  Qwen4 的 prefill 块（512 读得慢 16–19%，对输出质量两边都没有证据，Q4-019）；要不要把"放大 1e-6 扰动"报给 mlx-vlm 上游。
+- **第 2 段：Qwen4 进表，分支 `qwen4-wiring`，未合**（Q4-021..023，exp11–13）。已做：`lmk status` 显示在用的力度、来源、该模型的其它档（向模板问出来的，
+  27B 同样受益）；`reasoning_effort: off` 与冲突组合的报错说人话；`TestedModel` `qwen4-35b-a3b-4bit` + `docs/models/qwen4-35b-a3b-4bit.md` + README 表 +
+  bench 行。门槛（exp12）：itest 思考开/关各 10 过；三个 agent 任务在 high/low/xhigh/off 各 5/5（缺省采样）；bench 四档一致（1,424 / 首 token 0.25 s / 69.7）。
+  长 prompt（exp13）：31k / 107k / 324k 读得动、答得对，下一步 0.75 / 1.5 / 7.4 秒。真机：临时 home 里按名字 `lmk pull` + serve + status + 任务 2 轮。
+  `make test` 272 过、`make lint` 过。**没做**：`make install` 把常驻服务换成 Qwen4（常驻是 27B，换不换是 owner 的事）；19005d2 之后没再跑 27B 的 itest（本分支只动了 lmk 侧）。
+- 我定的、等 owner 过目：推荐配置 = 模型缺省（`high`），因为没有质量评测能分出档位；关思考只有 `thinking: false` 一种写法；1M 窗口照引擎公式写 1,033k 并在页上标"实测到 324k"；
+  字面 `<think>` 与"数值放大"都写进 Known issues 而不拦上架；第一版 16-bit KV、无草稿。
+- 欠：Qwen4 的质量评测（对 27B、各力度）；324k 第二步 7.4 秒花在哪；kv8 / 草稿 / 并发；`presence_penalty`。
 - **TODO（owner 2026-12-07 要求记入）：Qwen4 把 ~1e-6 的扰动放大约 10^5 倍，是不是 bug、在哪**（Q4-019）。已排除分块代码与我们的合并；
   没分开的三种可能：mlx-vlm 的 Qwen4 实现、4-bit 量化、模型本性。区分实验：exp09 的加噪声探针换到 8-bit 或未量化权重（下载约 40 / 70 GB）；
   还敏感就对 PyTorch 参考实现——参考不敏感 = mlx-vlm 的 bug，报上游；也敏感 = 写进 Known issues。上架前要有结论（输出随块大小 / cache 命中 / KV 精度漂移）。

@@ -1,0 +1,12 @@
+lmk 7cd8031 engine 19005d2 Mon Dec  7 14:09:20 PST 2026
+itest default: 1 failed, 9 passed, 3 skipped, 272 deselected, 1 warning in 159.86s (0:02:39)
+itest off: 10 passed, 3 skipped, 272 deselected, 1 warning in 79.90s (0:01:19)
+default tasks: {"rounds": 5, "t1": 5, "t2": 5, "t3": 5}
+default bench exit 0
+low tasks: {"rounds": 5, "t1": 5, "t2": 5, "t3": 5}
+low bench exit 0
+xhigh tasks: {"rounds": 5, "t1": 5, "t2": 5, "t3": 5}
+xhigh bench exit 0
+off tasks: {"rounds": 5, "t1": 5, "t2": 5, "t3": 5}
+off bench exit 0
+done Mon Dec  7 14:17:11 PST 2026

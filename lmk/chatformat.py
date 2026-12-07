@@ -33,8 +33,9 @@ class Dialect:
     think_open: Optional[str]
     think_close: Optional[str]
     thinking_default: bool                       # with no enable_thinking passed, does the template turn thinking on?
-    prompt_decides_thinking: bool                # Qwen: the prompt opens or closes the think block, so on = every turn
-                                                 # thinks and off = none does. Gemma: the prompt only hints; the model
+    prompt_decides_thinking: bool                # Qwen: the prompt opens or closes the think block, so off = no turn
+                                                 # thinks; on = the block is open (Qwen3.8 always fills it, Qwen4 may
+                                                 # close it at once, Q4-022). Gemma: the prompt only hints; the model
                                                  # decides per turn either way (exp05 F1, F3).
     starts_in_reasoning: Callable[[str], bool]   # does the rendered prompt end inside a think block?
     for_template: Callable[[list[dict]], list[dict]]   # OpenAI wire messages → what this template iterates over

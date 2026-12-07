@@ -1,0 +1,6 @@
+{"size": 30000, "step": 1, "first_s": 23.29, "total_s": 23.8, "prompt": 31470, "cached": 0, "completion": 26, "tok_s": 1351, "answer": "MAGPIE-30000", "right": true}
+{"size": 30000, "step": 2, "first_s": 0.75, "total_s": 1.75, "prompt": 31505, "cached": 31232, "completion": 51, "answer": "The back office", "right": true}
+{"size": 100000, "step": 1, "first_s": 87.31, "total_s": 88.25, "prompt": 107219, "cached": 1024, "completion": 39, "tok_s": 1216, "answer": "MAGPIE-100000", "right": true}
+{"size": 100000, "step": 2, "first_s": 1.52, "total_s": 4.02, "prompt": 107255, "cached": 107008, "completion": 100, "answer": "Line 12 names the **back office** (Crate 95028, 15 boxes of glass beads, checked", "right": true}
+{"size": 300000, "step": 1, "first_s": 313.16, "total_s": 315.5, "prompt": 324019, "cached": 1024, "completion": 57, "tok_s": 1031, "answer": "MAGPIE-300000", "right": true}
+{"size": 300000, "step": 2, "first_s": 7.43, "total_s": 11.19, "prompt": 324055, "cached": 323840, "completion": 86, "answer": "Line 12 names the **back office** (where Crate 95028 sits).", "right": true}
