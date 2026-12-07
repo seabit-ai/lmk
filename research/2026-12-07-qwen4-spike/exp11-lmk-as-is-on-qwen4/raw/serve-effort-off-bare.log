@@ -1,0 +1,1 @@
+{"time_ms": 1796680574458, "level": "ERROR", "event": "LmkConfigInvalid", "msg": "model.reasoning_effort must be a word the model's chat template knows, such as low / medium / xhigh", "path": "/tmp/lmk-exp11-E7zj/config.yaml"}

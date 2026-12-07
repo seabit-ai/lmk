@@ -84,11 +84,14 @@ def serve() -> int:
                        kv_cache_bits=cfg.model.kv_cache_bits, draft_path=draft_path, draft_kind=draft_kind, draft_weights=draft_weights,
                        draft_tokens=cfg.model.draft_tokens)
     try:
-        # a value the template rejects (Qwen3.8 accepts exactly xhigh / medium / low for reasoning_effort)
+        # a value the template rejects (Qwen3.8 accepts exactly xhigh / medium / low for reasoning_effort; Qwen4
+        # xhigh / high / low, and no effort at all next to thinking: false)
         # must stop the start with a clean exit, not the first request with a 500 — and not a restart loop
         engine.chat_format().render([{"role": "user", "content": "probe"}], None)
     except Exception as e:  # noqa: BLE001 - the template raises its own exception type
-        log.error("LmkConfigInvalid", f"the model's chat template rejects model.thinking / model.reasoning_effort: {e}",
+        said = " with ".join(f"model.{key}: {str(value).lower() if isinstance(value, bool) else value}" for key, value in
+                             (("thinking", cfg.model.thinking), ("reasoning_effort", cfg.model.reasoning_effort)) if value is not None)
+        log.error("LmkConfigInvalid", f"this model does not accept {said or 'its own thinking defaults'} — its chat template says: {e}",
                   path=str(config_path()), templateKwargs=cfg.model.template_kwargs())
         engine.close()
         return EXIT_WILL_NOT_FIX_ITSELF

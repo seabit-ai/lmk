@@ -341,6 +341,22 @@ cache through a hook that assumed dense keys; a quantized cache's keys are tuple
 research hold no kv8 run, so this test had likely never met 8-bit KV. Hook fixed; it passes in the kv8 + dflash2
 run. Not rerun: kv8 alone after the hook fix.
 
+## Q4-021 Today's lmk already serves Qwen4; what a user trips on is the thinking settings
+exp11, lmk e6124b6 with `model.path` at the lmstudio 4-bit build: default / `low` / `xhigh` / `thinking: false` all
+start in about 20 s and hold a three-step tool conversation (reasoning split out, tool calls parsed 10 of 10,
+next steps found in the cache). Automatic KV precision picked 16-bit on 96 GB. What went wrong was all wording:
+`reasoning_effort: off` (bare — YAML makes it `false`) was refused with a sentence that names Qwen3.8's levels;
+quoted, the template complained about an `enable_thinking=true` the user never wrote; and `lmk status` on the
+default says "thinking on" with no hint that the level is `high` or that others exist.
+
+Changed on branch `qwen4-wiring`: `reasoning_effort: off` in either spelling is refused with "write
+`thinking: false`"; a combination the template rejects is reported in the config's own words before the template's
+sentence. One way to say off (mine, for the owner to confirm): accepting `off` as an effort would make two
+spellings of the same switch.
+
+Open from exp11: a client that does not send `reasoning_content` back lost the whole cached prefix on the next step
+at ~270 tokens (0 of 266); not measured at conversation size. The model has a vision tower; no image sent yet.
+
 ## Experiments
 
 - [exp01-upstream-engine-standalone](exp01-upstream-engine-standalone/README.md) — loads,
@@ -357,6 +373,7 @@ run. Not rerun: kv8 alone after the hook fix.
 - [exp08-float32-activations](exp08-float32-activations/README.md) — float32: early layers exact, output still flips at 512.
 - [exp09-noise-instead-of-chunks](exp09-noise-instead-of-chunks/README.md) — no cut, 1e-5 noise: the same flip. The model amplifies; the cut is not special.
 - [exp10-27b-bench-with-draft-new-engine](exp10-27b-bench-with-draft-new-engine/README.md) — the 27B's bench row with the draft on the re-fitted engine: not worse (43.0 / 58.2 tok/s, 49% / 75% accepted).
+- [exp11-lmk-as-is-on-qwen4](exp11-lmk-as-is-on-qwen4/README.md) — today's lmk on Qwen4 under nine config spellings: five start and hold an agent conversation, four are refused cleanly with unhelpful wording.
 
 ## Decision log
 

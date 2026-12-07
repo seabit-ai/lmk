@@ -68,7 +68,7 @@ class ModelConfig:
     source: ModelSource
     context_length: Optional[int]  # None: the model's own maximum
     thinking: Optional[bool]       # None: the template's default (Qwen: on). False: the model answers without thinking
-    reasoning_effort: Optional[str]  # for templates that know it (Qwen3.8: low / medium / xhigh); None: the template's default
+    reasoning_effort: Optional[str]  # for templates that know it (Qwen3.8: low / medium / xhigh; Qwen4: low / high / xhigh); None: the template's default
     kv_cache_bits: int = 16        # 16 = the model's own precision; 8 / 4 quantize the KV cache (more context, same memory)
     kv_cache_bits_auto: bool = False  # not set in config.yaml: chosen by this Mac's memory (models.auto_kv_cache_bits)
     speculative_decoding: bool = False  # draft tokens and let the model check them; needs the draft lmk up fetched
@@ -176,8 +176,12 @@ def load_config(path: Optional[Path] = None) -> LmkConfig:
     if thinking is not None and not isinstance(thinking, bool):
         raise ConfigError("model.thinking must be true or false")
     effort = model.get("reasoning_effort")
+    if effort is False or (isinstance(effort, str) and effort.lower() == "off"):
+        # YAML reads a bare `off` as false. Qwen4 calls no-thinking an effort level; its template refuses
+        # "off" unless enable_thinking is false too (exp11), so lmk has one way to say it
+        raise ConfigError("model.reasoning_effort: off — to answer without thinking write `thinking: false` and remove the reasoning_effort line")
     if effort is not None and (not isinstance(effort, str) or not effort):
-        raise ConfigError("model.reasoning_effort must be a word the model's chat template knows, such as low / medium / xhigh")
+        raise ConfigError("model.reasoning_effort must be one of the effort levels on the model's page, such as low / high / xhigh")
     kv_bits = model.get("kv_cache_bits")
     kv_bits_auto = kv_bits is None or kv_bits == "auto"
     if kv_bits_auto:

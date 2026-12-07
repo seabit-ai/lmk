@@ -1,0 +1,25 @@
+lmk e6124b6 engine 19005d2 model 6a3a6ed7b4200b658fb10b690d869272e93cb598 Mon Dec  7 13:54:16 PST 2026
+=== default 13:54:16
+default: up after 22s
+default: probe exit 0
+=== low 13:54:50
+low: up after 18s
+low: probe exit 0
+=== xhigh 13:55:13
+xhigh: up after 18s
+xhigh: probe exit 0
+=== thinking-false 13:55:51
+thinking-false: up after 18s
+thinking-false: probe exit 0
+=== effort-off-bare 13:56:14
+effort-off-bare: did not come up, exit code 0
+=== effort-off-quoted 13:56:16
+effort-off-quoted: did not come up, exit code 0
+=== false-plus-low 13:56:32
+false-plus-low: did not come up, exit code 0
+=== medium 13:56:49
+medium: did not come up, exit code 0
+=== kv-auto 13:57:05
+kv-auto: up after 18s
+kv-auto: probe exit 0
+done Mon Dec  7 13:57:35 PST 2026
