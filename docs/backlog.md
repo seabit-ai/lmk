@@ -1,7 +1,7 @@
 # lmk backlog —— 现在到哪了、还欠什么
 
 会变的东西放这里（`CLAUDE.md` 放不变的）。改了状态就回来改这份；条目做完就删，结论归到设计文档或 research。
-最后核对：2026-09-26。
+最后核对：2026-09-26（2026-12-07 只加了 Qwen4 一节，其余未重核）。
 
 ## 现在到哪了
 | 块 | 状态 | 出处 |
@@ -23,6 +23,13 @@
 测试：单测 214、跳过 8（`make test`，468ed98）。集成测试与真机验收的数字按功能分散记在各自 `research/` 里，不在此复述。
 
 
+
+## 2026-12-07 Qwen4-35B-A3B（分支 `qwen4`，只有调研，未合）
+- 取证 `research/2026-12-07-qwen4-spike/`（Q4-001..014，exp01）。结论：上游 mlx-engine `bfe8e16` 已支持；lmstudio 4bit（32.2 GB）在上游引擎上
+  能跑，下一步首 token 0.24–0.31 秒，decode 69–70 tok/s，加载后 30.3 GiB（M3 Ultra 96GB，单请求，贪心，≤6.9k token，单次）。
+- **我们钉的引擎加载不了它**。路径（Q4-014）：fork 的 24 个 commit rebase 到上游（7 个文件冲突，mlx-vlm 0.6.16 → 0.8.3）→ lmk 接线 → 进表门槛。**未开工，等 owner 的 go。**
+- 等 owner 定：第一版是否 16-bit KV、不带草稿器；1M 窗口怎么标；用户文本里的字面 `<think>` 变控制 token（Q4-006）算拦路还是写进 Known issues。
+- 本机留下的东西：HF cache 里的 `lmstudio-community/Qwen4-35B-A3B-MLX-4bit`（32 GB）；exp01 用的上游引擎树与 venv 在会话临时目录，重启可能没了，重建方法在 exp01 的 `run.sh` 头部。
 
 ## 2026-11-01 prefill 块 512（分支 `prefill-chunk`，待合）与 sink-mask 修复（已合 main）
 - 裁决 `docs/design/2026-11-01-prefill-chunk.md`；取证 `research/2026-11-01-sink-mask-review/`（SMR-001..013，exp01–05）。

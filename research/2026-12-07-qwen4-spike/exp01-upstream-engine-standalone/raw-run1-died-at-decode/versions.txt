@@ -1,0 +1,8 @@
+huggingface_hub==2.6.0
+mlx==0.32.5
+mlx-audio==0.6.10
+mlx-lm @ git+https://github.com/ml-explore/mlx-lm.git@87b7b583a697537aa68f47130b40884700b5f55f
+mlx-metal==0.32.5
+mlx-vlm @ git+https://github.com/Neywa-Labs/mlx-vlm.git@d3effe6db7dbb16747529738b985709da36b864f
+tokenizers==0.23.3
+transformers==5.26.0
