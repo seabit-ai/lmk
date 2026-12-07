@@ -1,0 +1,14 @@
+qwen3.8-27b
+  prompt  1478 tok  chunk 2048: top 'The' p=1.0000  second p=0.0002  TV vs 2048 = 0.0000
+  prompt  1478 tok  chunk 1024: top 'The' p=1.0000  second p=0.0002  TV vs 2048 = 0.0001
+  prompt  1478 tok  chunk  512: top 'The' p=1.0000  second p=0.0002  TV vs 2048 = 0.0001
+  prompt  6778 tok  chunk 2048: top 'The' p=1.0000  second p=0.0000  TV vs 2048 = 0.0000
+  prompt  6778 tok  chunk 1024: top 'The' p=1.0000  second p=0.0000  TV vs 2048 = 0.0000
+  prompt  6778 tok  chunk  512: top 'The' p=1.0000  second p=0.0000  TV vs 2048 = 0.0000
+qwen4-35b-a3b
+  prompt  1465 tok  chunk 2048: top 'The' p=1.0000  second p=0.0032  TV vs 2048 = 0.0000
+  prompt  1465 tok  chunk 1024: top 'The' p=1.0000  second p=0.0010  TV vs 2048 = 0.0039
+  prompt  1465 tok  chunk  512: top 'The' p=1.0000  second p=0.0235  TV vs 2048 = 0.0241
+  prompt  6765 tok  chunk 2048: top 'The' p=1.0000  second p=0.0012  TV vs 2048 = 0.0000
+  prompt  6765 tok  chunk 1024: top 'The' p=0.8825  second p=0.1194  TV vs 2048 = 0.1218
+  prompt  6765 tok  chunk  512: top '</think>' p=0.5353  second p=0.4724  TV vs 2048 = 0.5373

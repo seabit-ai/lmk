@@ -125,7 +125,7 @@ class TemplateChatFormat:
         self._tokenizer = tokenizer
         self._template_kwargs = dict(template_kwargs or {})
         template = getattr(tokenizer, "chat_template", None)
-        parser_type = _infer_tool_parser(template)
+        parser_type = _infer_tool_parser(tokenizer)  # reads the template, then falls back to the vocabulary
         self._parser = importlib.import_module(f"mlx_lm.tool_parsers.{parser_type}") if parser_type else None
         self.tool_call_start = getattr(self._parser, "tool_call_start", None)
         self.tool_call_end = getattr(self._parser, "tool_call_end", None)

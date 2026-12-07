@@ -231,12 +231,75 @@ In order, with what is known about each:
    1M; whether the literal-`<think>` edge (Q4-006) blocks listing or goes on the
    model page as a known issue.
 
+## Q4-015 The fork is merged with upstream, not rebased
+
+Owner said "go" on 2026-12-07. Fork branch `lmk-qwen4` = `lmk` (`e863778`) merged with
+upstream `bfe8e16`: merge commit `6681160`, then `c720f1e`. Fifteen conflict hunks in
+seven files; what was kept on each is in the merge commit's message. Engine unit tests
+on the merge: the failure set is the union of the two parents' (59 failed + 5 errors,
+all of the kind that needs a model, the network or stdin), nothing new.
+
+Two things the merge taught that the trial merge (Q4-009) could not:
+
+- mlx-vlm fixed its own `RotatingKVCache.make_mask` between 0.6.16 and 0.8.3. Our
+  sink-mask patch still gives the same guarantees and is now redundant for the mlx-vlm
+  copy; the test's canary pins the fixed behaviour.
+- mlx-vlm's `_extend_cache` promotes a one-request cache with `cls.merge`, which
+  `QuantizedKVCache` does not have. The fork keeps its own promotion.
+
+## Q4-016 Our context check broke on Qwen4; fixed
+
+Unit tests could not see it (none holds a Qwen4 model). On the first real request the
+context check projected Qwen4's hidden state through `lm_head` and raised on shape:
+the state is four hyper-connection streams side by side. Fork `c720f1e` folds it with
+the model's own mixer first ([exp03](exp03-merged-fork-same-probe/README.md)).
+
+## Q4-017 The merged fork computes what upstream computes
+
+With the same prefill chunk (2,048), all seven generating steps of the probe give the
+same text on the fork as on upstream, token for token
+([exp04](exp04-fork-prefill-2048/README.md)). Speeds on the fork: decode 69.4–70.0
+tok/s, next step 0.26–0.32 s — as upstream.
+
+## Q4-018 On Qwen4 the prefill chunk changes the output; on the 27B it does not
+
+The fork's default chunk is 512 for every model (design `2026-11-01-prefill-chunk`),
+decided on the 27B for latency under concurrency. On Qwen4-35B-A3B 4-bit, first
+generated token, greedy, one request, M3 Ultra
+([exp05](exp05-first-token-vs-prefill-chunk/README.md),
+[exp06](exp06-unchunked-reference/README.md)):
+
+| prompt | chunk | distance of the top-10 distribution from the reference |
+|---|---|---|
+| 6,765 tokens | 4,096 | 0.000 (vs the prompt in one piece) |
+| 6,765 tokens | 2,048 | 0.008 (vs one piece) |
+| 6,765 tokens | 1,024 | 0.12 (vs 2,048) |
+| 6,765 tokens | 512 | 0.54 (vs 2,048) — the top token changes from `The` to `</think>` |
+| 1,465 tokens | 512 | 0.024 (vs 2,048) |
+| Qwen3.8-27B, either prompt | 1,024 or 512 | at most 0.0001 |
+
+Seen end to end in exp03: at 512 the model answered a 6.8k-token conversation without
+thinking where at 2,048 it thought for 99 tokens. 512 also read 16–19% slower (1,305
+against 1,547–1,604 tok/s).
+
+Failure scenario, concretely: an agent on Qwen4 through lmk with the fork's default
+chunk gets a model that reads its own long prompt differently from the way every other
+runtime runs it — not an error, a quieter and unmeasured loss of quality. So Qwen4
+must not ship at 512. Not established: why; whether upstream mlx-vlm knows; anything
+beyond one prompt and the first position; what two requests at once do.
+
 ## Experiments
 
 - [exp01-upstream-engine-standalone](exp01-upstream-engine-standalone/README.md) — loads,
   next step in 0.24–0.31 s, decode 69–70 tok/s; 6 of 8 expectations held.
 - [exp02-27b-same-probe](exp02-27b-same-probe/README.md) — the same script on Qwen3.8-27B 4-bit:
   334 tok/s read, 39.7 tok/s write, next step 0.63–0.84 s. Side-by-side table there.
+- [exp03-merged-fork-same-probe](exp03-merged-fork-same-probe/README.md) — the merged fork: context check
+  broke (fixed), then same speeds as upstream but different text at chunk 512.
+- [exp04-fork-prefill-2048](exp04-fork-prefill-2048/README.md) — fork at chunk 2,048: text identical to upstream.
+- [exp05-first-token-vs-prefill-chunk](exp05-first-token-vs-prefill-chunk/README.md) — chunk 512 moves Qwen4's
+  first token by 0.54 TV on a 6.8k prompt; the 27B by 0.0000.
+- [exp06-unchunked-reference](exp06-unchunked-reference/README.md) — against one piece: 2,048 is off by 0.008, 4,096 by 0.000.
 
 ## Decision log
 
@@ -246,3 +309,10 @@ In order, with what is known about each:
 - Rejected by me while planning the spike: building a venv with only mlx-vlm 0.8.3 and
   calling `mlx_vlm.generate`. It would have shown the model runs and nothing about the
   batched path or the checkpoint cache, which is the part lmk depends on.
+- 2026-12-07, owner: "go" on moving the fork onto upstream.
+- Mine, to be confirmed: **merge, not rebase.** Replaying 24 commits would re-resolve
+  the same files through intermediate states that were fitted to mlx-vlm 0.6.5 and
+  0.6.16 and are dead now; a merge resolves once against the final state, keeps every
+  feature commit as it was, and lets the fork's `lmk` branch fast-forward (no force
+  push). Rejected: rebase — a linear history, at the price above.
+
