@@ -316,6 +316,31 @@ What follows for lmk, and what does not:
 - Greedy text from Qwen4 is not comparable across configurations, runtimes or
   hardware; replay with the same configuration is exact (one piece twice: 0).
 
+## Q4-020 Speculative decoding broke on the merged engine; re-fitted onto mlx-vlm's cache transactions
+On c720f1e the 27B's integration tests with a draft loaded failed 11 of 12 (mtp, dflash2, kv8 + dflash2 alike;
+`raw/itest-27b-c720f1e/`), every one with `record_gdu() got an unexpected keyword argument 'cache'`. Without a draft
+they passed (default 10, thinking off 10; kv8 9 of 10, see below). The unit tests had not caught it: they drive the
+round with fake targets.
+
+Cause, read from mlx-vlm 0.8.3: the gated-delta layer's recurrent state now belongs to the cache
+(`gated_delta_update(..., cache=...)` → `cache.update_recurrent`, `cache.update_window`), and rollback is a
+transaction the caches keep (`speculative/cache_state.py`: `start_speculative_cache` → `commit(lengths)` / `abort()`).
+Our `GdnVerifyRecorder` monkeypatched the old function signature to collect what the old rollback read.
+
+Fix (fork `19005d2`): the verify block is still one plain batched forward — not `speculative_verify=True`, which is
+the token-by-token exact verifier we left in September (SPD-012) — now run inside `start_speculative_cache`. Every
+round closes its transaction: commit on the accepted prefix, full acceptance included (an open one leaves the caches
+recording), abort on any error. The recorder and its conv marking are deleted.
+
+After: mtp 12 passed, dflash2 12 passed, kv8 + dflash2 12 passed (`raw/itest-27b-19005d2/`); engine unit tests fail
+the same set as before the change; the 27B's bench row with the draft did not get worse (exp10: prose 43.0 tok/s at
+49% accepted, code 58.2 at 75%, against 41.2 / 48% and 54.9 / 74% on e863778).
+
+The one kv8 failure was lmk's own test: `test_the_context_check_sees_a_lost_or_wrong_context` zeroes a restored
+cache through a hook that assumed dense keys; a quantized cache's keys are tuples. The raw runs of the context-check
+research hold no kv8 run, so this test had likely never met 8-bit KV. Hook fixed; it passes in the kv8 + dflash2
+run. Not rerun: kv8 alone after the hook fix.
+
 ## Experiments
 
 - [exp01-upstream-engine-standalone](exp01-upstream-engine-standalone/README.md) — loads,
@@ -331,6 +356,7 @@ What follows for lmk, and what does not:
 - [exp07-which-layer-diverges](exp07-which-layer-diverges/README.md) — mlx-vlm only: starts at layer 0 at bf16-rounding size, grows smoothly.
 - [exp08-float32-activations](exp08-float32-activations/README.md) — float32: early layers exact, output still flips at 512.
 - [exp09-noise-instead-of-chunks](exp09-noise-instead-of-chunks/README.md) — no cut, 1e-5 noise: the same flip. The model amplifies; the cut is not special.
+- [exp10-27b-bench-with-draft-new-engine](exp10-27b-bench-with-draft-new-engine/README.md) — the 27B's bench row with the draft on the re-fitted engine: not worse (43.0 / 58.2 tok/s, 49% / 75% accepted).
 
 ## Decision log
 

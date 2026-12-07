@@ -24,12 +24,22 @@
 
 
 
-## 2026-12-07 Qwen4-35B-A3B（分支 `qwen4`，只有调研，未合）
-- 取证 `research/2026-12-07-qwen4-spike/`（Q4-001..014，exp01）。结论：上游 mlx-engine `bfe8e16` 已支持；lmstudio 4bit（32.2 GB）在上游引擎上
-  能跑，下一步首 token 0.24–0.31 秒，decode 69–70 tok/s，加载后 30.3 GiB（M3 Ultra 96GB，单请求，贪心，≤6.9k token，单次）。
-- **我们钉的引擎加载不了它**。路径（Q4-014）：fork 的 24 个 commit rebase 到上游（7 个文件冲突，mlx-vlm 0.6.16 → 0.8.3）→ lmk 接线 → 进表门槛。**未开工，等 owner 的 go。**
-- 等 owner 定：第一版是否 16-bit KV、不带草稿器；1M 窗口怎么标；用户文本里的字面 `<think>` 变控制 token（Q4-006）算拦路还是写进 Known issues。
-- 本机留下的东西：HF cache 里的 `lmstudio-community/Qwen4-35B-A3B-MLX-4bit`（32 GB）；exp01 用的上游引擎树与 venv 在会话临时目录，重启可能没了，重建方法在 exp01 的 `run.sh` 头部。
+## 2026-12-07 Qwen4-35B-A3B（分支 `qwen4` + fork 分支 `lmk-qwen4`，未合、未 push）
+- 取证 `research/2026-12-07-qwen4-spike/`（Q4-001..020，exp01–10）。lmstudio 4bit（32.2 GB）下一步首 token 0.24–0.31 秒，decode 69–70 tok/s，
+  加载后 30.3 GiB（M3 Ultra 96GB，单请求，贪心，≤6.9k token，单次）。
+- **第 1 段完成：fork 与上游 `bfe8e16` 合并**（merge，不是 rebase——我定的，待 owner 确认，Q4-015）。fork `lmk-qwen4` = `6681160` 合并 +
+  `c720f1e` 上下文校验认 Qwen4 的多流隐状态 + `19005d2` 投机校验接到 mlx-vlm 0.8.3 的 cache 事务（Q4-020）。`ENGINE_COMMIT` = `19005d2`。
+  27B 验收：`make test` 270 过、`make lint` 过、`make cache-compat` 过（不用升 `CACHE_FORMAT_VERSION`）；itest 缺省 10、thinking off 10、
+  mtp 12、dflash2 12、kv8+dflash2 12 全过；带草稿的 bench 行没变差（exp10）。
+- **欠**：`19005d2` 上没重跑的——缺省 / thinking-off / kv8 单独的 itest（改动只碰投机路径，c720f1e 上跑过）、`make cache-compat`；
+  kv8+草稿与 DFlash 的 bench；真机 `make install` 照用户的样子跑（要重启常驻服务，没做）。
+- **要 owner 做**：push fork 分支（`lmk-qwen4`，或把 `lmk` ff 过去）之后 CI / install.sh 才拿得到这个 hash。
+- 下一段（未开工）：lmk 接线——力度档 `off`/`xhigh`、`thinking: false` 与 `reasoning_effort` 冲突的启动校验、`TestedModel` 条目与实测内存、
+  然后进表门槛（itest 开关各 5/5、三个 agent 任务、带 tools 的请求、`lmk bench`、模型页）。
+- 等 owner 定：第一版是否 16-bit KV、不带草稿器；1M 窗口怎么标；用户文本里的字面 `<think>` 变控制 token（Q4-006）算拦路还是写进 Known issues；
+  Qwen4 的 prefill 块（512 读得慢 16–19%，对输出质量两边都没有证据，Q4-019）；要不要把"放大 1e-6 扰动"报给 mlx-vlm 上游。
+- 本机留下的东西：HF cache 里的 `lmstudio-community/Qwen4-35B-A3B-MLX-4bit`（32 GB）；引擎 worktree `.engine/mlx-engine-qwen4`；
+  exp01 用的上游引擎树与 venv 在会话临时目录，重启可能没了，重建方法在 exp01 的 `run.sh` 头部。
 
 ## 2026-11-01 prefill 块 512（分支 `prefill-chunk`，待合）与 sink-mask 修复（已合 main）
 - 裁决 `docs/design/2026-11-01-prefill-chunk.md`；取证 `research/2026-11-01-sink-mask-review/`（SMR-001..013，exp01–05）。
