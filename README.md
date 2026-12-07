@@ -119,10 +119,24 @@ time, it resumes). A model too big for this Mac is refused before the download, 
 lmk now and at every login, and returns when the model is loaded and has answered a test request.
 
 The first time a model starts on this Mac, `lmk up` goes on to measure it — about a minute; Ctrl-C skips
-that and lmk stays up. It prints three things: whether a fixed prompt got the right answer (a runtime that
-produces wrong text on some Mac would otherwise look fast); how many seconds it takes to continue a
-conversation it has had before, from the cache on disk — what an agent feels at every step; and the rates
-`lmk bench` reports, for comparing Macs.
+that and lmk stays up:
+
+```
+First start of qwen3.8-27b-4bit on this Mac — measuring, about a minute — Ctrl-C to skip
+  answer           matches the reference   (1, 2, 3, 4, 5… 20)
+  next step        1.04 s to continue a 4,074-token conversation (reading it the first time took 13.1 s; now it comes back from disk)
+  prefill              312 tokens/s
+  cached prefill       44k tokens/s   (3,840 of 4,074 from disk; first token 1.04 s incl. the last partial block)
+  decode, prose       39.4 tokens/s
+  decode, code        39.2 tokens/s
+  answers start    prose '' · code ''
+  measure again, and get these as a row for docs/benchmarks.md:  lmk bench
+```
+
+The first line checks a fixed prompt's answer, because a runtime that produces wrong text on some Mac would
+otherwise look fast. The second is what an agent feels at every step: a conversation it has had before
+continues from the cache on disk. The rest are rates, for comparing Macs. (This is the M3 Ultra with 96 GB,
+nothing else running, thinking on and no draft — the settings a new install starts with.)
 
 After that, `lmk up` asks nothing and measures nothing: it starts what the config says.
 `lmk up --choose` shows the list again; `lmk bench` measures again. Without a terminal (in a script) the first
