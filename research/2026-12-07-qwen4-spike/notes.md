@@ -282,11 +282,39 @@ Seen end to end in exp03: at 512 the model answered a 6.8k-token conversation wi
 thinking where at 2,048 it thought for 99 tokens. 512 also read 16–19% slower (1,305
 against 1,547–1,604 tok/s).
 
-Failure scenario, concretely: an agent on Qwen4 through lmk with the fork's default
-chunk gets a model that reads its own long prompt differently from the way every other
-runtime runs it — not an error, a quieter and unmeasured loss of quality. So Qwen4
-must not ship at 512. Not established: why; whether upstream mlx-vlm knows; anything
-beyond one prompt and the first position; what two requests at once do.
+**Correction, same day (Q4-019): the "must not ship at 512" I first wrote here was not
+supported.** I read a different output as a worse one. See below.
+
+## Q4-019 It is not the chunk: Qwen4 amplifies any tiny nudge about 10^5-fold
+
+The owner asked whether Q4-018 is a bug — a causal model should not care how its
+prompt is cut. Three experiments under the engine, mlx-vlm only:
+
+- [exp07](exp07-which-layer-diverges/README.md): the difference is in mlx-vlm, not in
+  either engine; it starts at layer 0 at the size of one bf16 rounding step and grows
+  smoothly; no layer stands out.
+- [exp08](exp08-float32-activations/README.md): with float32 activations the first
+  layers agree exactly, and the 512 cut still ends in a different top token (TV 0.43).
+- [exp09](exp09-noise-instead-of-chunks/README.md): **without any cut**, Gaussian noise
+  of 1e-6 on the embeddings moves the first token's distribution by 0.06, and 1e-5 by
+  0.39 with the same flip (`The` → `</think>`).
+
+So no state is lost at a chunk boundary; cutting the prompt reorders float operations
+and this model turns that into a different sample of a decision that sits near a
+tipping point (at effort `low`, think first: 0.87). The 27B does not amplify (Q4-018's
+last row). Why Qwen4 does is not established.
+
+What follows for lmk, and what does not:
+
+- Not supported: that chunk 512 costs Qwen4 quality. 512 and 2,048 are two draws from
+  the same sensitive distribution.
+- Still true: 512 reads 16–19% slower on Qwen4 than 2,048 (single runs).
+- New constraint on our own rules: "a restored cache may differ from a cold run only
+  by float rounding" (owner, 2026-09-26) can be checked on the 27B by comparing output
+  text. On Qwen4 it cannot — rounding alone changes the text. A check for this model
+  has to compare early-layer states, or distributions with a tolerance.
+- Greedy text from Qwen4 is not comparable across configurations, runtimes or
+  hardware; replay with the same configuration is exact (one piece twice: 0).
 
 ## Experiments
 
@@ -300,6 +328,9 @@ beyond one prompt and the first position; what two requests at once do.
 - [exp05-first-token-vs-prefill-chunk](exp05-first-token-vs-prefill-chunk/README.md) — chunk 512 moves Qwen4's
   first token by 0.54 TV on a 6.8k prompt; the 27B by 0.0000.
 - [exp06-unchunked-reference](exp06-unchunked-reference/README.md) — against one piece: 2,048 is off by 0.008, 4,096 by 0.000.
+- [exp07-which-layer-diverges](exp07-which-layer-diverges/README.md) — mlx-vlm only: starts at layer 0 at bf16-rounding size, grows smoothly.
+- [exp08-float32-activations](exp08-float32-activations/README.md) — float32: early layers exact, output still flips at 512.
+- [exp09-noise-instead-of-chunks](exp09-noise-instead-of-chunks/README.md) — no cut, 1e-5 noise: the same flip. The model amplifies; the cut is not special.
 
 ## Decision log
 
