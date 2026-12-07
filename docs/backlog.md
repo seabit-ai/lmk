@@ -27,8 +27,10 @@
 ## 2026-12-07 首次使用（分支 `first-run`，已实现，未合）
 - 设计与实现记录 `docs/design/2026-12-07-first-run.md`（A–D 四条裁决 + 文末"实现"）。首次 `lmk up` 出按内存筛过的实测模型表
   （`--choose` 重选）；模型第一次启动接着测一遍，Ctrl-C 跳过；装不下的检查在下载前；README 第一屏改成承诺 / 哪些 Mac / 两条命令。
-- 欠：`make itest`；真机上首次 `lmk up` 的整条路径和 Ctrl-C 跳过（会顶掉常驻服务，等 owner 放行）；README 补测量输出的真实样例；
-  16 / 24 / 32 GB 的 Mac 上没有任何实测（24 GB 推荐 26B-A4B 那条把握不大）。
+- 验收：`make test` 293 过、`make lint` 过、`make itest` 10 过 3 跳过；真机（M3 Ultra 96 GB，临时 `LMK_HOME`）首次 `lmk up` 全程与
+  Ctrl-C 跳过都跑通。欠：README 补测量输出的真实样例（试跑时另一个会话占着 GPU，数不能用，要在机器空闲时重跑）；
+  改动后真正的下载路径没走过（本机模型都已下好）；16 / 24 / 32 GB 的 Mac 上没有任何实测（24 GB 推荐 26B-A4B 那条把握不大）。
+- 试跑里看到的（不是这次改的）：种子配置下 27B 思考开着，测量的 decode 探针全是思考，`answers start    prose '' · code ''` 是两个空引号。
 - 待 owner 过目：`lmk up` 里的测量不印 benchmarks.md 那一行；`status` / `logs` / `report` 不再种配置文件。
 - 发版时 `packaging/homebrew/lmk.rb` 的 caveats 改了一句，要随新 tag 一起拷进 tap。
 - 流失率没有数：GitHub Traffic、tap 的 clone 数、草稿头在 HuggingFace 的下载数都没看过。
