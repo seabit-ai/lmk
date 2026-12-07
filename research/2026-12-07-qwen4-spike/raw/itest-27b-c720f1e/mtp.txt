@@ -1,0 +1,1089 @@
+sFFFFFFFFFFF.                                                            [100%]
+=================================== FAILURES ===================================
+__________________________ test_tool_call_round_trip ___________________________
+
+server = <lmk.server.LmkServer object at 0x10b2cbe50>
+
+    def test_tool_call_round_trip(server):
+        system = {"role": "system", "content": "You are kitten, a coding agent. Use tools when needed."}
+        ask = {"role": "user", "content": "Read the first 20 lines of notes.md and tell me what the second bullet says."}
+>       first = chat(server, [system, ask], tools=TOOLS)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_itest_chat.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+srv = <lmk.server.LmkServer object at 0x10b2cbe50>
+messages = [{'role': 'system', 'content': 'You are kitten, a coding agent. Use tools when needed.'}, {'role': 'user', 'content': 'Read the first 20 lines of notes.md and tell me what the second bullet says.'}]
+extra = {'tools': [{'type': 'function', 'function': {'name': 'file_read', 'description': 'Read a text file and return its contents.', 'parameters': {'type': 'object', 'properties': {'path': {...}, 'max_lines': {...}}, 'required': ['path']}}}]}
+
+    def chat(srv, messages, **extra):
+        # temperature 0: these tests check what the model can do, not how it samples; since lmk took
+        # the model's own sampling defaults (temp 1.0 for Qwen) a greedy run is the repeatable one
+        body = {"model": "itest-model", "stream": True, "messages": messages, "temperature": 0, **extra}
+        req = urllib.request.Request(f"http://127.0.0.1:{srv.port}/v1/chat/completions", data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json", "X-Lmk-Purpose": "itest"}, method="POST")
+        raw = urllib.request.urlopen(req, timeout=600).read().decode()
+        chunks = [json.loads(l[6:]) for l in raw.split("\n") if l.startswith("data: ") and l != "data: [DONE]"]
+        pick = lambda key: "".join(c["choices"][0]["delta"].get(key) or "" for c in chunks if c["choices"])
+        calls = [c["choices"][0]["delta"]["tool_calls"][0] for c in chunks if c["choices"] and c["choices"][0]["delta"].get("tool_calls")]
+>       usage_chunk = next(c for c in chunks if c.get("usage"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests/test_itest_chat.py:49: StopIteration
+---------------------------- Captured stdout setup -----------------------------
+itest: dialect qwen thinking True kv cache bits 16 draft $HOME/.cache/huggingface/hub/models--seabit-ai--Qwen3.8-27B-MTP-draft/snapshots/local-split-2026-09-23
+---------------------------- Captured stderr setup -----------------------------
+[disk_budget][INFO]: VLM prompt cache disk budget: stage=provisional cap_gib=30.00
+[cache_store][INFO]: VLM prompt cache disk store: lifetime=model_load storage=temporary cleanup=model_unload_or_process_exit
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[transformers] Unrecognized keys in `rope_parameters` for 'rope_type'='default': {'mrope_interleaved', 'mrope_section'}
+[context_fit][INFO]: Model context auto-fit: family=qwen3_5 max=262,144 fitted=262,144 working_set=77.76GiB reserve=3.00GiB baseline=14.95GiB full_kv=65536B/token prompt_inputs=10240B/token attention_coefficient=48B/context/step rotating_constant=0.00GiB rotating_per_step=0B steps=512:262,144
+[cache_store][INFO]: VLM prompt cache context target: configured=32,768 fitted=262,144 effective=262,144
+[model_kit][INFO]: Loading draft model from $HOME/.cache/huggingface/hub/models--seabit-ai--Qwen3.8-27B-MTP-draft/snapshots/local-split-2026-09-23...
+[model_kit][INFO]: Draft model loaded
+----------------------------- Captured stderr call -----------------------------
+[coordinator][INFO]: Prompt cache restore: cached_tokens=0 uncached_tokens=350 lifetime_efficiency=0.00%
+[model_kit][INFO]: Request prefill plan: prompt=351 cached=0 segments=512:351
+[cache_store][INFO]: VLM prompt cache disk usage: used_mib=162.8 cap_mib=30720.0 lifetime_evicted_mib=0.0 records=2 lifetime=model_load
+[model_kit][ERROR]: Encountered fatal exception in the backend generation thread: Traceback (most recent call last):
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py", line 462, in _generate_with_exception_handling
+    self._generate()
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py", line 801, in _generate
+    controller.step_generation()
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/request_lifecycle.py", line 219, in step_generation
+    prompt_responses, generation_responses = state.batch_generator.next()
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py", line 1344, in next
+    return self._next()
+           ^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py", line 1372, in _next
+    generation_responses = self._generation_batch.next()
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 547, in next
+    responses.extend(self._round())
+                     ^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 694, in _round
+    result = speculative_round(
+             ^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 299, in speculative_round
+    verify = _verify_block(lm, verify_input, prompt_cache, rope_deltas, all_greedy)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 185, in _verify_block
+    out = lm(verify_input, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py", line 742, in _patched_vlm_qwen3_5_language_model_call
+    return OriginalVlmQwen3_5LanguageModelCall(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1903, in __call__
+    out = self.model(
+          ^^^^^^^^^^^
+  File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1464, in __call__
+    h = layer(
+        ^^^^^^
+  File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1278, in __call__
+    r = self.linear_attn(
+        ^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py", line 583, in _patched_vlm_qwen3_5_gated_delta_net_call
+    return OriginalVlmQwen3_5GatedDeltaNetCall(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1232, in __call__
+    out, _ = gated_delta_update(
+             ^^^^^^^^^^^^^^^^^^^
+TypeError: GdnVerifyRecorder.__enter__.<locals>.record_gdu() got an unexpected keyword argument 'cache'
+
+{"time_ms": 1796677565683, "level": "ERROR", "event": "LmkRequestFailed", "msg": "request failed inside lmk", "purpose": "itest", "refId": null, "error": "Exception('Encountered fatal exception in the backend generation thread: Traceback (most recent call last):\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py\", line 462, in _generate_with_exception_handling\\n    self._generate()\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py\", line 801, in _generate\\n    controller.step_generation()\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/request_lifecycle.py\", line 219, in step_generation\\n    prompt_responses, generation_responses = state.batch_generator.next()\\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py\", line 1344, in next\\n    return self._next()\\n           ^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py\", line 1372, in _next\\n    generation_responses = self._generation_batch.next()\\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 547, in next\\n    responses.extend(self._round())\\n                     ^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 694, in _round\\n    result = speculative_round(\\n             ^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 299, in speculative_round\\n    verify = _verify_block(lm, verify_input, prompt_cache, rope_deltas, all_greedy)\\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 185, in _verify_block\\n    out = lm(verify_input, **kwargs)\\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py\", line 742, in _patched_vlm_qwen3_5_language_model_call\\n    return OriginalVlmQwen3_5LanguageModelCall(\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1903, in __call__\\n    out = self.model(\\n          ^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1464, in __call__\\n    h = layer(\\n        ^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1278, in __call__\\n    r = self.linear_attn(\\n        ^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py\", line 583, in _patched_vlm_qwen3_5_gated_delta_net_call\\n    return OriginalVlmQwen3_5GatedDeltaNetCall(\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1232, in __call__\\n    out, _ = gated_delta_update(\\n             ^^^^^^^^^^^^^^^^^^^\\nTypeError: GdnVerifyRecorder.__enter__.<locals>.record_gdu() got an unexpected keyword argument \\'cache\\'\\n')"}
+------------------------------ Captured log call -------------------------------
+INFO     mlx_engine.model_kit.batched_vision.prompt_cache.coordinator:coordinator.py:106 Prompt cache restore: cached_tokens=0 uncached_tokens=350 lifetime_efficiency=0.00%
+INFO     mlx_engine.model_kit.batched_vision.model_kit:model_kit.py:632 Request prefill plan: prompt=351 cached=0 segments=512:351
+INFO     mlx_engine.model_kit.batched_vision.prompt_cache.cache_store:cache_store.py:560 VLM prompt cache disk usage: used_mib=162.8 cap_mib=30720.0 lifetime_evicted_mib=0.0 records=2 lifetime=model_load
+ERROR    mlx_engine.model_kit.batched_vision.model_kit:model_kit.py:465 Encountered fatal exception in the backend generation thread: Traceback (most recent call last):
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py", line 462, in _generate_with_exception_handling
+    self._generate()
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py", line 801, in _generate
+    controller.step_generation()
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/request_lifecycle.py", line 219, in step_generation
+    prompt_responses, generation_responses = state.batch_generator.next()
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py", line 1344, in next
+    return self._next()
+           ^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py", line 1372, in _next
+    generation_responses = self._generation_batch.next()
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 547, in next
+    responses.extend(self._round())
+                     ^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 694, in _round
+    result = speculative_round(
+             ^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 299, in speculative_round
+    verify = _verify_block(lm, verify_input, prompt_cache, rope_deltas, all_greedy)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 185, in _verify_block
+    out = lm(verify_input, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py", line 742, in _patched_vlm_qwen3_5_language_model_call
+    return OriginalVlmQwen3_5LanguageModelCall(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1903, in __call__
+    out = self.model(
+          ^^^^^^^^^^^
+  File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1464, in __call__
+    h = layer(
+        ^^^^^^
+  File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1278, in __call__
+    r = self.linear_attn(
+        ^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py", line 583, in _patched_vlm_qwen3_5_gated_delta_net_call
+    return OriginalVlmQwen3_5GatedDeltaNetCall(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1232, in __call__
+    out, _ = gated_delta_update(
+             ^^^^^^^^^^^^^^^^^^^
+TypeError: GdnVerifyRecorder.__enter__.<locals>.record_gdu() got an unexpected keyword argument 'cache'
+___________ test_a_request_with_tools_drafts_when_a_draft_is_loaded ____________
+
+server = <lmk.server.LmkServer object at 0x10b2cbe50>
+
+    def test_a_request_with_tools_drafts_when_a_draft_is_loaded(server):
+        if server.engine.draft_stats() is None:
+            pytest.skip("no draft model loaded (LMK_ITEST_DRAFT)")
+        write = {"type": "function", "function": {
+            "name": "file_write", "description": "Write a text file, replacing it if it exists.",
+            "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "content": {"type": "string"}},
+                           "required": ["path", "content"]}}}
+>       out = chat(server, [{"role": "system", "content": "You are kitten, a coding agent. Use tools to act."},
+                            {"role": "user", "content": "Create fizzbuzz.py printing FizzBuzz for 1..30."}],
+                   tools=TOOLS + [write], max_tokens=400)
+
+tests/test_itest_chat.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+srv = <lmk.server.LmkServer object at 0x10b2cbe50>
+messages = [{'role': 'system', 'content': 'You are kitten, a coding agent. Use tools to act.'}, {'role': 'user', 'content': 'Create fizzbuzz.py printing FizzBuzz for 1..30.'}]
+extra = {'tools': [{'type': 'function', 'function': {'name': 'file_read', 'description': 'Read a text file and return its cont...pe': 'object', 'properties': {'path': {...}, 'content': {...}}, 'required': ['path', 'content']}}}], 'max_tokens': 400}
+
+    def chat(srv, messages, **extra):
+        # temperature 0: these tests check what the model can do, not how it samples; since lmk took
+        # the model's own sampling defaults (temp 1.0 for Qwen) a greedy run is the repeatable one
+        body = {"model": "itest-model", "stream": True, "messages": messages, "temperature": 0, **extra}
+        req = urllib.request.Request(f"http://127.0.0.1:{srv.port}/v1/chat/completions", data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json", "X-Lmk-Purpose": "itest"}, method="POST")
+        raw = urllib.request.urlopen(req, timeout=600).read().decode()
+        chunks = [json.loads(l[6:]) for l in raw.split("\n") if l.startswith("data: ") and l != "data: [DONE]"]
+        pick = lambda key: "".join(c["choices"][0]["delta"].get(key) or "" for c in chunks if c["choices"])
+        calls = [c["choices"][0]["delta"]["tool_calls"][0] for c in chunks if c["choices"] and c["choices"][0]["delta"].get("tool_calls")]
+>       usage_chunk = next(c for c in chunks if c.get("usage"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests/test_itest_chat.py:49: StopIteration
+----------------------------- Captured stderr call -----------------------------
+{"time_ms": 1796677565692, "level": "ERROR", "event": "LmkRequestFailed", "msg": "request failed inside lmk", "purpose": "itest", "refId": null, "error": "Exception('Encountered fatal exception in the backend generation thread: Traceback (most recent call last):\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py\", line 462, in _generate_with_exception_handling\\n    self._generate()\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py\", line 801, in _generate\\n    controller.step_generation()\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/request_lifecycle.py\", line 219, in step_generation\\n    prompt_responses, generation_responses = state.batch_generator.next()\\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py\", line 1344, in next\\n    return self._next()\\n           ^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py\", line 1372, in _next\\n    generation_responses = self._generation_batch.next()\\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 547, in next\\n    responses.extend(self._round())\\n                     ^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 694, in _round\\n    result = speculative_round(\\n             ^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 299, in speculative_round\\n    verify = _verify_block(lm, verify_input, prompt_cache, rope_deltas, all_greedy)\\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 185, in _verify_block\\n    out = lm(verify_input, **kwargs)\\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py\", line 742, in _patched_vlm_qwen3_5_language_model_call\\n    return OriginalVlmQwen3_5LanguageModelCall(\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1903, in __call__\\n    out = self.model(\\n          ^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1464, in __call__\\n    h = layer(\\n        ^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1278, in __call__\\n    r = self.linear_attn(\\n        ^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py\", line 583, in _patched_vlm_qwen3_5_gated_delta_net_call\\n    return OriginalVlmQwen3_5GatedDeltaNetCall(\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1232, in __call__\\n    out, _ = gated_delta_update(\\n             ^^^^^^^^^^^^^^^^^^^\\nTypeError: GdnVerifyRecorder.__enter__.<locals>.record_gdu() got an unexpected keyword argument \\'cache\\'\\n')"}
+_______________ test_second_turn_reports_its_cache_hits_in_usage _______________
+
+server = <lmk.server.LmkServer object at 0x10b2cbe50>
+
+    def test_second_turn_reports_its_cache_hits_in_usage(server):
+        system = {"role": "system", "content": "".join(f"Project rule {i}: answer in one short sentence. " for i in range(250))}
+        turn1 = [system, {"role": "user", "content": "Say hello."}]
+>       first = chat(server, turn1)
+                ^^^^^^^^^^^^^^^^^^^
+
+tests/test_itest_chat.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+srv = <lmk.server.LmkServer object at 0x10b2cbe50>
+messages = [{'role': 'system', 'content': 'Project rule 0: answer in one short sentence. Project rule 1: answer in one short sent...r in one short sentence. Project rule 249: answer in one short sentence. '}, {'role': 'user', 'content': 'Say hello.'}]
+extra = {}
+
+    def chat(srv, messages, **extra):
+        # temperature 0: these tests check what the model can do, not how it samples; since lmk took
+        # the model's own sampling defaults (temp 1.0 for Qwen) a greedy run is the repeatable one
+        body = {"model": "itest-model", "stream": True, "messages": messages, "temperature": 0, **extra}
+        req = urllib.request.Request(f"http://127.0.0.1:{srv.port}/v1/chat/completions", data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json", "X-Lmk-Purpose": "itest"}, method="POST")
+        raw = urllib.request.urlopen(req, timeout=600).read().decode()
+        chunks = [json.loads(l[6:]) for l in raw.split("\n") if l.startswith("data: ") and l != "data: [DONE]"]
+        pick = lambda key: "".join(c["choices"][0]["delta"].get(key) or "" for c in chunks if c["choices"])
+        calls = [c["choices"][0]["delta"]["tool_calls"][0] for c in chunks if c["choices"] and c["choices"][0]["delta"].get("tool_calls")]
+>       usage_chunk = next(c for c in chunks if c.get("usage"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests/test_itest_chat.py:49: StopIteration
+----------------------------- Captured stderr call -----------------------------
+{"time_ms": 1796677565701, "level": "ERROR", "event": "LmkRequestFailed", "msg": "request failed inside lmk", "purpose": "itest", "refId": null, "error": "Exception('Encountered fatal exception in the backend generation thread: Traceback (most recent call last):\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py\", line 462, in _generate_with_exception_handling\\n    self._generate()\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py\", line 801, in _generate\\n    controller.step_generation()\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/request_lifecycle.py\", line 219, in step_generation\\n    prompt_responses, generation_responses = state.batch_generator.next()\\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py\", line 1344, in next\\n    return self._next()\\n           ^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py\", line 1372, in _next\\n    generation_responses = self._generation_batch.next()\\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 547, in next\\n    responses.extend(self._round())\\n                     ^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 694, in _round\\n    result = speculative_round(\\n             ^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 299, in speculative_round\\n    verify = _verify_block(lm, verify_input, prompt_cache, rope_deltas, all_greedy)\\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 185, in _verify_block\\n    out = lm(verify_input, **kwargs)\\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py\", line 742, in _patched_vlm_qwen3_5_language_model_call\\n    return OriginalVlmQwen3_5LanguageModelCall(\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1903, in __call__\\n    out = self.model(\\n          ^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1464, in __call__\\n    h = layer(\\n        ^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1278, in __call__\\n    r = self.linear_attn(\\n        ^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py\", line 583, in _patched_vlm_qwen3_5_gated_delta_net_call\\n    return OriginalVlmQwen3_5GatedDeltaNetCall(\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1232, in __call__\\n    out, _ = gated_delta_update(\\n             ^^^^^^^^^^^^^^^^^^^\\nTypeError: GdnVerifyRecorder.__enter__.<locals>.record_gdu() got an unexpected keyword argument \\'cache\\'\\n')"}
+_________________ test_warmup_makes_the_first_real_request_hit _________________
+
+server = <lmk.server.LmkServer object at 0x10b2cbe50>
+
+    def test_warmup_makes_the_first_real_request_hit(server):
+        system = {"role": "system", "content": "".join(f"Warm rule {i}: keep answers to one short sentence. " for i in range(250))}
+        req = urllib.request.Request(f"http://127.0.0.1:{server.port}/lmk/v1/warmup",
+                                     data=json.dumps({"model": "itest-model", "messages": [system]}).encode(),
+                                     headers={"Content-Type": "application/json"}, method="POST")
+>       warm = json.loads(urllib.request.urlopen(req, timeout=600).read())
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_itest_chat.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py:216: in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py:525: in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+../../.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py:634: in http_response
+    response = self.parent.error(
+../../.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py:563: in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py:496: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <urllib.request.HTTPDefaultErrorHandler object at 0x13aec9c90>
+req = <urllib.request.Request object at 0x13ad0e610>
+fp = <http.client.HTTPResponse object at 0x13a0328c0>, code = 500
+msg = 'Internal Server Error'
+hdrs = <http.client.HTTPMessage object at 0x13ad7cfd0>
+
+    def http_error_default(self, req, fp, code, msg, hdrs):
+>       raise HTTPError(req.full_url, code, msg, hdrs, fp)
+E       urllib.error.HTTPError: HTTP Error 500: Internal Server Error
+
+../../.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py:643: HTTPError
+----------------------------- Captured stderr call -----------------------------
+{"time_ms": 1796677565711, "level": "ERROR", "event": "LmkRequestFailed", "msg": "request failed inside lmk", "purpose": null, "refId": null, "error": "Exception('Encountered fatal exception in the backend generation thread: Traceback (most recent call last):\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py\", line 462, in _generate_with_exception_handling\\n    self._generate()\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py\", line 801, in _generate\\n    controller.step_generation()\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/request_lifecycle.py\", line 219, in step_generation\\n    prompt_responses, generation_responses = state.batch_generator.next()\\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py\", line 1344, in next\\n    return self._next()\\n           ^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py\", line 1372, in _next\\n    generation_responses = self._generation_batch.next()\\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 547, in next\\n    responses.extend(self._round())\\n                     ^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 694, in _round\\n    result = speculative_round(\\n             ^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 299, in speculative_round\\n    verify = _verify_block(lm, verify_input, prompt_cache, rope_deltas, all_greedy)\\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 185, in _verify_block\\n    out = lm(verify_input, **kwargs)\\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py\", line 742, in _patched_vlm_qwen3_5_language_model_call\\n    return OriginalVlmQwen3_5LanguageModelCall(\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1903, in __call__\\n    out = self.model(\\n          ^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1464, in __call__\\n    h = layer(\\n        ^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1278, in __call__\\n    r = self.linear_attn(\\n        ^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py\", line 583, in _patched_vlm_qwen3_5_gated_delta_net_call\\n    return OriginalVlmQwen3_5GatedDeltaNetCall(\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1232, in __call__\\n    out, _ = gated_delta_update(\\n             ^^^^^^^^^^^^^^^^^^^\\nTypeError: GdnVerifyRecorder.__enter__.<locals>.record_gdu() got an unexpected keyword argument \\'cache\\'\\n')"}
+____________________ test_decode_progress_rides_the_stream _____________________
+
+server = <lmk.server.LmkServer object at 0x10b2cbe50>
+
+    def test_decode_progress_rides_the_stream(server):
+>       out = chat(server, [{"role": "user", "content": "Count from 1 to 30, one number per line."}], max_tokens=200)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_itest_chat.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+srv = <lmk.server.LmkServer object at 0x10b2cbe50>
+messages = [{'role': 'user', 'content': 'Count from 1 to 30, one number per line.'}]
+extra = {'max_tokens': 200}
+
+    def chat(srv, messages, **extra):
+        # temperature 0: these tests check what the model can do, not how it samples; since lmk took
+        # the model's own sampling defaults (temp 1.0 for Qwen) a greedy run is the repeatable one
+        body = {"model": "itest-model", "stream": True, "messages": messages, "temperature": 0, **extra}
+        req = urllib.request.Request(f"http://127.0.0.1:{srv.port}/v1/chat/completions", data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json", "X-Lmk-Purpose": "itest"}, method="POST")
+        raw = urllib.request.urlopen(req, timeout=600).read().decode()
+        chunks = [json.loads(l[6:]) for l in raw.split("\n") if l.startswith("data: ") and l != "data: [DONE]"]
+        pick = lambda key: "".join(c["choices"][0]["delta"].get(key) or "" for c in chunks if c["choices"])
+        calls = [c["choices"][0]["delta"]["tool_calls"][0] for c in chunks if c["choices"] and c["choices"][0]["delta"].get("tool_calls")]
+>       usage_chunk = next(c for c in chunks if c.get("usage"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests/test_itest_chat.py:49: StopIteration
+----------------------------- Captured stderr call -----------------------------
+{"time_ms": 1796677565732, "level": "ERROR", "event": "LmkRequestFailed", "msg": "request failed inside lmk", "purpose": "itest", "refId": null, "error": "Exception('Encountered fatal exception in the backend generation thread: Traceback (most recent call last):\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py\", line 462, in _generate_with_exception_handling\\n    self._generate()\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py\", line 801, in _generate\\n    controller.step_generation()\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/request_lifecycle.py\", line 219, in step_generation\\n    prompt_responses, generation_responses = state.batch_generator.next()\\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py\", line 1344, in next\\n    return self._next()\\n           ^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py\", line 1372, in _next\\n    generation_responses = self._generation_batch.next()\\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 547, in next\\n    responses.extend(self._round())\\n                     ^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 694, in _round\\n    result = speculative_round(\\n             ^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 299, in speculative_round\\n    verify = _verify_block(lm, verify_input, prompt_cache, rope_deltas, all_greedy)\\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 185, in _verify_block\\n    out = lm(verify_input, **kwargs)\\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py\", line 742, in _patched_vlm_qwen3_5_language_model_call\\n    return OriginalVlmQwen3_5LanguageModelCall(\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1903, in __call__\\n    out = self.model(\\n          ^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1464, in __call__\\n    h = layer(\\n        ^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1278, in __call__\\n    r = self.linear_attn(\\n        ^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py\", line 583, in _patched_vlm_qwen3_5_gated_delta_net_call\\n    return OriginalVlmQwen3_5GatedDeltaNetCall(\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1232, in __call__\\n    out, _ = gated_delta_update(\\n             ^^^^^^^^^^^^^^^^^^^\\nTypeError: GdnVerifyRecorder.__enter__.<locals>.record_gdu() got an unexpected keyword argument \\'cache\\'\\n')"}
+_______ test_a_warmup_yields_to_a_request_and_the_next_warmup_carries_on _______
+
+server = <lmk.server.LmkServer object at 0x10b2cbe50>
+
+    def test_a_warmup_yields_to_a_request_and_the_next_warmup_carries_on(server):
+        import threading
+        import time
+        import uuid
+    
+        system = {"role": "system", "content": f"Nonce {uuid.uuid4().hex}. " +
+                  "".join(f"Yield rule {i}: answer in one short sentence. " for i in range(1200))}
+        box = {}
+        first = threading.Thread(target=lambda: box.update(first=warmup(server, [system], "itest/warm-1")), daemon=True)
+        first.start()
+        deadline = time.monotonic() + 300
+        while time.monotonic() < deadline:
+            mine = [r for r in server.status()["in_flight"] if r["ref_id"] == "itest/warm-1"]
+            if mine and (mine[0].get("prefill") or {}).get("processed", 0) >= 2048:
+                break
+            time.sleep(0.2)
+        else:
+>           raise AssertionError("the warmup never read its first step")
+E           AssertionError: the warmup never read its first step
+
+tests/test_itest_chat.py:161: AssertionError
+----------------------------- Captured stderr call -----------------------------
+{"time_ms": 1796677565756, "level": "ERROR", "event": "LmkRequestFailed", "msg": "request failed inside lmk", "purpose": "warmup", "refId": "itest/warm-1", "error": "Exception('Encountered fatal exception in the backend generation thread: Traceback (most recent call last):\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py\", line 462, in _generate_with_exception_handling\\n    self._generate()\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py\", line 801, in _generate\\n    controller.step_generation()\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/request_lifecycle.py\", line 219, in step_generation\\n    prompt_responses, generation_responses = state.batch_generator.next()\\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py\", line 1344, in next\\n    return self._next()\\n           ^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py\", line 1372, in _next\\n    generation_responses = self._generation_batch.next()\\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 547, in next\\n    responses.extend(self._round())\\n                     ^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 694, in _round\\n    result = speculative_round(\\n             ^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 299, in speculative_round\\n    verify = _verify_block(lm, verify_input, prompt_cache, rope_deltas, all_greedy)\\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 185, in _verify_block\\n    out = lm(verify_input, **kwargs)\\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py\", line 742, in _patched_vlm_qwen3_5_language_model_call\\n    return OriginalVlmQwen3_5LanguageModelCall(\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1903, in __call__\\n    out = self.model(\\n          ^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1464, in __call__\\n    h = layer(\\n        ^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1278, in __call__\\n    r = self.linear_attn(\\n        ^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py\", line 583, in _patched_vlm_qwen3_5_gated_delta_net_call\\n    return OriginalVlmQwen3_5GatedDeltaNetCall(\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1232, in __call__\\n    out, _ = gated_delta_update(\\n             ^^^^^^^^^^^^^^^^^^^\\nTypeError: GdnVerifyRecorder.__enter__.<locals>.record_gdu() got an unexpected keyword argument \\'cache\\'\\n')"}
+________________________ test_the_model_reads_an_image _________________________
+
+server = <lmk.server.LmkServer object at 0x10b2cbe50>
+
+    def test_the_model_reads_an_image(server):
+        import base64
+        import io
+    
+        from PIL import Image, ImageDraw, ImageFont
+    
+        img = Image.new("RGB", (640, 240), "white")
+        draw = ImageDraw.Draw(img)
+        try:
+            font = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 120)
+        except OSError:
+            font = ImageFont.load_default()
+        draw.text((60, 50), "4217", fill="black", font=font)
+        buf = io.BytesIO()
+        img.save(buf, format="PNG")
+        url = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+    
+>       out = chat(server, [{"role": "user", "content": [
+            {"type": "text", "text": "What number is written in this image? Answer with the number only."},
+            {"type": "image_url", "image_url": {"url": url}}]}])
+
+tests/test_itest_chat.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_itest_chat.py:45: in chat
+    raw = urllib.request.urlopen(req, timeout=600).read().decode()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py:216: in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py:525: in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+../../.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py:634: in http_response
+    response = self.parent.error(
+../../.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py:563: in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+../../.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py:496: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <urllib.request.HTTPDefaultErrorHandler object at 0x13aec9c90>
+req = <urllib.request.Request object at 0x13ad332d0>
+fp = <http.client.HTTPResponse object at 0x123b15150>, code = 400
+msg = 'Bad Request', hdrs = <http.client.HTTPMessage object at 0x13aa8c150>
+
+    def http_error_default(self, req, fp, code, msg, hdrs):
+>       raise HTTPError(req.full_url, code, msg, hdrs, fp)
+E       urllib.error.HTTPError: HTTP Error 400: Bad Request
+
+../../.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py:643: HTTPError
+_ test_the_same_seed_replays_the_same_answer_and_another_seed_does_not[plain] __
+
+server = <lmk.server.LmkServer object at 0x10b2cbe50>, with_tools = False
+
+    @pytest.mark.parametrize("with_tools", [False, True], ids=["plain", "tools"])
+    def test_the_same_seed_replays_the_same_answer_and_another_seed_does_not(server, with_tools):
+        import uuid
+    
+        messages = [{"role": "system", "content": f"Session {uuid.uuid4().hex}. You are a creative assistant."},
+                    {"role": "user", "content": "Invent a name for a new colour and describe it in two sentences."}]
+        # the incident's settings (Qwen3.8's generation_config): temp 1.0, top_p 0.95, top_k 20
+        sampling = {"temperature": 1.0, "top_p": 0.95, "top_k": 20, "max_tokens": 160}
+        if with_tools:
+            sampling["tools"] = TOOLS
+    
+        def run(**extra):
+            out = chat(server, messages, **sampling, **extra)
+            return out, (out["reasoning"], out["content"], out["usage"]["completion_tokens"])
+    
+        with DrawRecorder() as cold_draws:
+>           first, first_text = run()
+                                ^^^^^
+
+tests/test_itest_chat.py:277: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_itest_chat.py:273: in run
+    out = chat(server, messages, **sampling, **extra)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+srv = <lmk.server.LmkServer object at 0x10b2cbe50>
+messages = [{'role': 'system', 'content': 'Session 53fbff8ddc3f45ed8a88168fba5ad7fb. You are a creative assistant.'}, {'role': 'user', 'content': 'Invent a name for a new colour and describe it in two sentences.'}]
+extra = {'temperature': 1.0, 'top_p': 0.95, 'top_k': 20, 'max_tokens': 160}
+
+    def chat(srv, messages, **extra):
+        # temperature 0: these tests check what the model can do, not how it samples; since lmk took
+        # the model's own sampling defaults (temp 1.0 for Qwen) a greedy run is the repeatable one
+        body = {"model": "itest-model", "stream": True, "messages": messages, "temperature": 0, **extra}
+        req = urllib.request.Request(f"http://127.0.0.1:{srv.port}/v1/chat/completions", data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json", "X-Lmk-Purpose": "itest"}, method="POST")
+        raw = urllib.request.urlopen(req, timeout=600).read().decode()
+        chunks = [json.loads(l[6:]) for l in raw.split("\n") if l.startswith("data: ") and l != "data: [DONE]"]
+        pick = lambda key: "".join(c["choices"][0]["delta"].get(key) or "" for c in chunks if c["choices"])
+        calls = [c["choices"][0]["delta"]["tool_calls"][0] for c in chunks if c["choices"] and c["choices"][0]["delta"].get("tool_calls")]
+>       usage_chunk = next(c for c in chunks if c.get("usage"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests/test_itest_chat.py:49: StopIteration
+----------------------------- Captured stderr call -----------------------------
+{"time_ms": 1796677865854, "level": "ERROR", "event": "LmkRequestFailed", "msg": "request failed inside lmk", "purpose": "itest", "refId": null, "error": "Exception('Encountered fatal exception in the backend generation thread: Traceback (most recent call last):\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py\", line 462, in _generate_with_exception_handling\\n    self._generate()\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py\", line 801, in _generate\\n    controller.step_generation()\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/request_lifecycle.py\", line 219, in step_generation\\n    prompt_responses, generation_responses = state.batch_generator.next()\\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py\", line 1344, in next\\n    return self._next()\\n           ^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py\", line 1372, in _next\\n    generation_responses = self._generation_batch.next()\\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 547, in next\\n    responses.extend(self._round())\\n                     ^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 694, in _round\\n    result = speculative_round(\\n             ^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 299, in speculative_round\\n    verify = _verify_block(lm, verify_input, prompt_cache, rope_deltas, all_greedy)\\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 185, in _verify_block\\n    out = lm(verify_input, **kwargs)\\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py\", line 742, in _patched_vlm_qwen3_5_language_model_call\\n    return OriginalVlmQwen3_5LanguageModelCall(\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1903, in __call__\\n    out = self.model(\\n          ^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1464, in __call__\\n    h = layer(\\n        ^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1278, in __call__\\n    r = self.linear_attn(\\n        ^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py\", line 583, in _patched_vlm_qwen3_5_gated_delta_net_call\\n    return OriginalVlmQwen3_5GatedDeltaNetCall(\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1232, in __call__\\n    out, _ = gated_delta_update(\\n             ^^^^^^^^^^^^^^^^^^^\\nTypeError: GdnVerifyRecorder.__enter__.<locals>.record_gdu() got an unexpected keyword argument \\'cache\\'\\n')"}
+_ test_the_same_seed_replays_the_same_answer_and_another_seed_does_not[tools] __
+
+server = <lmk.server.LmkServer object at 0x10b2cbe50>, with_tools = True
+
+    @pytest.mark.parametrize("with_tools", [False, True], ids=["plain", "tools"])
+    def test_the_same_seed_replays_the_same_answer_and_another_seed_does_not(server, with_tools):
+        import uuid
+    
+        messages = [{"role": "system", "content": f"Session {uuid.uuid4().hex}. You are a creative assistant."},
+                    {"role": "user", "content": "Invent a name for a new colour and describe it in two sentences."}]
+        # the incident's settings (Qwen3.8's generation_config): temp 1.0, top_p 0.95, top_k 20
+        sampling = {"temperature": 1.0, "top_p": 0.95, "top_k": 20, "max_tokens": 160}
+        if with_tools:
+            sampling["tools"] = TOOLS
+    
+        def run(**extra):
+            out = chat(server, messages, **sampling, **extra)
+            return out, (out["reasoning"], out["content"], out["usage"]["completion_tokens"])
+    
+        with DrawRecorder() as cold_draws:
+>           first, first_text = run()
+                                ^^^^^
+
+tests/test_itest_chat.py:277: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_itest_chat.py:273: in run
+    out = chat(server, messages, **sampling, **extra)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+srv = <lmk.server.LmkServer object at 0x10b2cbe50>
+messages = [{'role': 'system', 'content': 'Session 1032c05a9b6d428cbf11f93091cf054d. You are a creative assistant.'}, {'role': 'user', 'content': 'Invent a name for a new colour and describe it in two sentences.'}]
+extra = {'temperature': 1.0, 'top_p': 0.95, 'top_k': 20, 'max_tokens': 160, ...}
+
+    def chat(srv, messages, **extra):
+        # temperature 0: these tests check what the model can do, not how it samples; since lmk took
+        # the model's own sampling defaults (temp 1.0 for Qwen) a greedy run is the repeatable one
+        body = {"model": "itest-model", "stream": True, "messages": messages, "temperature": 0, **extra}
+        req = urllib.request.Request(f"http://127.0.0.1:{srv.port}/v1/chat/completions", data=json.dumps(body).encode(),
+                                     headers={"Content-Type": "application/json", "X-Lmk-Purpose": "itest"}, method="POST")
+        raw = urllib.request.urlopen(req, timeout=600).read().decode()
+        chunks = [json.loads(l[6:]) for l in raw.split("\n") if l.startswith("data: ") and l != "data: [DONE]"]
+        pick = lambda key: "".join(c["choices"][0]["delta"].get(key) or "" for c in chunks if c["choices"])
+        calls = [c["choices"][0]["delta"]["tool_calls"][0] for c in chunks if c["choices"] and c["choices"][0]["delta"].get("tool_calls")]
+>       usage_chunk = next(c for c in chunks if c.get("usage"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests/test_itest_chat.py:49: StopIteration
+----------------------------- Captured stderr call -----------------------------
+{"time_ms": 1796677865862, "level": "ERROR", "event": "LmkRequestFailed", "msg": "request failed inside lmk", "purpose": "itest", "refId": null, "error": "Exception('Encountered fatal exception in the backend generation thread: Traceback (most recent call last):\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py\", line 462, in _generate_with_exception_handling\\n    self._generate()\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py\", line 801, in _generate\\n    controller.step_generation()\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/request_lifecycle.py\", line 219, in step_generation\\n    prompt_responses, generation_responses = state.batch_generator.next()\\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py\", line 1344, in next\\n    return self._next()\\n           ^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py\", line 1372, in _next\\n    generation_responses = self._generation_batch.next()\\n                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 547, in next\\n    responses.extend(self._round())\\n                     ^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 694, in _round\\n    result = speculative_round(\\n             ^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 299, in speculative_round\\n    verify = _verify_block(lm, verify_input, prompt_cache, rope_deltas, all_greedy)\\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py\", line 185, in _verify_block\\n    out = lm(verify_input, **kwargs)\\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py\", line 742, in _patched_vlm_qwen3_5_language_model_call\\n    return OriginalVlmQwen3_5LanguageModelCall(\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1903, in __call__\\n    out = self.model(\\n          ^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1464, in __call__\\n    h = layer(\\n        ^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1278, in __call__\\n    r = self.linear_attn(\\n        ^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py\", line 583, in _patched_vlm_qwen3_5_gated_delta_net_call\\n    return OriginalVlmQwen3_5GatedDeltaNetCall(\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py\", line 1232, in __call__\\n    out, _ = gated_delta_update(\\n             ^^^^^^^^^^^^^^^^^^^\\nTypeError: GdnVerifyRecorder.__enter__.<locals>.record_gdu() got an unexpected keyword argument \\'cache\\'\\n')"}
+_ test_the_same_seed_draws_from_the_same_distribution_with_the_draft_on_and_off _
+
+server = <lmk.server.LmkServer object at 0x10b2cbe50>
+
+    def test_the_same_seed_draws_from_the_same_distribution_with_the_draft_on_and_off(server):
+        if server.engine.draft_stats() is None:
+            pytest.skip("no draft model loaded (LMK_ITEST_DRAFT)")
+        import uuid
+    
+        engine = server.engine
+        prompt = engine.chat_format().render(
+            [{"role": "system", "content": f"Session {uuid.uuid4().hex}."},
+             {"role": "user", "content": "Write a four-line poem about a lighthouse."}], None)
+        sampling = {"temp": 1.0, "top_p": 0.95, "top_k": 20, "seed": 20260926}
+    
+        def run(speculative: bool):
+            generation = engine.generate(prompt, max_tokens=120, request_id=f"itest-spec-{speculative}-{uuid.uuid4().hex[:6]}",
+                                         on_prefill=lambda *a: True,
+                                         sampling={**sampling, "speculative_decoding_toggle": speculative})
+            return "".join(generation), generation.stats
+    
+>       run(False)                    # reads the prompt once; both runs below restore the same prefix
+        ^^^^^^^^^^
+
+tests/test_itest_chat.py:322: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_itest_chat.py:320: in run
+    return "".join(generation), generation.stats
+           ^^^^^^^^^^^^^^^^^^^
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:783: in _batched_generation
+    stream = model_kit.generate(
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:349: in generate
+    raise self._backend_exception
+lmk/server.py:133: in _route_post
+    result = self._chat_tracked(h, body, identity, running, prepared, ticket)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/server.py:178: in _chat_tracked
+    result = run_chat(self._engine, body, identity, emit, on_progress, prepared, overlap)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/chat.py:221: in run_chat
+    for piece in generation:
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:783: in _batched_generation
+    stream = model_kit.generate(
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:349: in generate
+    raise self._backend_exception
+lmk/server.py:133: in _route_post
+    result = self._chat_tracked(h, body, identity, running, prepared, ticket)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/server.py:178: in _chat_tracked
+    result = run_chat(self._engine, body, identity, emit, on_progress, prepared, overlap)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/chat.py:221: in run_chat
+    for piece in generation:
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:783: in _batched_generation
+    stream = model_kit.generate(
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:349: in generate
+    raise self._backend_exception
+lmk/server.py:126: in _route_post
+    result = run_warmup(self._engine, body, identity, prepared,
+lmk/chat.py:324: in run_warmup
+    for _ in generation:
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:783: in _batched_generation
+    stream = model_kit.generate(
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:349: in generate
+    raise self._backend_exception
+lmk/server.py:133: in _route_post
+    result = self._chat_tracked(h, body, identity, running, prepared, ticket)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/server.py:178: in _chat_tracked
+    result = run_chat(self._engine, body, identity, emit, on_progress, prepared, overlap)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/chat.py:221: in run_chat
+    for piece in generation:
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:783: in _batched_generation
+    stream = model_kit.generate(
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:349: in generate
+    raise self._backend_exception
+lmk/server.py:126: in _route_post
+    result = run_warmup(self._engine, body, identity, prepared,
+lmk/chat.py:324: in run_warmup
+    for _ in generation:
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:783: in _batched_generation
+    stream = model_kit.generate(
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:349: in generate
+    raise self._backend_exception
+lmk/server.py:133: in _route_post
+    result = self._chat_tracked(h, body, identity, running, prepared, ticket)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/server.py:178: in _chat_tracked
+    result = run_chat(self._engine, body, identity, emit, on_progress, prepared, overlap)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/chat.py:221: in run_chat
+    for piece in generation:
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:783: in _batched_generation
+    stream = model_kit.generate(
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:349: in generate
+    raise self._backend_exception
+lmk/server.py:133: in _route_post
+    result = self._chat_tracked(h, body, identity, running, prepared, ticket)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/server.py:178: in _chat_tracked
+    result = run_chat(self._engine, body, identity, emit, on_progress, prepared, overlap)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/chat.py:221: in run_chat
+    for piece in generation:
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:783: in _batched_generation
+    stream = model_kit.generate(
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:349: in generate
+    raise self._backend_exception
+lmk/server.py:133: in _route_post
+    result = self._chat_tracked(h, body, identity, running, prepared, ticket)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/server.py:178: in _chat_tracked
+    result = run_chat(self._engine, body, identity, emit, on_progress, prepared, overlap)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/chat.py:221: in run_chat
+    for piece in generation:
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:821: in _batched_generation
+    yield from _batched_results(model_kit, stream, tokenizer, stop_string_processor, top_logprobs, request_id)
+.engine/mlx-engine/mlx_engine/generate.py:835: in _batched_results
+    generation_result: BatchedGenerationResponse = next(stream)
+                                                   ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _inner() -> Iterable[BatchedGenerationResponse]:
+        while True:
+            response = response_queue.get()
+            if response is None:
+                break
+            if isinstance(response, Exception):
+>               raise response
+E               Exception: Encountered fatal exception in the backend generation thread: Traceback (most recent call last):
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py", line 462, in _generate_with_exception_handling
+E                   self._generate()
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py", line 801, in _generate
+E                   controller.step_generation()
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/request_lifecycle.py", line 219, in step_generation
+E                   prompt_responses, generation_responses = state.batch_generator.next()
+E                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py", line 1344, in next
+E                   return self._next()
+E                          ^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py", line 1372, in _next
+E                   generation_responses = self._generation_batch.next()
+E                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 547, in next
+E                   responses.extend(self._round())
+E                                    ^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 694, in _round
+E                   result = speculative_round(
+E                            ^^^^^^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 299, in speculative_round
+E                   verify = _verify_block(lm, verify_input, prompt_cache, rope_deltas, all_greedy)
+E                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 185, in _verify_block
+E                   out = lm(verify_input, **kwargs)
+E                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py", line 742, in _patched_vlm_qwen3_5_language_model_call
+E                   return OriginalVlmQwen3_5LanguageModelCall(
+E                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1903, in __call__
+E                   out = self.model(
+E                         ^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1464, in __call__
+E                   h = layer(
+E                       ^^^^^^
+E                 File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1278, in __call__
+E                   r = self.linear_attn(
+E                       ^^^^^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py", line 583, in _patched_vlm_qwen3_5_gated_delta_net_call
+E                   return OriginalVlmQwen3_5GatedDeltaNetCall(
+E                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1232, in __call__
+E                   out, _ = gated_delta_update(
+E                            ^^^^^^^^^^^^^^^^^^^
+E               TypeError: GdnVerifyRecorder.__enter__.<locals>.record_gdu() got an unexpected keyword argument 'cache'
+
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:394: Exception
+_____________ test_the_context_check_sees_a_lost_or_wrong_context ______________
+
+server = <lmk.server.LmkServer object at 0x10b2cbe50>
+
+    def test_the_context_check_sees_a_lost_or_wrong_context(server):
+        import random
+        import uuid
+    
+        import mlx.core as mx
+        import mlx_engine.model_kit.batched_vision.model_kit as vision_kit
+    
+        from lmk.chat import PreparedChat, check_targets
+    
+        engine = server.engine
+        fmt = engine.chat_format()
+        words = ("amber basalt cobalt dune ember fjord garnet harbor indigo jasper kelp lumen marble nectar onyx pewter "
+                 "quartz russet sable tundra umber velvet willow xenon yarrow zephyr").split()
+    
+        def conversation(nonce, seed):
+            rng = random.Random(seed)
+            plan = [(f"{w}{rng.randint(100, 999)}", rng.randint(2, 52)) for w in words]
+            history = [{"role": "system", "content": f"Session {nonce}. You are kitten, a coding agent."},
+                       {"role": "user", "content": "Release plan. Each codename ships in the week given: " +
+                        " ".join(f"Codename {n} ships in week {w}." for n, w in plan) + " Remember this plan."},
+                       {"role": "assistant", "content": "Noted — I have the release plan."},
+                       {"role": "user", "content": " ".join(f"Aside {i}: the {words[i % 26]} team met on floor "
+                                                            f"{i * 13 % 29}." for i in range(40))},
+                       {"role": "assistant", "content": "OK."}]
+            return history, history + [{"role": "user", "content": "List the plan, one line per codename."},
+                                       {"role": "assistant", "content": "\n".join(f"{n}: week {w}" for n, w in plan)},
+                                       {"role": "user", "content": "Thanks."}]
+    
+        def run(messages, hook=None):
+            text = fmt.render(messages, None)
+            pre = engine.preflight(text)
+            prepared = PreparedChat(prompt=text, images=[], tools=None, max_tokens=1, preflight=pre, sampling={},
+                                    stop_strings=[], ignored_params=[])
+            vision_kit.RESTORED_CACHE_HOOK = hook
+            try:
+                g = engine.generate(text, max_tokens=1, request_id=f"itest-ctx-{uuid.uuid4().hex[:8]}", tokens=pre.tokens,
+                                    on_prefill=lambda *a: True, sampling={"temp": 0.0},
+                                    check_targets=check_targets(fmt, prepared))
+                "".join(g)
+            finally:
+                vision_kit.RESTORED_CACHE_HOOK = None
+            return g.stats.context_check
+    
+        def wipe(restored):
+            for c in restored.prompt_cache:
+                if type(c).__name__ == "ArraysCache":
+                    c.cache = [None if a is None else mx.zeros_like(a) for a in c.cache]
+                elif getattr(c, "keys", None) is not None:
+                    k, v = c.state
+                    c.state = (mx.zeros_like(k), mx.zeros_like(v))
+    
+        captured = {}
+    
+        def capture(restored):
+            captured["len"] = restored.cached_prefix_len
+            captured["states"] = [[None if x is None else mx.array(x) for x in c.state] for c in restored.prompt_cache]
+    
+        def swap_in(restored):
+            assert captured["len"] == restored.cached_prefix_len, "the other plan restored at another point"
+            for c, state in zip(restored.prompt_cache, captured["states"]):
+                copy = [None if x is None else mx.array(x) for x in state]
+                c.state = copy if type(c).__name__ == "ArraysCache" else tuple(copy)
+    
+        results = {}
+        for label, hook in (("intact", None), ("wiped", wipe), ("wrong", swap_in)):
+            nonce = uuid.uuid4().hex
+            history, turn = conversation(nonce, seed=1)
+            if label == "wrong":
+                other_history, other_turn = conversation(nonce[::-1], seed=2)   # same shape, another plan
+                run(other_history)
+                run(other_turn, capture)
+>           run(history)
+
+tests/test_itest_chat.py:407: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_itest_chat.py:374: in run
+    "".join(g)
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:783: in _batched_generation
+    stream = model_kit.generate(
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:349: in generate
+    raise self._backend_exception
+.venv/lib/python3.11/site-packages/_pytest/runner.py:361: in from_call
+    result: TResult | None = func()
+                             ^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/logging.py:878: in pytest_runtest_call
+    yield
+.venv/lib/python3.11/site-packages/_pytest/capture.py:906: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/skipping.py:268: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+.venv/lib/python3.11/site-packages/_pytest/runner.py:184: in pytest_runtest_call
+    item.runtest()
+.venv/lib/python3.11/site-packages/_pytest/python.py:1798: in runtest
+    self.ihook.pytest_pyfunc_call(pyfuncitem=self)
+.venv/lib/python3.11/site-packages/pluggy/_caller.py:197: in __call__
+    return self._hookexec(
+.venv/lib/python3.11/site-packages/pluggy/_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.11/site-packages/_pytest/python.py:187: in pytest_pyfunc_call
+    result = testfunction(**testargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_itest_chat.py:322: in test_the_same_seed_draws_from_the_same_distribution_with_the_draft_on_and_off
+    run(False)                    # reads the prompt once; both runs below restore the same prefix
+    ^^^^^^^^^^
+tests/test_itest_chat.py:320: in run
+    return "".join(generation), generation.stats
+           ^^^^^^^^^^^^^^^^^^^
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:783: in _batched_generation
+    stream = model_kit.generate(
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:349: in generate
+    raise self._backend_exception
+lmk/server.py:133: in _route_post
+    result = self._chat_tracked(h, body, identity, running, prepared, ticket)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/server.py:178: in _chat_tracked
+    result = run_chat(self._engine, body, identity, emit, on_progress, prepared, overlap)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/chat.py:221: in run_chat
+    for piece in generation:
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:783: in _batched_generation
+    stream = model_kit.generate(
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:349: in generate
+    raise self._backend_exception
+lmk/server.py:133: in _route_post
+    result = self._chat_tracked(h, body, identity, running, prepared, ticket)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/server.py:178: in _chat_tracked
+    result = run_chat(self._engine, body, identity, emit, on_progress, prepared, overlap)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/chat.py:221: in run_chat
+    for piece in generation:
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:783: in _batched_generation
+    stream = model_kit.generate(
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:349: in generate
+    raise self._backend_exception
+lmk/server.py:126: in _route_post
+    result = run_warmup(self._engine, body, identity, prepared,
+lmk/chat.py:324: in run_warmup
+    for _ in generation:
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:783: in _batched_generation
+    stream = model_kit.generate(
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:349: in generate
+    raise self._backend_exception
+lmk/server.py:133: in _route_post
+    result = self._chat_tracked(h, body, identity, running, prepared, ticket)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/server.py:178: in _chat_tracked
+    result = run_chat(self._engine, body, identity, emit, on_progress, prepared, overlap)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/chat.py:221: in run_chat
+    for piece in generation:
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:783: in _batched_generation
+    stream = model_kit.generate(
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:349: in generate
+    raise self._backend_exception
+lmk/server.py:126: in _route_post
+    result = run_warmup(self._engine, body, identity, prepared,
+lmk/chat.py:324: in run_warmup
+    for _ in generation:
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:783: in _batched_generation
+    stream = model_kit.generate(
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:349: in generate
+    raise self._backend_exception
+lmk/server.py:133: in _route_post
+    result = self._chat_tracked(h, body, identity, running, prepared, ticket)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/server.py:178: in _chat_tracked
+    result = run_chat(self._engine, body, identity, emit, on_progress, prepared, overlap)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/chat.py:221: in run_chat
+    for piece in generation:
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:783: in _batched_generation
+    stream = model_kit.generate(
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:349: in generate
+    raise self._backend_exception
+lmk/server.py:133: in _route_post
+    result = self._chat_tracked(h, body, identity, running, prepared, ticket)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/server.py:178: in _chat_tracked
+    result = run_chat(self._engine, body, identity, emit, on_progress, prepared, overlap)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/chat.py:221: in run_chat
+    for piece in generation:
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:783: in _batched_generation
+    stream = model_kit.generate(
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:349: in generate
+    raise self._backend_exception
+lmk/server.py:133: in _route_post
+    result = self._chat_tracked(h, body, identity, running, prepared, ticket)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/server.py:178: in _chat_tracked
+    result = run_chat(self._engine, body, identity, emit, on_progress, prepared, overlap)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lmk/chat.py:221: in run_chat
+    for piece in generation:
+lmk/engine.py:270: in pieces
+    for result in results:
+.engine/mlx-engine/mlx_engine/generate.py:821: in _batched_generation
+    yield from _batched_results(model_kit, stream, tokenizer, stop_string_processor, top_logprobs, request_id)
+.engine/mlx-engine/mlx_engine/generate.py:835: in _batched_results
+    generation_result: BatchedGenerationResponse = next(stream)
+                                                   ^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _inner() -> Iterable[BatchedGenerationResponse]:
+        while True:
+            response = response_queue.get()
+            if response is None:
+                break
+            if isinstance(response, Exception):
+>               raise response
+E               Exception: Encountered fatal exception in the backend generation thread: Traceback (most recent call last):
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py", line 462, in _generate_with_exception_handling
+E                   self._generate()
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py", line 801, in _generate
+E                   controller.step_generation()
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/request_lifecycle.py", line 219, in step_generation
+E                   prompt_responses, generation_responses = state.batch_generator.next()
+E                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py", line 1344, in next
+E                   return self._next()
+E                          ^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py", line 1372, in _next
+E                   generation_responses = self._generation_batch.next()
+E                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 547, in next
+E                   responses.extend(self._round())
+E                                    ^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 694, in _round
+E                   result = speculative_round(
+E                            ^^^^^^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 299, in speculative_round
+E                   verify = _verify_block(lm, verify_input, prompt_cache, rope_deltas, all_greedy)
+E                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 185, in _verify_block
+E                   out = lm(verify_input, **kwargs)
+E                         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py", line 742, in _patched_vlm_qwen3_5_language_model_call
+E                   return OriginalVlmQwen3_5LanguageModelCall(
+E                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1903, in __call__
+E                   out = self.model(
+E                         ^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1464, in __call__
+E                   h = layer(
+E                       ^^^^^^
+E                 File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1278, in __call__
+E                   r = self.linear_attn(
+E                       ^^^^^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py", line 583, in _patched_vlm_qwen3_5_gated_delta_net_call
+E                   return OriginalVlmQwen3_5GatedDeltaNetCall(
+E                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                 File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1232, in __call__
+E                   out, _ = gated_delta_update(
+E                            ^^^^^^^^^^^^^^^^^^^
+E               TypeError: GdnVerifyRecorder.__enter__.<locals>.record_gdu() got an unexpected keyword argument 'cache'
+
+.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py:394: Exception
+=============================== warnings summary ===============================
+.venv/lib/python3.11/site-packages/anyio/pytest_plugin.py:14
+  $HOME/src/lmk/.venv/lib/python3.11/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+tests/test_itest_chat.py::test_a_warmup_yields_to_a_request_and_the_next_warmup_carries_on
+  $HOME/src/lmk/.venv/lib/python3.11/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread mlx-engine-vlm-generation
+  
+  Traceback (most recent call last):
+    File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py", line 462, in _generate_with_exception_handling
+      self._generate()
+    File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py", line 801, in _generate
+      controller.step_generation()
+    File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/request_lifecycle.py", line 219, in step_generation
+      prompt_responses, generation_responses = state.batch_generator.next()
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py", line 1344, in next
+      return self._next()
+             ^^^^^^^^^^^^
+    File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/batch_generator.py", line 1372, in _next
+      generation_responses = self._generation_batch.next()
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 547, in next
+      responses.extend(self._round())
+                       ^^^^^^^^^^^^^
+    File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 694, in _round
+      result = speculative_round(
+               ^^^^^^^^^^^^^^^^^^
+    File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 299, in speculative_round
+      verify = _verify_block(lm, verify_input, prompt_cache, rope_deltas, all_greedy)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/speculative.py", line 185, in _verify_block
+      out = lm(verify_input, **kwargs)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py", line 742, in _patched_vlm_qwen3_5_language_model_call
+      return OriginalVlmQwen3_5LanguageModelCall(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1903, in __call__
+      out = self.model(
+            ^^^^^^^^^^^
+    File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1464, in __call__
+      h = layer(
+          ^^^^^^
+    File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1278, in __call__
+      r = self.linear_attn(
+          ^^^^^^^^^^^^^^^^^
+    File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/patches/qwen3_5.py", line 583, in _patched_vlm_qwen3_5_gated_delta_net_call
+      return OriginalVlmQwen3_5GatedDeltaNetCall(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/models/qwen3_5/language.py", line 1232, in __call__
+      out, _ = gated_delta_update(
+               ^^^^^^^^^^^^^^^^^^^
+  TypeError: GdnVerifyRecorder.__enter__.<locals>.record_gdu() got an unexpected keyword argument 'cache'
+  
+  During handling of the above exception, another exception occurred:
+  
+  Traceback (most recent call last):
+    File "$HOME/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/threading.py", line 1045, in _bootstrap_inner
+      self.run()
+    File "$HOME/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/threading.py", line 982, in run
+      self._target(*self._args, **self._kwargs)
+    File "$HOME/src/lmk/.engine/mlx-engine/mlx_engine/model_kit/batched_vision/model_kit.py", line 475, in _generate_with_exception_handling
+      sys.exit(1)
+  SystemExit: 1
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_itest_chat.py::test_a_warmup_yields_to_a_request_and_the_next_warmup_carries_on
+  $HOME/src/lmk/.venv/lib/python3.11/site-packages/_pytest/threadexception.py:54: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-7 (<lambda>)
+  
+  Traceback (most recent call last):
+    File "$HOME/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/threading.py", line 1045, in _bootstrap_inner
+      self.run()
+    File "$HOME/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/threading.py", line 982, in run
+      self._target(*self._args, **self._kwargs)
+    File "$HOME/src/lmk/tests/test_itest_chat.py", line 152, in <lambda>
+      first = threading.Thread(target=lambda: box.update(first=warmup(server, [system], "itest/warm-1")), daemon=True)
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "$HOME/src/lmk/tests/test_itest_chat.py", line 139, in warmup
+      return json.loads(urllib.request.urlopen(req, timeout=900).read())
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "$HOME/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py", line 216, in urlopen
+      return opener.open(url, data, timeout)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "$HOME/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py", line 525, in open
+      response = meth(req, response)
+                 ^^^^^^^^^^^^^^^^^^^
+    File "$HOME/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py", line 634, in http_response
+      response = self.parent.error(
+                 ^^^^^^^^^^^^^^^^^^
+    File "$HOME/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py", line 563, in error
+      return self._call_chain(*args)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+    File "$HOME/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py", line 496, in _call_chain
+      result = func(*args)
+               ^^^^^^^^^^^
+    File "$HOME/.local/share/uv/python/cpython-3.11.15-macos-aarch64-none/lib/python3.11/urllib/request.py", line 643, in http_error_default
+      raise HTTPError(req.full_url, code, msg, hdrs, fp)
+  urllib.error.HTTPError: HTTP Error 500: Internal Server Error
+  
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_itest_chat.py::test_tool_call_round_trip - StopIteration
+FAILED tests/test_itest_chat.py::test_a_request_with_tools_drafts_when_a_draft_is_loaded
+FAILED tests/test_itest_chat.py::test_second_turn_reports_its_cache_hits_in_usage
+FAILED tests/test_itest_chat.py::test_warmup_makes_the_first_real_request_hit
+FAILED tests/test_itest_chat.py::test_decode_progress_rides_the_stream - Stop...
+FAILED tests/test_itest_chat.py::test_a_warmup_yields_to_a_request_and_the_next_warmup_carries_on
+FAILED tests/test_itest_chat.py::test_the_model_reads_an_image - urllib.error...
+FAILED tests/test_itest_chat.py::test_the_same_seed_replays_the_same_answer_and_another_seed_does_not[plain]
+FAILED tests/test_itest_chat.py::test_the_same_seed_replays_the_same_answer_and_another_seed_does_not[tools]
+FAILED tests/test_itest_chat.py::test_the_same_seed_draws_from_the_same_distribution_with_the_draft_on_and_off
+FAILED tests/test_itest_chat.py::test_the_context_check_sees_a_lost_or_wrong_context
+SKIPPED [1] tests/test_itest_cache_compat.py:27: set LMK_COMPAT_DIR (make cache-fixture / make cache-compat)
+11 failed, 1 passed, 1 skipped, 270 deselected, 3 warnings in 353.66s (0:05:53)

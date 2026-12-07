@@ -376,25 +376,27 @@ def test_the_context_check_sees_a_lost_or_wrong_context(server):
             vision_kit.RESTORED_CACHE_HOOK = None
         return g.stats.context_check
 
+    def each(x, f):   # a quantized KV cache's keys and values are (packed, scales, biases) tuples
+        return tuple(each(part, f) for part in x) if isinstance(x, (tuple, list)) else None if x is None else f(x)
+
     def wipe(restored):
         for c in restored.prompt_cache:
             if type(c).__name__ == "ArraysCache":
                 c.cache = [None if a is None else mx.zeros_like(a) for a in c.cache]
             elif getattr(c, "keys", None) is not None:
-                k, v = c.state
-                c.state = (mx.zeros_like(k), mx.zeros_like(v))
+                c.state = each(c.state, mx.zeros_like)
 
     captured = {}
 
     def capture(restored):
         captured["len"] = restored.cached_prefix_len
-        captured["states"] = [[None if x is None else mx.array(x) for x in c.state] for c in restored.prompt_cache]
+        captured["states"] = [each(c.state, mx.array) for c in restored.prompt_cache]
 
     def swap_in(restored):
         assert captured["len"] == restored.cached_prefix_len, "the other plan restored at another point"
         for c, state in zip(restored.prompt_cache, captured["states"]):
-            copy = [None if x is None else mx.array(x) for x in state]
-            c.state = copy if type(c).__name__ == "ArraysCache" else tuple(copy)
+            copy = each(state, mx.array)
+            c.state = list(copy) if type(c).__name__ == "ArraysCache" else copy
 
     results = {}
     for label, hook in (("intact", None), ("wiped", wipe), ("wrong", swap_in)):

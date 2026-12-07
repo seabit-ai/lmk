@@ -1,0 +1,3 @@
+{"step": "layout", "kit": "BatchedVisionModelKit", "loadS": 7.4, "cacheLayers": {"ArraysCache(size=2)": 29, "ArraysCache(size=4)": 1, "QSAKVCache": 10}, "tokenizer": "TokenizersBackend", "runtime": {"context_length": 1033216}, "mlxActiveGiB": 30.33, "mlxPeakGiB": 30.4, "rssGiB": 23.47}
+{"step": "think-in-user", "ids": [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 1496, 13, 248046, 198, 248045, 846, 198, 7734, 264, 709, 13, 220, 248068, 248046, 198, 248045, 74455, 198, 248068], "thinkControlTokens": 2, "note": "1 = only the generation prompt's; 2 = the user's text became a control token"}
+exit=1

@@ -1,0 +1,2 @@
+{"step": "layout", "kit": "BatchedVisionModelKit", "loadS": 4.6, "cacheLayers": {"ArraysCache(size=2)": 48, "KVCache": 16}, "tokenizer": "Qwen3_5Tokenizer", "runtime": {"context_length": 262144}, "mlxActiveGiB": 14.95, "mlxPeakGiB": 15.14, "rssGiB": 15.76}
+exit=1

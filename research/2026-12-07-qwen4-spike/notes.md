@@ -1,0 +1,375 @@
+# Qwen4-35B-A3B: what it is, and what it takes to list it — 2026-12-07
+
+Owner's question: "qwen4-35B is released, when can we have it in lmk?" This folder
+answers the two things that had to be known first: what the architecture is (read
+from the primary sources, Q4-001..008), and whether it runs and keeps lmk's
+one-second next step on the engine code we would move to (exp01).
+
+Sources read, all on 2026-12-07: the official repo `Qwen/Qwen4-35B-A3B` at `e45bb95`
+(`README.md`, `README-tokenizer.md`, `config.json`, `generation_config.json`,
+`tokenizer-compat/chat_template.jinja`); `lmstudio-community/Qwen4-35B-A3B-MLX-4bit`
+at `6a3a6ed`; `mlx-community/Qwen4-35B-A3B-4bit` at `8f55c01` and
+`…-oQ4e-mtp` at `b2ba2a3` (model cards and configs only); upstream
+`lmstudio-ai/mlx-engine` up to `bfe8e16`. Web articles about the release disagree
+with each other on dates and parameter counts and are not used below.
+
+## Q4-001 What was released
+
+`Qwen/Qwen4-35B-A3B`, repo created 2026-12-03, Apache 2.0. Text, image and video in.
+The model card's own numbers: 35B parameters with 3B activated, **plus 20B of n-gram
+embedding and 2B of MTP head**; native context 1,048,576 tokens; vocabulary 248,320,
+"the same BPE vocabulary as the Qwen3.5 series". There is no Qwen4-27B. The MTP head
+was replaced once after release (the card says the main weights did not change).
+
+## Q4-002 The architecture is the Qwen3.5/3.8 hybrid with four changes
+
+40 layers, laid out as 10 × (3 × Gated DeltaNet → 1 × attention), every layer followed
+by a mixture-of-experts block (256 experts, 8 routed + 1 shared, hidden 2048). The
+recurrent three-in-four is the same family as Qwen3.5/3.8, which is why this model
+belongs in lmk at all: a recurrent state cannot be rewound, so the next step of a
+conversation is fast only if the server kept a checkpoint at the right place.
+
+What is new against Qwen3.5/3.8:
+
+1. **Sparse attention ("QSA") on the fourth layers.** An indexer (4 query heads, one
+   shared key head, dim 128, compress ratio 4) picks a budget of 512 blocks / 2,048
+   tokens to attend to. The KV side has 2 heads of dim 256. In MLX this is a new cache
+   class, `QSAKVCache`: keys, values, indexer keys and positions, plus a block-summary
+   memo that is rebuilt on the next forward (upstream engine `records.py`).
+2. **N-gram embeddings.** A 10,000,000-row table of bigram/trigram embeddings added at
+   layer 2 (`ple_layer_ids: [2]`, `ngram_size: 3`). 20.5B parameters that cost disk and
+   memory but no compute: each token reads a few rows.
+3. **Gated residual** with 4 branches and a rank-256 bottleneck.
+4. **Reasoning effort in four levels** (`xhigh`, `high` — the default —, `low`, `off`),
+   rendered as the first line of the prompt (Q4-005).
+
+## Q4-003 The MLX builds, and which one is the customer's
+
+| repo | date | size | what it is |
+|---|---|---|---|
+| `lmstudio-community/Qwen4-35B-A3B-MLX-4bit` | 2026-12-04 | 32.2 GB | converted with mlx-vlm; 4-bit with 80 tensors kept at 8-bit; ships `tokenizer.json` and the compat Jinja template; also 6- and 8-bit |
+| `mlx-community/Qwen4-35B-A3B-4bit` | 2026-12-04 | 32.2 GB | converted with an **mlx-lm draft PR** (#2141); no MTP head, no video |
+| `mlx-community/Qwen4-35B-A3B-oQ4e-mtp` | 2026-12-04, MTP updated 12-07 | 35.2 GB | oMLX's mixed-precision quant; **includes the MTP head** (0.86B logical weights, 0.51 GB); needs trust-remote-code for its tokenizer |
+
+The lmstudio-community one is the candidate: it is the family of builds every Qwen
+entry in `TESTED_MODELS` already uses, and it needs no remote code. Whether it carries
+the MTP head is not established (its config has an `mtp` block; the weights were not
+inspected).
+
+The oQ4e card states the n-gram table is 12.8 GB of its 35.2 GB and that oMLX can
+leave it on SSD (22.4 GB in memory). That is a claim from a model card, not measured
+here; it matters because it would move this model from "48 GB Macs" to "32 GB Macs".
+
+## Q4-004 The engine we pin cannot load it; upstream's can
+
+- Ours: `ENGINE_COMMIT` `e863778`, a fork of upstream at `08f0c07` (2026-08-21) plus 24
+  commits; mlx 0.32.0, mlx-vlm `2b31570` (0.6.16). No `qwen4` model directory in the
+  installed mlx-vlm.
+- Upstream since our fork point: 9 commits, the last three on 2026-12-04/05 —
+  `8df4ffc` "Support Qwen4 with mlx-vlm 0.8.3", `a17b844` "Fit context for Qwen4 QSA
+  caches", `bfe8e16` "Persist Qwen4 QSA caches in the VLM disk cache". Pins move to
+  mlx 0.32.5, mlx-vlm `d3effe6` (repo moved to `Neywa-Labs/mlx-vlm`), transformers
+  5.26.0, tokenizers 0.23.3, huggingface-hub 2.6.0.
+- Upstream touched 23 files, +831 −379. The ones our patches also live in:
+  `batch_generator.py`, `context_fit.py`, `records.py`, `patches/qwen3_5.py` (−/+42
+  lines there, and its test file rewritten: 375 lines changed).
+
+So the work is a rebase of 24 fork commits over a two-minor-version mlx-vlm jump, not
+a port of the model. The last such jump (0.6.5 → 0.6.16,
+`research/2026-09-24-engine-upgrade-vlm616/`) needed the speculative-verify path
+re-fitted three times.
+
+## Q4-005 What the chat template does that lmk has to match
+
+Read from `tokenizer-compat/chat_template.jinja` (the lmstudio build ships the same
+file, LF instead of CRLF).
+
+- The prompt **always** starts with a system turn: `Reasoning effort is set to
+  <effort>.`, then the tool list if any. A caller's own system message becomes a second
+  system turn. Changing effort mid-conversation changes token 8 of the prompt: the
+  whole conversation is recomputed. (Same rule as Qwen3.8, different text.)
+- Thinking is `<think>…</think>`, opened by the template; with effort `off` the
+  template writes `<think></think>` itself. `enable_thinking: false` means `off`;
+  `enable_thinking: false` together with any other effort is a template error.
+- Tool calls are `<tool_call>\n<function=name>\n<parameter=k>\nvalue\n</parameter>\n
+  </function>\n</tool_call>`. Tool results are a turn of their own role:
+  `<|im_start|>tool\n…\n<|im_end|>`.
+- `preserve_thinking` defaults to **true**: earlier assistant turns are rendered with
+  their reasoning. A client that does not send `reasoning_content` back renders those
+  turns as `<think></think>answer`, which is not what the model wrote. What that does
+  to the cache hit on the next step is the first thing to measure in lmk proper (not
+  in exp01, which appends the full text).
+- Sampling in `generation_config.json`: temp 1.0, top_p 0.95, top_k 20 — the thinking
+  set. The card recommends a different set with thinking off: temp 0.7, top_p 0.8,
+  **presence_penalty 1.5**. lmk's sampling has no presence penalty today.
+
+## Q4-006 The tokenizer has a sharp edge
+
+The official tokenizer is Python shipped in the repo (`encoding_qwen4.py`, needs
+`trust_remote_code` and `tiktoken`); it tokenizes message text with control tokens
+disallowed. The Jinja path renders one flat string and tokenizes it, so a user message
+containing the literal text `<think>` becomes the control token 248068. The official
+notes say so and call the effect on quality small. For an agent that reads source code
+and logs — which contain `<think>`, `<tool_call>`, `<|im_end|>` as text — this is a
+correctness question, not only a quality one. Upstream's `8df4ffc` mentions a "bundled
+reviewed Qwen4 tokenizer and processor"; what it actually does on this build is item 8
+of exp01.
+
+Separately, upstream carries `fix_qwen4_pre_tokenizer.py`: transformers maps Qwen4 to
+the Qwen3.5 tokenizer class, whose pre-tokenizer splits words at combining marks
+(Hindi, Thai, Tamil, Bengali, vocalized Arabic) when a checkpoint ships only
+`tiktoken.model`. Checkpoints with Qwen's `tokenizer.json` — the lmstudio build has
+one — are said to be right already.
+
+## Q4-007 What our fork's features meet on this model
+
+Read from the code, nothing run yet:
+
+| fork feature | meets | first guess |
+|---|---|---|
+| KV cache quantization (`kv_quant.py`) | `QSAKVCache` is not `KVCache`; it also holds indexer keys | does not apply as written; ship Qwen4 at 16-bit first |
+| Speculative decoding, MTP head | an MoE verify pass — on Qwen3.5-122B-A10B it accepted 0 of 2,555 and was never explained (`research/2026-09-24-splash/`) | list without a draft; reopen separately |
+| Speculative decoding, DFlash | no DFlash drafter exists for Qwen4 | n/a |
+| Prefill chunk 512 | chunked prefill over a QSA layer | unknown; upstream's default is what exp01 runs |
+| Per-request seed, context check, matched-tokens | sampling and bookkeeping, not architecture | should carry over; conflicts in `batch_generator.py` |
+| lmk persistent cache (`persistcache.py`) | upstream changed the record format for QSA (`record_cache_state`, token axes) | `make cache-compat` decides whether `CACHE_FORMAT_VERSION` moves |
+
+## Q4-008 Memory, on paper
+
+32.2 GB of weights, of which the n-gram table is roughly 12 GB (by the oQ4e card's
+ratio; not measured on this build). A 48 GB Mac holds it with a short context; whether
+lmk's load check and context formula say so is not established. The 1M-token window is
+not something lmk can offer on 96 GB until the per-token cost of `QSAKVCache` is
+measured (upstream's fit code reads it from `cache.memory_profile`).
+
+## Q4-009 A trial merge: 7 files conflict
+
+`git merge-tree --write-tree upstream/main e863778` (in memory, no worktree touched):
+conflicts in `batch_generator.py`, `context_fit.py`, `prompt_cache/disk_budget.py`,
+`prompt_cache/records.py`, `patches/qwen3_5.py`, `requirements.txt`,
+`tests/test_patched_qwen3_5.py`; four more files merge cleanly. Our side of the diff is
+31 files, +3,589 −142. This counts text conflicts only. The larger unknown is
+behavioural: our speculative-verify and KV-quant code reaches into mlx-vlm's Qwen3.5
+classes, and those moved between 0.6.16 and `d3effe6`.
+
+## Q4-010 What mlx-vlm itself says about this architecture
+
+From `mlx_vlm/models/qwen4_exp/` at `d3effe6` (code and its README; the README is
+written for Qwen3.8-Flash-Next, which shares the implementation):
+
+- `make_cache()` returns `ArraysCache(size=2)` for a Gated DeltaNet layer,
+  `ArraysCache(size=4)` for the one that carries the n-gram embedding, and `QSAKVCache`
+  for sparse-attention layers.
+- "KV-cache quantization is unsupported with continuous QSA batching; requesting both
+  raises an explicit error to preserve the QSA indexer state." lmk always loads on the
+  batching path, so mlx-vlm's own KV quantization is not available to us on this model;
+  ours (`kv_quant.py`) would have to learn the indexer state.
+- The base model ignores `mtp.*` tensors; `python -m mlx_vlm.split_mtp` extracts them
+  into a draft model, and the language model has `speculative_verify_hidden/_logits`.
+  So mlx-vlm claims working MTP speculative decoding on this architecture — MoE
+  included, which is where ours failed on the 122B. A claim until run.
+- `ple_storage.py`: "PLE tables can exceed 40 GB even in a 35B model. Map their
+  safetensors byte ranges and materialize only the rows selected for the current
+  token." Called from the model's weight sanitizing, for floating-point tables and for
+  affine group-32 / NVFP4 quantized ones. Whether it engages on the lmstudio 4-bit
+  build is read off exp01's memory numbers.
+
+## Q4-011 lmk's own side looks small
+
+Read from `lmk/chatformat.py`, not run: the template contains `<think>`, so
+`dialect_for_template` picks `QWEN` (same markers, thinking decided by the prompt);
+the tool-call parser is whatever mlx-lm infers from the template. New for lmk: four
+effort levels including `off` and `xhigh` (config validation), `preserve_thinking`,
+no presence penalty in `sampling.py`, and a model whose listed context (1M) exceeds
+anything in the table.
+
+## Q4-012 Two API moves lmk will meet after the engine moves
+
+- `mlx_lm.tokenizer_utils._infer_tool_parser` takes a tokenizer now, not the template
+  text (mlx-lm `87b7b58`); `lmk/chatformat.py` passes the text. Seen by calling it.
+- mlx-lm's tokenizer wrapper passes `enable_thinking=True` by default, and Qwen4's
+  template raises on that together with `reasoning_effort=off` (exp01, first run).
+
+## Q4-013 exp01: it runs, and the next step starts in a third of a second
+
+Upstream engine `bfe8e16`, the lmstudio 4-bit build, M3 Ultra 96 GB, one request at a
+time, greedy, prompts up to 6.9k tokens, single runs
+([exp01](exp01-upstream-engine-standalone/README.md)):
+
+| | Qwen4-35B-A3B 4-bit (exp01) | for scale: Qwen3.8-27B 4-bit, no draft (`lmk bench`, `models.py`) |
+|---|---|---|
+| memory after load | 30.3 GiB | 14.95 GiB |
+| a prompt never seen | 1,604 tok/s (1,224 right after first load) | 323 tok/s |
+| next step of a conversation, first token | 0.24–0.31 s | — (different probe; not comparable here) |
+| decode | 69–70 tok/s short prompt, 60 behind 6.8k tokens | 39.5 tok/s |
+
+The two columns were measured by different tools on different engine versions; they
+say "several times faster to read, under twice as fast to write", not more.
+
+Six of my eight expectations held. Decode was the miss: I expected 80–140 tok/s from
+the 3B active parameters and got 69–70. The sharp edge of Q4-006 is real on this
+stack: a user's literal `<think>` becomes the control token.
+
+## Q4-014 What stands between here and a row in the table
+
+In order, with what is known about each:
+
+1. **Move the engine fork onto upstream `bfe8e16`.** 24 commits, 7 conflicting files
+   (Q4-009), mlx-vlm 0.6.16 → 0.8.3 under the speculative-verify and KV-quant hooks.
+   Done when: fork tests' failure set matches upstream's baseline, `make cache-compat`,
+   `make itest` on the 27B with the draft on, and the 27B's bench row does not move.
+   This is the part with no measurement behind its size. The comparable job in
+   September took one long session and three re-fits.
+2. **lmk wiring for Qwen4.** Q4-012's two items; effort levels `off`/`xhigh`;
+   refuse the conflicting thinking settings at startup; `TestedModel` entry with
+   `MemoryFit` measured the way the others were. Small, by reading.
+3. **The gate.** itest 5/5 thinking on and off, the three agent tasks at the model's
+   default sampling, a request with tools, `lmk bench`, the model page.
+4. **Decisions that are the owner's**, each of which can make a first listing smaller:
+   list at 16-bit KV with no draft first (my recommendation — both features meet new
+   code on this model, Q4-007/010); what context to state for a model whose window is
+   1M; whether the literal-`<think>` edge (Q4-006) blocks listing or goes on the
+   model page as a known issue.
+
+## Q4-015 The fork is merged with upstream, not rebased
+
+Owner said "go" on 2026-12-07. Fork branch `lmk-qwen4` = `lmk` (`e863778`) merged with
+upstream `bfe8e16`: merge commit `6681160`, then `c720f1e`. Fifteen conflict hunks in
+seven files; what was kept on each is in the merge commit's message. Engine unit tests
+on the merge: the failure set is the union of the two parents' (59 failed + 5 errors,
+all of the kind that needs a model, the network or stdin), nothing new.
+
+Two things the merge taught that the trial merge (Q4-009) could not:
+
+- mlx-vlm fixed its own `RotatingKVCache.make_mask` between 0.6.16 and 0.8.3. Our
+  sink-mask patch still gives the same guarantees and is now redundant for the mlx-vlm
+  copy; the test's canary pins the fixed behaviour.
+- mlx-vlm's `_extend_cache` promotes a one-request cache with `cls.merge`, which
+  `QuantizedKVCache` does not have. The fork keeps its own promotion.
+
+## Q4-016 Our context check broke on Qwen4; fixed
+
+Unit tests could not see it (none holds a Qwen4 model). On the first real request the
+context check projected Qwen4's hidden state through `lm_head` and raised on shape:
+the state is four hyper-connection streams side by side. Fork `c720f1e` folds it with
+the model's own mixer first ([exp03](exp03-merged-fork-same-probe/README.md)).
+
+## Q4-017 The merged fork computes what upstream computes
+
+With the same prefill chunk (2,048), all seven generating steps of the probe give the
+same text on the fork as on upstream, token for token
+([exp04](exp04-fork-prefill-2048/README.md)). Speeds on the fork: decode 69.4–70.0
+tok/s, next step 0.26–0.32 s — as upstream.
+
+## Q4-018 On Qwen4 the prefill chunk changes the output; on the 27B it does not
+
+The fork's default chunk is 512 for every model (design `2026-11-01-prefill-chunk`),
+decided on the 27B for latency under concurrency. On Qwen4-35B-A3B 4-bit, first
+generated token, greedy, one request, M3 Ultra
+([exp05](exp05-first-token-vs-prefill-chunk/README.md),
+[exp06](exp06-unchunked-reference/README.md)):
+
+| prompt | chunk | distance of the top-10 distribution from the reference |
+|---|---|---|
+| 6,765 tokens | 4,096 | 0.000 (vs the prompt in one piece) |
+| 6,765 tokens | 2,048 | 0.008 (vs one piece) |
+| 6,765 tokens | 1,024 | 0.12 (vs 2,048) |
+| 6,765 tokens | 512 | 0.54 (vs 2,048) — the top token changes from `The` to `</think>` |
+| 1,465 tokens | 512 | 0.024 (vs 2,048) |
+| Qwen3.8-27B, either prompt | 1,024 or 512 | at most 0.0001 |
+
+Seen end to end in exp03: at 512 the model answered a 6.8k-token conversation without
+thinking where at 2,048 it thought for 99 tokens. 512 also read 16–19% slower (1,305
+against 1,547–1,604 tok/s).
+
+**Correction, same day (Q4-019): the "must not ship at 512" I first wrote here was not
+supported.** I read a different output as a worse one. See below.
+
+## Q4-019 It is not the chunk: Qwen4 amplifies any tiny nudge about 10^5-fold
+
+The owner asked whether Q4-018 is a bug — a causal model should not care how its
+prompt is cut. Three experiments under the engine, mlx-vlm only:
+
+- [exp07](exp07-which-layer-diverges/README.md): the difference is in mlx-vlm, not in
+  either engine; it starts at layer 0 at the size of one bf16 rounding step and grows
+  smoothly; no layer stands out.
+- [exp08](exp08-float32-activations/README.md): with float32 activations the first
+  layers agree exactly, and the 512 cut still ends in a different top token (TV 0.43).
+- [exp09](exp09-noise-instead-of-chunks/README.md): **without any cut**, Gaussian noise
+  of 1e-6 on the embeddings moves the first token's distribution by 0.06, and 1e-5 by
+  0.39 with the same flip (`The` → `</think>`).
+
+So no state is lost at a chunk boundary; cutting the prompt reorders float operations
+and this model turns that into a different sample of a decision that sits near a
+tipping point (at effort `low`, think first: 0.87). The 27B does not amplify (Q4-018's
+last row). Why Qwen4 does is not established.
+
+What follows for lmk, and what does not:
+
+- Not supported: that chunk 512 costs Qwen4 quality. 512 and 2,048 are two draws from
+  the same sensitive distribution.
+- Still true: 512 reads 16–19% slower on Qwen4 than 2,048 (single runs).
+- New constraint on our own rules: "a restored cache may differ from a cold run only
+  by float rounding" (owner, 2026-09-26) can be checked on the 27B by comparing output
+  text. On Qwen4 it cannot — rounding alone changes the text. A check for this model
+  has to compare early-layer states, or distributions with a tolerance.
+- Greedy text from Qwen4 is not comparable across configurations, runtimes or
+  hardware; replay with the same configuration is exact (one piece twice: 0).
+
+## Q4-020 Speculative decoding broke on the merged engine; re-fitted onto mlx-vlm's cache transactions
+On c720f1e the 27B's integration tests with a draft loaded failed 11 of 12 (mtp, dflash2, kv8 + dflash2 alike;
+`raw/itest-27b-c720f1e/`), every one with `record_gdu() got an unexpected keyword argument 'cache'`. Without a draft
+they passed (default 10, thinking off 10; kv8 9 of 10, see below). The unit tests had not caught it: they drive the
+round with fake targets.
+
+Cause, read from mlx-vlm 0.8.3: the gated-delta layer's recurrent state now belongs to the cache
+(`gated_delta_update(..., cache=...)` → `cache.update_recurrent`, `cache.update_window`), and rollback is a
+transaction the caches keep (`speculative/cache_state.py`: `start_speculative_cache` → `commit(lengths)` / `abort()`).
+Our `GdnVerifyRecorder` monkeypatched the old function signature to collect what the old rollback read.
+
+Fix (fork `19005d2`): the verify block is still one plain batched forward — not `speculative_verify=True`, which is
+the token-by-token exact verifier we left in September (SPD-012) — now run inside `start_speculative_cache`. Every
+round closes its transaction: commit on the accepted prefix, full acceptance included (an open one leaves the caches
+recording), abort on any error. The recorder and its conv marking are deleted.
+
+After: mtp 12 passed, dflash2 12 passed, kv8 + dflash2 12 passed (`raw/itest-27b-19005d2/`); engine unit tests fail
+the same set as before the change; the 27B's bench row with the draft did not get worse (exp10: prose 43.0 tok/s at
+49% accepted, code 58.2 at 75%, against 41.2 / 48% and 54.9 / 74% on e863778).
+
+The one kv8 failure was lmk's own test: `test_the_context_check_sees_a_lost_or_wrong_context` zeroes a restored
+cache through a hook that assumed dense keys; a quantized cache's keys are tuples. The raw runs of the context-check
+research hold no kv8 run, so this test had likely never met 8-bit KV. Hook fixed; it passes in the kv8 + dflash2
+run. Not rerun: kv8 alone after the hook fix.
+
+## Experiments
+
+- [exp01-upstream-engine-standalone](exp01-upstream-engine-standalone/README.md) — loads,
+  next step in 0.24–0.31 s, decode 69–70 tok/s; 6 of 8 expectations held.
+- [exp02-27b-same-probe](exp02-27b-same-probe/README.md) — the same script on Qwen3.8-27B 4-bit:
+  334 tok/s read, 39.7 tok/s write, next step 0.63–0.84 s. Side-by-side table there.
+- [exp03-merged-fork-same-probe](exp03-merged-fork-same-probe/README.md) — the merged fork: context check
+  broke (fixed), then same speeds as upstream but different text at chunk 512.
+- [exp04-fork-prefill-2048](exp04-fork-prefill-2048/README.md) — fork at chunk 2,048: text identical to upstream.
+- [exp05-first-token-vs-prefill-chunk](exp05-first-token-vs-prefill-chunk/README.md) — chunk 512 moves Qwen4's
+  first token by 0.54 TV on a 6.8k prompt; the 27B by 0.0000.
+- [exp06-unchunked-reference](exp06-unchunked-reference/README.md) — against one piece: 2,048 is off by 0.008, 4,096 by 0.000.
+- [exp07-which-layer-diverges](exp07-which-layer-diverges/README.md) — mlx-vlm only: starts at layer 0 at bf16-rounding size, grows smoothly.
+- [exp08-float32-activations](exp08-float32-activations/README.md) — float32: early layers exact, output still flips at 512.
+- [exp09-noise-instead-of-chunks](exp09-noise-instead-of-chunks/README.md) — no cut, 1e-5 noise: the same flip. The model amplifies; the cut is not special.
+- [exp10-27b-bench-with-draft-new-engine](exp10-27b-bench-with-draft-new-engine/README.md) — the 27B's bench row with the draft on the re-fitted engine: not worse (43.0 / 58.2 tok/s, 49% / 75% accepted).
+
+## Decision log
+
+- 2026-12-07, owner: research the architecture and run the first spike — done, this
+  folder. Nothing beyond that is decided; `ENGINE_COMMIT` and the resident service
+  were not touched.
+- Rejected by me while planning the spike: building a venv with only mlx-vlm 0.8.3 and
+  calling `mlx_vlm.generate`. It would have shown the model runs and nothing about the
+  batched path or the checkpoint cache, which is the part lmk depends on.
+- 2026-12-07, owner: "go" on moving the fork onto upstream.
+- Mine, to be confirmed: **merge, not rebase.** Replaying 24 commits would re-resolve
+  the same files through intermediate states that were fitted to mlx-vlm 0.6.5 and
+  0.6.16 and are dead now; a merge resolves once against the final state, keeps every
+  feature commit as it was, and lets the fork's `lmk` branch fast-forward (no force
+  push). Rejected: rebase — a linear history, at the price above.
+

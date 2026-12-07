@@ -1,0 +1,43 @@
+[disk_budget][INFO]: VLM prompt cache disk budget: stage=provisional cap_gib=30.00
+[cache_store][INFO]: VLM prompt cache disk store: lifetime=model_load storage=temporary cleanup=model_unload_or_process_exit
+[context_fit][INFO]: Model context auto-fit: family=qwen4_moe_text max=1,048,576 fitted=1,033,216 working_set=77.76GiB reserve=3.00GiB baseline=30.33GiB full_kv=25640B/token prompt_inputs=4096B/token attention_coefficient=32B/context/step rotating_constant=0.00GiB rotating_per_step=0B steps=2048:500,224,1024:762,368,512:1,033,216
+[cache_store][INFO]: VLM prompt cache context target: configured=65,536 fitted=1,033,216 effective=1,033,216
+[coordinator][INFO]: Prompt cache restore: cached_tokens=0 uncached_tokens=6764 lifetime_efficiency=0.00%
+[model_kit][INFO]: Request prefill plan: prompt=6,765 cached=0 segments=2048:6,765
+[cache_store][INFO]: VLM prompt cache disk usage: used_mib=5.6 cap_mib=30720.0 lifetime_evicted_mib=0.0 records=1 lifetime=model_load
+[disk_budget][INFO]: VLM prompt cache disk budget: stage=final target_tokens=1,033,216 desired_gib=264.87 cap_gib=214.37 limiter=free_disk_space
+[coordinator][INFO]: Prompt cache restore: cached_tokens=6656 uncached_tokens=108 lifetime_efficiency=49.20%
+[model_kit][INFO]: Request prefill plan: prompt=6,765 cached=6,656 segments=2048:6,765
+[coordinator][INFO]: Prompt cache restore: cached_tokens=6656 uncached_tokens=130 lifetime_efficiency=65.53%
+[model_kit][INFO]: Request prefill plan: prompt=6,787 cached=6,656 segments=2048:6,787
+[coordinator][INFO]: Prompt cache restore: cached_tokens=6656 uncached_tokens=226 lifetime_efficiency=73.42%
+[model_kit][INFO]: Request prefill plan: prompt=6,883 cached=6,656 segments=2048:6,883
+[coordinator][INFO]: Prompt cache restore: cached_tokens=6656 uncached_tokens=226 lifetime_efficiency=78.13%
+[model_kit][INFO]: Request prefill plan: prompt=6,883 cached=6,656 segments=2048:6,883
+Traceback (most recent call last):
+  File "$HOME/src/lmk/research/2026-12-07-qwen4-spike/exp01-upstream-engine-standalone/spike.py", line 106, in <module>
+    run("decode", tokenize(kit, render([{"role": "user", "content": "Write a 300-word story about a lighthouse keeper."}], "off")), 400)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/research/2026-12-07-qwen4-spike/exp01-upstream-engine-standalone/spike.py", line 45, in render
+    return kit.tokenizer.apply_chat_template(messages, tools=tools, tokenize=False, add_generation_prompt=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/011534169002/scratchpad/venv-upstream/lib/python3.11/site-packages/mlx_lm/tokenizer_utils.py", line 402, in apply_chat_template
+    return self._tokenizer.apply_chat_template(*args, tokenize=tokenize, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/011534169002/scratchpad/venv-upstream/lib/python3.11/site-packages/transformers/tokenization_utils_base.py", line 3186, in apply_chat_template
+    rendered_chat, generation_indices = render_jinja_template(
+                                        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/011534169002/scratchpad/venv-upstream/lib/python3.11/site-packages/transformers/utils/chat_template_utils.py", line 864, in render_jinja_template
+    rendered_chat = compiled_template.render(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/011534169002/scratchpad/venv-upstream/lib/python3.11/site-packages/jinja2/environment.py", line 1295, in render
+    self.environment.handle_exception()
+  File "/private/tmp/claude-501/s/011534169002/scratchpad/venv-upstream/lib/python3.11/site-packages/jinja2/environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "<template>", line 106, in top-level template code
+  File "/private/tmp/claude-501/s/011534169002/scratchpad/venv-upstream/lib/python3.11/site-packages/jinja2/sandbox.py", line 401, in call
+    return __context.call(__obj, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/claude-501/s/011534169002/scratchpad/venv-upstream/lib/python3.11/site-packages/transformers/utils/chat_template_utils.py", line 622, in raise_exception
+    raise jinja2.exceptions.TemplateError(message)
+jinja2.exceptions.TemplateError: Conflicting thinking settings: enable_thinking=true with reasoning_effort=off.
