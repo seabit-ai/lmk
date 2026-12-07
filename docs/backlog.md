@@ -24,7 +24,7 @@
 
 
 
-## 2026-12-07 首次使用（分支 `first-run`，已实现，未合）
+## 2026-12-07 首次使用（已合 main，09fc0ec；未 push，未发版，未部署到常驻服务）
 - 设计与实现记录 `docs/design/2026-12-07-first-run.md`（A–D 四条裁决 + 文末"实现"）。首次 `lmk up` 出按内存筛过的实测模型表
   （`--choose` 重选）；模型第一次启动接着测一遍，Ctrl-C 跳过；装不下的检查在下载前；README 第一屏改成承诺 / 哪些 Mac / 两条命令。
 - 验收：`make test` 293 过、`make lint` 过、`make itest` 10 过 3 跳过；真机（M3 Ultra 96 GB，临时 `LMK_HOME`）首次 `lmk up` 全程与
