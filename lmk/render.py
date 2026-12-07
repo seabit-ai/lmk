@@ -56,6 +56,30 @@ def base_url(host: str, port: int) -> str:
     return f"http://{'127.0.0.1' if host in ('0.0.0.0', '::') else host}:{port}"
 
 
+def mac_label(chip: str, mac_gb: int) -> str:
+    """`M3 Ultra 96 GB` from sysctl's `Apple M3 Ultra`."""
+    chip = chip.removeprefix("Apple ").strip()
+    return f"{chip} {mac_gb} GB" if chip and chip != "?" else f"a {mac_gb} GB Mac"
+
+
+def model_choices(names: list[str], mac_gb: int, label: str, states: dict[str, str], recommended: Optional[str]) -> str:
+    """What `lmk up` asks on its first run and with --choose. `states`: name -> downloaded / not downloaded / …"""
+    from lmk.models import context_on
+
+    width = max(len(n) for n in names)
+    rows = []
+    for i, name in enumerate(names, 1):
+        m = TESTED_MODELS[name]
+        note = f"   recommended for {label}" if name == recommended else ""
+        rows.append(f"  {i:>2}  {name:<{width}}   {m.size_gb:>5.1f} GB   {context_on(m, mac_gb) // 1000:>3}k context   "
+                    f"{states.get(name, ''):<17}{note}".rstrip())
+    return "\n".join([
+        f"This Mac has {mac_gb} GB. Tested models that fit:", "",
+        *rows, "",
+        "  The context is how long a conversation can get on this Mac, worked out from its memory — we measured",
+        "  on one Mac, an M3 Ultra with 96 GB. What each model is like: https://github.com/seabit-ai/lmk#models"])
+
+
 UNNAMED = "(unnamed)"
 UNNAMED_NOTE = ("  (unnamed): the client did not say who it is. It can, with two optional request headers —\n"
                 "  X-Lmk-Purpose (turn, groom, …) and X-Lmk-Ref-Id (its own reference for the call).")

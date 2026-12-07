@@ -38,7 +38,8 @@ class Lmk < Formula
   def caveats
     <<~EOS
       The first `lmk` command installs lmk's runtime into ~/.lmk (about 1 GB, a minute).
-      Then:  lmk up   — downloads the model (16 GB, once) and starts it, now and at every login.
+      Then:  lmk up   — offers the tested models that fit this Mac, downloads the one you pick
+      and starts it, now and at every login.
     EOS
   end
 

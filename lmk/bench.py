@@ -245,6 +245,11 @@ def human_block(r: BenchResult) -> str:
         lines.append(f"  answer           matches the reference   ({CANARY_EXPECTED[:13]}… 20)")
     elif r.canary_ok is False:
         lines.append(f"  answer           DIFFERS from the reference — this Mac may be producing wrong text: {_head(r.canary.text)}")
+    # first, in seconds: what a step of a conversation costs here. The rates below are for comparing Macs.
+    again = f"{r.hit_first_token_s:.2f} s to continue a {r.hit.prompt_tokens:,}-token conversation"
+    if r.cold_was_cold:
+        again += f" (reading it the first time took {r.cold.first_token_ms / 1000:.1f} s; now it comes back from disk)"
+    lines.append(f"  next step        {again}")
     lines += [f"  prefill          {cold}",
              f"  cached prefill   {hit}   ({r.hit.cached_tokens:,} of {r.hit.prompt_tokens:,} from disk; "
              f"first token {r.hit_first_token_s:.2f} s incl. the last partial block)",

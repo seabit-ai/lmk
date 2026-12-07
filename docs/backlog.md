@@ -24,6 +24,15 @@
 
 
 
+## 2026-12-07 首次使用（分支 `first-run`，已实现，未合）
+- 设计与实现记录 `docs/design/2026-12-07-first-run.md`（A–D 四条裁决 + 文末"实现"）。首次 `lmk up` 出按内存筛过的实测模型表
+  （`--choose` 重选）；模型第一次启动接着测一遍，Ctrl-C 跳过；装不下的检查在下载前；README 第一屏改成承诺 / 哪些 Mac / 两条命令。
+- 欠：`make itest`；真机上首次 `lmk up` 的整条路径和 Ctrl-C 跳过（会顶掉常驻服务，等 owner 放行）；README 补测量输出的真实样例；
+  16 / 24 / 32 GB 的 Mac 上没有任何实测（24 GB 推荐 26B-A4B 那条把握不大）。
+- 待 owner 过目：`lmk up` 里的测量不印 benchmarks.md 那一行；`status` / `logs` / `report` 不再种配置文件。
+- 发版时 `packaging/homebrew/lmk.rb` 的 caveats 改了一句，要随新 tag 一起拷进 tap。
+- 流失率没有数：GitHub Traffic、tap 的 clone 数、草稿头在 HuggingFace 的下载数都没看过。
+
 ## 2026-11-01 prefill 块 512（分支 `prefill-chunk`，待合）与 sink-mask 修复（已合 main）
 - 裁决 `docs/design/2026-11-01-prefill-chunk.md`；取证 `research/2026-11-01-sink-mask-review/`（SMR-001..013，exp01–05）。
 - **fork 要 owner push**（`seabit-ai/mlx-engine` 分支 `lmk`：`c3ee66f` sink mask + `e863778` chunk 512）才能过 CI（install.sh 按 hash 下 tarball）。fork 分支 `kv-quant-chunk` 已作废删除。
