@@ -78,3 +78,12 @@ at why (at 266 tokens there may simply be no stored state before the divergence)
 long conversation is **not measured** — that is the number a user would feel.
 
 Also seen, not followed up: the model's config has a `vision_config` and lmk reports "text, image in"; no image was sent.
+
+**Added after the owner's question ("block size is 512, what do you expect?")**: the 0 of 266 is what stored-state
+granularity predicts, not a finding. The cache can resume only where a state was stored: at the end of a generation
+and at block boundaries. The dropped turn diverges near token 200, before any boundary, so nothing is usable. The
+same run shows the boundary at work: xhigh, dropped, step 3 — the turn before it had reasoning, and the hit is
+exactly **256** of 325. So in a long conversation a client that drops the reasoning re-reads from the last boundary
+before the previous assistant turn: under one block plus that turn and the new content. At the 1,300–1,600 tok/s
+this model reads (exp01/exp03) that is a fraction of a second. Inferred from these two rows, not measured at length.
+My expectation ("keeps the prefix up to the earlier assistant turn") ignored the granularity.

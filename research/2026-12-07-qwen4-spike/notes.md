@@ -354,8 +354,10 @@ Changed on branch `qwen4-wiring`: `reasoning_effort: off` in either spelling is 
 sentence. One way to say off (mine, for the owner to confirm): accepting `off` as an effort would make two
 spellings of the same switch.
 
-Open from exp11: a client that does not send `reasoning_content` back lost the whole cached prefix on the next step
-at ~270 tokens (0 of 266); not measured at conversation size. The model has a vision tower; no image sent yet.
+A client that does not send `reasoning_content` back re-reads from the last stored state before the previous
+assistant turn (the template renders that turn without the reasoning the cache holds). At ~270 tokens that is
+everything (0 of 266: no block boundary before the divergence); where a boundary exists the hit stops on it (256 of
+325 in the xhigh arm). Expected behaviour, cost under a block plus one turn; a model-page sentence, not an issue. The model has a vision tower; no image sent yet.
 
 ## Experiments
 
