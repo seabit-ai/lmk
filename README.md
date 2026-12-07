@@ -1,6 +1,25 @@
 # lmk
 
-**Run Qwen3.8-27B on an Apple Silicon Mac, simplified.**
+**A local model server for agents on Apple Silicon. Each step of a conversation picks up in about a
+second — also after a restart.**
+
+Runs on any Apple Silicon Mac with 16 GB of memory or more.
+
+```sh
+brew install seabit-ai/tap/lmk
+lmk up
+```
+
+`lmk up` lists the tested models that fit your Mac and recommends one. You pick; it downloads the model
+(7 to 16 GB for the recommended ones, once, with the time left on screen), starts it now and at every login,
+checks its answer and measures it on your Mac (a minute; Ctrl-C skips it), and ends with the address and the
+model name to paste into your agent. Setting up takes about a minute plus the download.
+[Without Homebrew, and what you will see](#install).
+
+"About a second" was measured on an M3 Ultra with 96 GB running Qwen3.8-27B; the numbers and their
+conditions are in the tables below.
+
+## What you get
 
 * Runs `Qwen3.8-27B-MLX-4bit` with its full `262k` context. Tested on my own `M3 Ultra 96G`.
 * The prefill cache lives on `local disk` and `never expires` (evicted by LRU only when the disk budget is full). For my agents this is the feature that matters most.
@@ -57,25 +76,73 @@ Same Mac, same model, same requests (September 2026; method and raw numbers in
 
 ## Install
 
-You need an Apple Silicon Mac and `git`. No Python required — the installer brings its own (venv).
-The default model takes about 16 GB of memory for its weights, more as conversations grow, and
-16 GB of disk. We have run lmk on one machine so far — an M3 Ultra with 96 GB — so how it behaves
-on a smaller/larger Mac is something you may want to leave feedback to let us know.
+You need an Apple Silicon Mac with 16 GB of memory or more, and `git`. No Python required — the installer
+brings its own (venv). We have run lmk on one machine so far — an M3 Ultra with 96 GB — so which models fit a
+smaller Mac, and how long a conversation can get there, are worked out from its memory, not measured. If you
+have one, how it went is something we would like to hear.
 
 ```sh
 brew install seabit-ai/tap/lmk
 lmk up
-lmk bench
 ```
 
 Without Homebrew: `git clone https://github.com/seabit-ai/lmk && cd lmk && ./install.sh` (or
 `curl -fsSL https://raw.githubusercontent.com/seabit-ai/lmk/main/install.sh | sh`). Either way lmk
 lives under `~/.lmk` — its own Python, the engine, the config, the cache; Homebrew holds only the
-command — and the first `lmk` command sets that up (about 1 GB, a minute). `lmk up` downloads the
-model if it is not on this Mac yet (16 GB, once, into the shared HuggingFace cache; one progress line
-with the percentage, the rate and the time left; interrupt any time, it resumes), then starts lmk now
-and at every login. It returns when the model is loaded and has answered a test request, and prints
-what to paste into your agent:
+command — and the first `lmk` command sets that up (about 1 GB, a minute).
+
+The first `lmk up` asks one question: which of the tested models that fit this Mac. Enter takes the
+recommended one.
+
+```
+This Mac has 96 GB. Tested models that fit:
+
+   1  qwen3.8-27b-4bit          16.1 GB   262k context   not downloaded      recommended for M3 Ultra 96 GB
+   2  gemma-4-e4b-4bit           6.8 GB   131k context   not downloaded
+   3  gemma-4-26b-a4b-4bit      15.6 GB   262k context   not downloaded
+   4  gemma-4-31b-4bit          18.4 GB   262k context   not downloaded
+   5  qwen3.8-27b-5bit          19.4 GB   262k context   not downloaded
+   6  qwen3.8-27b-6bit          22.8 GB   262k context   not downloaded
+   7  qwen3.8-27b-8bit          29.5 GB   262k context   not downloaded
+   8  qwen3.5-122b-a10b-48gb    47.2 GB   262k context   not downloaded
+   9  qwen3.5-122b-a10b-4bit    69.6 GB   165k context   not downloaded
+
+  The context is how long a conversation can get on this Mac, worked out from its memory — we measured
+  on one Mac, an M3 Ultra with 96 GB. What each model is like: https://github.com/seabit-ai/lmk#models
+
+Which one? [1]
+```
+
+It writes your pick to `~/.lmk/config.yaml` and downloads the model if it is not on this Mac yet (once, into the
+shared HuggingFace cache; one progress line with the percentage, the rate and the time left; interrupt any
+time, it resumes). A model too big for this Mac is refused before the download, not after. Then it starts
+lmk now and at every login, and returns when the model is loaded and has answered a test request.
+
+The first time a model starts on this Mac, `lmk up` goes on to measure it — about a minute; Ctrl-C skips
+that and lmk stays up:
+
+```
+First start of qwen3.8-27b-4bit on this Mac — measuring, about a minute — Ctrl-C to skip
+  answer           matches the reference   (1, 2, 3, 4, 5… 20)
+  next step        1.04 s to continue a 4,074-token conversation (reading it the first time took 13.1 s; now it comes back from disk)
+  prefill              312 tokens/s
+  cached prefill       44k tokens/s   (3,840 of 4,074 from disk; first token 1.04 s incl. the last partial block)
+  decode, prose       39.4 tokens/s
+  decode, code        39.2 tokens/s
+  answers start    prose '' · code ''
+  measure again, and get these as a row for docs/benchmarks.md:  lmk bench
+```
+
+The first line checks a fixed prompt's answer, because a runtime that produces wrong text on some Mac would
+otherwise look fast. The second is what an agent feels at every step: a conversation it has had before
+continues from the cache on disk. The rest are rates, for comparing Macs. (This is the M3 Ultra with 96 GB,
+nothing else running, thinking on and no draft — the settings a new install starts with.)
+
+After that, `lmk up` asks nothing and measures nothing: it starts what the config says.
+`lmk up --choose` shows the list again; `lmk bench` measures again. Without a terminal (in a script) the first
+`lmk up` takes the recommended model and says so.
+
+It ends with what to paste into your agent:
 
 ```
 ✓ lmk is up    http://127.0.0.1:1235/v1   (OpenAI-compatible)
@@ -115,7 +182,7 @@ Everything lmk installs lives in `~/.lmk`. The model goes to the shared HuggingF
 | | |
 |---|---|
 | `lmk pull` | Download the configured model now, to start later. `lmk up` downloads it too when it is missing; nothing else ever downloads anything. |
-| `lmk up` | Start lmk, now and at every login. Run it again after changing the config or upgrading. |
+| `lmk up` | Start lmk, now and at every login. The first time it asks which tested model, and measures it once started. Run it again after changing the config or upgrading. `--choose` picks the model again. |
 | `lmk status` | Is it up, what is it doing right now, how full is the cache. |
 | `lmk logs` | Recent events. `-f` to follow, `--raw` for the model runtime's own output. |
 | `lmk down` | Stop it, and don't start it at login. Model, cache and config are kept. |
@@ -133,8 +200,8 @@ When a request seems stuck, `lmk status` shows what it is doing:
 
 Tested end to end with a real agent — tool calls, thinking, images and the on-disk prompt cache — on an
 M3 Ultra with 96 GB. **Each model has its own page** with what fits, how fast, the recommended
-configuration and what to know before using it. Put the name under `model.name` in `~/.lmk/config.yaml`;
-`lmk up` downloads it.
+configuration and what to know before using it. `lmk up --choose` lists the ones that fit your Mac; or put
+a name under `model.name` in `~/.lmk/config.yaml` and run `lmk up`, which downloads it.
 
 The groups say which Mac a model runs on, and "ctx size" the context that fits in that Mac's memory —
 how long a conversation can get (1k tokens is about 750 words of English; an agent's system prompt
@@ -142,26 +209,27 @@ alone is often 10k). Both come from the runtime's own memory formula and what ea
 from running on those Macs — if you have one, `lmk bench` and an issue with its row would tell
 everyone. Speeds are tokens per second on the M3 Ultra ([`docs/benchmarks.md`](docs/benchmarks.md)):
 reading a prompt that is in the cache, reading a new one, and writing the answer. What we have not
-measured is how smart each model is; the default is the one we have used most.
+measured is how smart each model is; the 27B at 4 bits is the one we have used most, and what `lmk up`
+recommends wherever it fits.
 
 <!-- models-table -->
 ### Needs at least 16 GB
 
 | model | good for | ctx size on 16 GB / 24 GB | images | tok/s: cache hit / miss / decode |
 |---|---|---|---|---|
-| [`gemma-4-e4b-4bit`](docs/models/gemma-4-e4b-4bit.md) | the small one; 7 GB | 75k / 131k tokens | yes | 183k / 2,199 / 94 |
+| [`gemma-4-e4b-4bit`](docs/models/gemma-4-e4b-4bit.md) (`lmk up` recommends it on 16 GB) | the small one; 7 GB | 75k / 131k tokens | yes | 183k / 2,199 / 94 |
 
 ### Needs at least 24 GB
 
 | model | good for | ctx size on 24 GB / 32 GB / 48 GB | images | tok/s: cache hit / miss / decode |
 |---|---|---|---|---|
-| [`gemma-4-26b-a4b-4bit`](docs/models/gemma-4-26b-a4b-4bit.md) | fastest here by far; MoE, 4B active | 46k / 210k / 262k tokens | yes | 83k / 1,833 / 120 |
+| [`gemma-4-26b-a4b-4bit`](docs/models/gemma-4-26b-a4b-4bit.md) (`lmk up` recommends it on 24 GB) | fastest here by far; MoE, 4B active | 46k / 210k / 262k tokens | yes | 83k / 1,833 / 120 |
 
 ### Needs at least 32 GB
 
 | model | good for | ctx size on 32 GB / 48 GB / 64 GB / 96 GB | images | tok/s: cache hit / miss / decode |
 |---|---|---|---|---|
-| [`qwen3.8-27b-4bit`](docs/models/qwen3.8-27b-4bit.md) (default) | the default; best-tested with `reasoning_effort: low` | 122k (85k at 16-bit) / 262k (223k at 16-bit) / 262k / 262k tokens | yes | 53k / 323 / 40 |
+| [`qwen3.8-27b-4bit`](docs/models/qwen3.8-27b-4bit.md) (`lmk up` recommends it on 32 GB and up) | the one we tested most; set `reasoning_effort: low` | 122k (85k at 16-bit) / 262k (223k at 16-bit) / 262k / 262k tokens | yes | 53k / 323 / 40 |
 | [`qwen3.8-27b-5bit`](docs/models/qwen3.8-27b-5bit.md) | the 27B between 4- and 8-bit: 19 GB, 20% slower decode than 4-bit | 51k / 190k / 262k / 262k tokens | yes | 57k / 315 / 32 |
 | [`gemma-4-31b-4bit`](docs/models/gemma-4-31b-4bit.md) | Gemma at the 27B's size; slower, shorter ctx | 39k / 150k / 261k / 262k tokens | yes | 26k / 252 / 33 |
 
@@ -201,14 +269,14 @@ picked a model and want your agent to be fast on it every day, that is what lmk 
 ## What does not work yet
 
 - `response_format` / JSON schema output is not wired up yet.
-- Five tested models (see Models). Others load through `model.repo`, untested by us.
+- Nine tested models (see Models). Others load through `model.repo`, untested by us.
 - The memory rules below are tested on one machine (96 GB), where most of them never trigger; on a smaller Mac
   they are covered by unit tests only.
 - No PDF input.
 
 ## Configuration
 
-There is nothing you have to configure. `~/.lmk/config.yaml` is written at install with every value in use, so what you see is what runs.
+There is nothing you have to configure. `~/.lmk/config.yaml` is written by the first `lmk up`, with the model you picked and every value in use, so what you see is what runs.
 `~/.lmk/config.yaml.example` next to it is a config that runs too — the defaults, plus the two settings the default
 model's page recommends — with every tested model as a line to uncomment and every other choice as a commented
 example; lmk rewrites it at each `lmk up`, so it always matches the installed version. The settings, with their defaults:

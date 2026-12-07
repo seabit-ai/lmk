@@ -211,3 +211,16 @@ def test_the_cache_line_counts_every_models_records_against_the_one_limit():
     assert "  cache      199.9 GB of 200.0 GB in /Users/someone/.lmk/cache (this model 0 B · other models 199.9 GB)" in text
     alone = dict(STATUS, cache=dict(STATUS["cache"], other_models_bytes=0))
     assert "(this model" not in render.status_block(alone, "u")
+
+
+def test_the_model_question_shows_size_context_on_this_mac_and_download_state_and_names_the_mac():
+    """Owner, 2026-12-07: the recommendation names the user's Mac ("recommended for M5 32G"). It is decided by
+    memory alone, so the text under the list says the context is worked out, and where we measured."""
+    text = render.model_choices(["qwen3.8-27b-4bit", "gemma-4-e4b-4bit"], 32, render.mac_label("Apple M5", 32),
+                                {"qwen3.8-27b-4bit": "not downloaded", "gemma-4-e4b-4bit": "downloaded"}, "qwen3.8-27b-4bit")
+    lines = text.splitlines()
+    assert lines[0] == "This Mac has 32 GB. Tested models that fit:"
+    assert lines[2] == "   1  qwen3.8-27b-4bit    16.1 GB   122k context   not downloaded      recommended for M5 32 GB"
+    assert lines[3] == "   2  gemma-4-e4b-4bit     6.8 GB   131k context   downloaded"
+    assert "worked out from its memory" in text and "M3 Ultra with 96 GB" in text
+    assert render.mac_label("?", 16) == "a 16 GB Mac"

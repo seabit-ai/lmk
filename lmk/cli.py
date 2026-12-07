@@ -1,7 +1,6 @@
-"""lmk pull / up / status / logs / down  (design OOBE §A, §E).
+"""lmk pull / up / status / logs / down  (design OOBE §A, §E; the first run: design 2026-12-07-first-run).
 
-One machine, one model, always on. Downloading is its own explicit command;
-`up` returns only when the server answers a real request.
+One machine, one model, always on. `up` returns only when the server answers a real request.
 """
 import argparse
 import json
@@ -17,9 +16,10 @@ from lmk import render, service
 from lmk.clock import get_current_clock
 from lmk.memory import get_current_memory
 from lmk.config import ConfigError, LmkConfig, app_dir, config_path, fingerprint, load_config
-from lmk.configfiles import refresh_example, seed_config
+from lmk.configfiles import CannotEditConfig, refresh_example, seed_config, set_model_name
 from lmk.report import ISSUES_URL
-from lmk.models import ModelNotDownloaded, missing_weight_files, resolve_model
+from lmk.models import (TESTED_MODELS, ModelNotDownloaded, download_state, mac_memory_gb, missing_weight_files,
+                        model_page_url, models_that_fit, recommended_model, resolve_model)
 
 READY_TIMEOUT_S = 600  # a cold load of a large model from a slow disk; normally ~10s
 
@@ -33,11 +33,76 @@ def _fail(text: str, code: int) -> int:
     return code
 
 
+class _StopWithCode(Exception):
+    def __init__(self, code: int):
+        super().__init__(code)
+        self.code = code
+
+
 def _config() -> LmkConfig:
-    if seed_config(config_path()):
-        _say(f"  wrote {render.short_path(str(config_path()))} (every value in use is written out; edit it, then `lmk up`)")
-    refresh_example(config_path())
+    """For the commands that only look. They write nothing: config.yaml not existing yet is how
+    `lmk up` knows no model was chosen on this Mac."""
     return load_config()
+
+
+def _config_for_start(choose: bool = False) -> LmkConfig:
+    """For `up` and `pull`. The first time, the model is chosen for this Mac and config.yaml is written
+    with it; `choose` asks again on a config that exists. Raises _StopWithCode when the question is left."""
+    path = config_path()
+    where = render.short_path(str(path))
+    if not path.exists():
+        name = _choose_model(ask=sys.stdin.isatty() and sys.stdout.isatty())
+        seed_config(path, name)
+        _say(f"  wrote {where} (every value in use is written out; edit it, then `lmk up`)")
+    elif choose:
+        load_config()   # a mistake in the file is reported before the question, not after
+        if not (sys.stdin.isatty() and sys.stdout.isatty()):
+            _fail(f"✗ `lmk up --choose` asks a question and needs a terminal. Without one: set model.name in {where}", 2)
+            raise _StopWithCode(2)
+        name = _choose_model(ask=True)
+        try:
+            set_model_name(path, name)
+        except CannotEditConfig as e:
+            _fail(f"✗ lmk could not change {where} by itself ({e}). Set it there:\n    model:\n      name: {name}", 2)
+            raise _StopWithCode(2) from e
+        _say(f"  {where} now says model.name: {name}. The other model settings in it are as they were;\n"
+             f"  what suits this model: {model_page_url(name)}")
+    refresh_example(path)
+    return load_config()
+
+
+def _choose_model(ask: bool) -> str:
+    """A tested model that fits this Mac: the user's pick from the list, or without a terminal the
+    recommended one (design 2026-12-07-first-run §A, §D)."""
+    from lmk import bench
+
+    mac_gb = mac_memory_gb(get_current_memory().read().total_bytes)
+    names = models_that_fit(mac_gb)
+    if not names:
+        smallest = min(TESTED_MODELS, key=lambda n: TESTED_MODELS[n].size_gb)
+        _say(f"None of the tested models fits a Mac with {mac_gb} GB. The smallest is {smallest} "
+             f"({TESTED_MODELS[smallest].size_gb:.1f} GB);\nany MLX model on HuggingFace can be named instead, as model.repo in "
+             f"{render.short_path(str(config_path()))}.")
+        return smallest
+    label = render.mac_label(bench.machine()["chip"], mac_gb)
+    if not ask:
+        _say(f"  {names[0]}: the tested model lmk recommends for {label}. To pick another:  lmk up --choose")
+        return names[0]
+    states = {n: download_state(TESTED_MODELS[n].repo) for n in names}
+    _say(render.model_choices(names, mac_gb, label, states, recommended_model(mac_gb)))
+    while True:
+        try:
+            answer = input("\nWhich one? [1] ").strip()
+        except (EOFError, KeyboardInterrupt):
+            _say("\nnothing chosen, nothing changed.")
+            raise _StopWithCode(130) from None
+        if not answer:
+            return names[0]
+        if answer.isdigit() and 1 <= int(answer) <= len(names):
+            return names[int(answer) - 1]
+        if answer in names:
+            return answer
+        _say(f"  a number from 1 to {len(names)}, or Enter for 1")
 
 
 def _get_status(cfg: LmkConfig, timeout: float = 2.0) -> Optional[dict]:
@@ -63,7 +128,10 @@ def _tail(path: Path, lines: int) -> list[str]:
 
 def cmd_pull(_args) -> int:
     """Download now, start later. `lmk up` downloads what is missing by itself (owner, 2026-09-24)."""
-    cfg = _config()
+    try:
+        cfg = _config_for_start()
+    except _StopWithCode as e:
+        return e.code
     source = cfg.model.source
     if source.kind == "path":
         _say(f"model.path points at a directory on this disk ({source.path}) — there is nothing to download.")
@@ -93,6 +161,11 @@ def _download_model(source, again: str) -> int:
         total = pull.total_bytes(source.repo)
     except Exception as e:  # network, auth, a repo that does not exist: all end the same way for the user
         return _fail(f"✗ cannot reach {source.repo} on HuggingFace: {e}", 1)
+    from lmk.modelfit import why_bytes_do_not_fit
+
+    too_big = why_bytes_do_not_fit(total)   # before the download, not after it (2026-12-07)
+    if too_big:
+        return _fail(f"✗ {too_big}\n  Nothing was downloaded.", 3)
     cache = pull.repo_cache_dir(source.repo).parent
     cache.mkdir(parents=True, exist_ok=True)
     free = shutil.disk_usage(cache).free
@@ -147,12 +220,6 @@ def _download_draft(source, kind, weights, again: str, required: bool) -> int:
 
 
 # ---- up ----
-
-class _StopWithCode(Exception):
-    def __init__(self, code: int):
-        super().__init__(code)
-        self.code = code
-
 
 def _resolve_or_download(cfg: LmkConfig):
     """The model directory; downloads the model (and, when the config needs it, its draft) first
@@ -230,12 +297,43 @@ def _smoke(cfg: LmkConfig) -> Optional[str]:
     return None
 
 
-def cmd_up(_args) -> int:
+def _first_bench(url: str, status: dict) -> None:
+    """The first start of a model on this Mac goes on to measure it (design 2026-12-07-first-run §C): the one
+    moment a new user sees, on their own Mac, that the answer is right and a conversation picks up from disk.
+    Never fails `lmk up`: lmk is up either way."""
+    from lmk import bench
+
+    if status.get("in_flight") or status.get("waiting"):
+        return
+    _say("")
+    _say(f"First start of {status['model']['id']} on this Mac — measuring, about a minute — Ctrl-C to skip")
+    try:
+        result = bench.run_bench(bench.stream_via_http(url), status["model"]["id"])
+    except KeyboardInterrupt:
+        _say("\n  skipped. lmk is up; measure any time:  lmk bench")
+        return
+    except Exception as e:  # noqa: BLE001 - a measurement that fails must not look like a start that failed
+        _say(f"  the measurement did not finish ({e}). lmk is up; try again:  lmk bench")
+        return
+    _say(bench.human_block(result))
+    if result.canary_ok is False:
+        _say(_CANARY_FAILED)
+    _say("  measure again, and get these as a row for docs/benchmarks.md:  lmk bench")
+
+
+_CANARY_FAILED = ("\n  The answer did not match. The numbers above are not to be trusted, and we want to know about this Mac:\n"
+                  f"  run  lmk report  and paste it into an issue at {ISSUES_URL}")
+
+
+def cmd_up(args) -> int:
     clock = get_current_clock()
-    cfg = _config()
     if (app_dir() / ".git").exists():
         return _fail("✗ this is a source checkout. The service must not run from a working tree (switching\n"
                      "  branches would take it down) — install it first:  make install", 2)
+    try:
+        cfg = _config_for_start(choose=args.choose)
+    except _StopWithCode as e:
+        return e.code
     try:
         resolved = _resolve_or_download(cfg)
     except ModelNotDownloaded as e:
@@ -262,17 +360,20 @@ def cmd_up(_args) -> int:
             return _fail(f"✗ port {cfg.port} is taken by {owner}.\n  Stop that, or pick another port under "
                          f"listen: in {render.short_path(str(config_path()))}", 4)
 
+    from lmk.persistcache import model_identity
+
+    # this model's cache directory appears with its first load: none yet = it has never started on this Mac
+    now = model_identity(resolved.path, repo=cfg.model.source.repo, revision=resolved.revision,
+                         kv_cache_bits=cfg.model.kv_cache_bits)
+    first_start = not (cfg.cache_dir / now).is_dir()
+
     if running is not None or service.is_registered():
         _say("Restarting lmk — the code or the configuration changed since it started." if running is not None
              else "lmk is registered but not answering; starting it again.")
         if running is not None and running.get("in_flight"):
             _say(f"  ({len(running['in_flight'])} request(s) in progress will be cut off)")
-        from lmk.persistcache import model_identity
-
         was = Path(((running or {}).get("cache") or {}).get("dir") or "").name
-        now = model_identity(resolved.path, repo=cfg.model.source.repo, revision=resolved.revision,
-                             kv_cache_bits=cfg.model.kv_cache_bits)
-        if was and was != now and not (cfg.cache_dir / now).is_dir():
+        if was and was != now and first_start:
             _say("  The prompt cache starts empty for this model: the first request of each conversation\n"
                  "  reads its whole prompt again (about 3s per 1,000 tokens).")
         if not service.stop(clock.sleep_s):
@@ -311,7 +412,11 @@ def cmd_up(_args) -> int:
     if problem:
         return _fail(f"✗ lmk started but a test request failed: {problem}\n" + _why_it_did_not_start(cfg, since_ms), 5)
     status = _get_status(cfg) or status
-    _say(render.status_block(status, url) + "\n\n" + render.connect_block(url, status["model"]))
+    _say(render.status_block(status, url))
+    if first_start and live:
+        _first_bench(url, status)
+    # last on the screen: what the user came for
+    _say("\n" + render.connect_block(url, status["model"]))
     return 0
 
 
@@ -439,9 +544,7 @@ def cmd_bench(args) -> int:
     _say(f"  seed {result.seed}   ·   row for docs/benchmarks.md:")
     _say(bench.markdown_row(result, m, status, datetime.date.today().isoformat()))
     if result.canary_ok is False:
-        _say("")
-        _say("  The answer did not match. The numbers above are not to be trusted, and we want to know about this Mac:")
-        _say(f"  run  lmk report  and paste it into an issue at {ISSUES_URL}")
+        _say(_CANARY_FAILED)
     return 0
 
 
@@ -482,7 +585,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="lmk", description="One local model, always on, for your agent.")
     sub = parser.add_subparsers(dest="command", required=True, metavar="command")
     sub.add_parser("pull", help="download the configured model now (lmk up does it too when the model is missing)")
-    sub.add_parser("up", help="start lmk now and at every login — downloads the model first if it is missing; returns when it answers")
+    p = sub.add_parser("up", help="start lmk now and at every login — the first time it offers the tested models that fit "
+                                  "this Mac and downloads the one you pick; returns when it answers")
+    p.add_argument("--choose", action="store_true", help="pick the model again from the tested ones that fit this Mac")
     p = sub.add_parser("status", help="is it up, what each request is doing, memory, cache, the last few answers")
     p.add_argument("--json", action="store_true", help="the raw status document")
     p.add_argument("-w", "--watch", action="store_true", help="keep the screen up to date (macOS has no `watch`)")

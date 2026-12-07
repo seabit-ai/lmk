@@ -137,4 +137,4 @@ else
 fi
 say ""
 say "  next:"
-say "    lmk up       download the model (16 GB, once) and start it, now and at every login"
+say "    lmk up       pick a tested model that fits this Mac, download it and start it, now and at every login"

@@ -1,7 +1,9 @@
 import yaml
 
 from lmk.config import ModelSource, RequestsConfig, load_config
-from lmk.configfiles import _home_for_humans, example_text, refresh_example, seed_config
+import pytest
+
+from lmk.configfiles import CannotEditConfig, _home_for_humans, example_text, refresh_example, seed_config, set_model_name
 from lmk.models import TESTED_MODELS
 
 
@@ -59,3 +61,38 @@ def test_example_is_rewritten_only_when_its_content_differs(tmp_path):
     example.write_text("# from an older lmk\n")
     assert refresh_example(cfg) is True
     assert example.read_text() == example_text()
+
+
+def test_the_seed_names_the_model_chosen_for_this_mac(tmp_path, monkeypatch):
+    monkeypatch.setenv("LMK_HOME", str(tmp_path))
+    path = tmp_path / "config.yaml"
+    seed_config(path, "gemma-4-e4b-4bit")
+    assert load_config(path).model.source == ModelSource("name", "gemma-4-e4b-4bit")
+
+
+def test_choosing_again_changes_the_one_line_that_names_the_model_and_nothing_else(tmp_path, monkeypatch):
+    monkeypatch.setenv("LMK_HOME", str(tmp_path))
+    path = tmp_path / "config.yaml"
+    seed_config(path)
+    before = path.read_text().splitlines()
+    set_model_name(path, "gemma-4-e4b-4bit")
+    after = path.read_text().splitlines()
+    changed = [(a, b) for a, b in zip(before, after) if a != b]
+    assert len(before) == len(after) and len(changed) == 1 and changed[0][1] == "  name: gemma-4-e4b-4bit"
+
+    path.write_text("# mine\nmodel:\n  # name: qwen3.8-27b-4bit\n  repo: org/some-model   # a try\n  thinking: false\nlisten:\n  port: 9\n")
+    set_model_name(path, "gemma-4-e4b-4bit")
+    assert path.read_text() == "# mine\nmodel:\n  # name: qwen3.8-27b-4bit\n  name: gemma-4-e4b-4bit\n  thinking: false\nlisten:\n  port: 9\n"
+
+    path.write_text("listen:\n  port: 9\n")                       # no model section: the default model was in use
+    set_model_name(path, "gemma-4-e4b-4bit")
+    assert load_config(path).model.source == ModelSource("name", "gemma-4-e4b-4bit") and load_config(path).port == 9
+
+
+def test_a_config_lmk_cannot_edit_by_text_is_left_exactly_as_it_was(tmp_path, monkeypatch):
+    monkeypatch.setenv("LMK_HOME", str(tmp_path))
+    path = tmp_path / "config.yaml"
+    path.write_text("model: {path: /somewhere}\n")
+    with pytest.raises(CannotEditConfig):
+        set_model_name(path, "gemma-4-e4b-4bit")
+    assert path.read_text() == "model: {path: /somewhere}\n"

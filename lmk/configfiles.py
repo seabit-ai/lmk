@@ -37,14 +37,14 @@ _WHAT = {
 }
 
 
-def _seed_text() -> str:
+def _seed_text(model_name: str = DEFAULT_MODEL_NAME) -> str:
     home = _home_for_humans()
     return f"""\
 # lmk configuration — these are the values in use. After a change: `lmk up` (it restarts the service).
 # Every setting, with the tested models as lines to uncomment: config.yaml.example next to this file.
 
 model:
-  name: {DEFAULT_MODEL_NAME:<24} # a tested model; the list is in config.yaml.example
+  name: {model_name:<24} # a tested model; `lmk up --choose` lists the ones that fit this Mac
   # repo: mlx-community/Qwen3-30B-A3B-4bit   # {_WHAT["repo"]}
   # path: ~/.lmstudio/models/lmstudio-community/Qwen3.8-27B-MLX-4bit   # {_WHAT["path"]}
   # reasoning_effort: low        # {_WHAT["reasoning_effort"]}
@@ -148,12 +148,51 @@ def _home_for_humans() -> str:
     return "~/.lmk" if home == Path.home() / ".lmk" else str(home)
 
 
-def seed_config(path: Path) -> bool:
+def seed_config(path: Path, model_name: str = DEFAULT_MODEL_NAME) -> bool:
     """Returns True when the file was created."""
     if path.exists():
         return False
-    _write_atomically(path, _seed_text())
+    _write_atomically(path, _seed_text(model_name))
     return True
+
+
+class CannotEditConfig(Exception):
+    pass
+
+
+_SOURCE_KEYS = ("name:", "repo:", "path:")
+
+
+def set_model_name(path: Path, name: str) -> None:
+    """`lmk up --choose` on a config that exists: the one edit lmk makes to the user's file. The line that
+    names the model becomes `name: <name>`; every other line, comments included, stays as it is. A file
+    this cannot be done to by text (a `model: {...}` on one line) is left alone and CannotEditConfig raised."""
+    lines = path.read_text().splitlines()
+    start = next((i for i, l in enumerate(lines) if l.rstrip() == "model:"), None)
+    if start is None:
+        if any(l.startswith("model:") for l in lines):
+            raise CannotEditConfig("its model section is written on one line")
+        lines = ["model:", f"  name: {name}", ""] + lines
+    else:
+        end = next((i for i in range(start + 1, len(lines))
+                    if lines[i].strip() and not lines[i][0].isspace() and not lines[i].startswith("#")), len(lines))
+        named = [i for i in range(start + 1, end) if lines[i].strip().startswith(_SOURCE_KEYS)]
+        if named:
+            indent = lines[named[0]][: len(lines[named[0]]) - len(lines[named[0]].lstrip())]
+            lines[named[0]] = f"{indent}name: {name}"
+            for i in reversed(named[1:]):
+                del lines[i]
+        else:
+            lines.insert(start + 1, f"  name: {name}")
+    before = path.read_text()
+    _write_atomically(path, "\n".join(lines) + "\n")
+    from lmk.config import ModelSource, load_config
+
+    # a ConfigError here is another setting that does not suit the new model: the edit stands, and the caller's
+    # own load_config reports it by name
+    if load_config(path).model.source != ModelSource("name", name):
+        _write_atomically(path, before)
+        raise CannotEditConfig("the edit did not give a config that names this model")
 
 
 def refresh_example(config_path: Path) -> bool:

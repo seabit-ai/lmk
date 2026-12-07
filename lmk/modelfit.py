@@ -26,7 +26,11 @@ def gpu_working_set_bytes() -> tuple[int, int]:
 
 
 def why_it_does_not_fit(model_dir: Path, device: Callable[[], tuple[int, int]] = gpu_working_set_bytes) -> Optional[str]:
-    weights = weights_bytes(model_dir)
+    return why_bytes_do_not_fit(weights_bytes(model_dir), device)
+
+
+def why_bytes_do_not_fit(weights: int, device: Callable[[], tuple[int, int]] = gpu_working_set_bytes) -> Optional[str]:
+    """The same comparison from a size alone — the download's, before anything is downloaded."""
     working_set, installed = device()
     if weights + RESERVE_BYTES <= working_set:
         return None
@@ -34,4 +38,4 @@ def why_it_does_not_fit(model_dir: Path, device: Callable[[], tuple[int, int]] =
             f"  it needs about {human_bytes(weights)} for its weights; this Mac can give a model {human_bytes(working_set)}\n"
             f"  (macOS keeps the rest of the {human_bytes(installed)} for everything else, and lmk leaves "
             f"{human_bytes(RESERVE_BYTES)} of headroom).\n"
-            "  Pick a smaller model, or a lower-bit version of this one.")
+            "  Pick a smaller model:  lmk up --choose")
