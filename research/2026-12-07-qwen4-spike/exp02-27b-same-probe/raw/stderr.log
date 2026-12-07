@@ -1,0 +1,20 @@
+[disk_budget][INFO]: VLM prompt cache disk budget: stage=provisional cap_gib=30.00
+[cache_store][INFO]: VLM prompt cache disk store: lifetime=model_load storage=temporary cleanup=model_unload_or_process_exit
+[context_fit][INFO]: Model context auto-fit: family=qwen3_5 max=262,144 fitted=262,144 working_set=77.76GiB reserve=3.00GiB baseline=14.95GiB full_kv=65536B/token prompt_inputs=10240B/token attention_coefficient=48B/context/step rotating_constant=0.00GiB rotating_per_step=0B steps=2048:262,144,1024:262,144,512:262,144
+[cache_store][INFO]: VLM prompt cache context target: configured=65,536 fitted=262,144 effective=262,144
+[coordinator][INFO]: Prompt cache restore: cached_tokens=0 uncached_tokens=6777 lifetime_efficiency=0.00%
+[model_kit][INFO]: Request prefill plan: prompt=6,778 cached=0 segments=2048:6,778
+[cache_store][INFO]: VLM prompt cache disk usage: used_mib=16.0 cap_mib=30720.0 lifetime_evicted_mib=0.0 records=1 lifetime=model_load
+[disk_budget][INFO]: VLM prompt cache disk budget: stage=final target_tokens=262,144 desired_gib=162.81 cap_gib=162.81 limiter=max_kv_size
+[coordinator][INFO]: Prompt cache restore: cached_tokens=6656 uncached_tokens=121 lifetime_efficiency=49.11%
+[model_kit][INFO]: Request prefill plan: prompt=6,778 cached=6,656 segments=2048:6,778
+[coordinator][INFO]: Prompt cache restore: cached_tokens=6656 uncached_tokens=145 lifetime_efficiency=65.40%
+[model_kit][INFO]: Request prefill plan: prompt=6,802 cached=6,656 segments=2048:6,802
+[coordinator][INFO]: Prompt cache restore: cached_tokens=6656 uncached_tokens=174 lifetime_efficiency=73.45%
+[model_kit][INFO]: Request prefill plan: prompt=6,831 cached=6,656 segments=2048:6,831
+[coordinator][INFO]: Prompt cache restore: cached_tokens=6656 uncached_tokens=173 lifetime_efficiency=78.27%
+[model_kit][INFO]: Request prefill plan: prompt=6,830 cached=6,656 segments=2048:6,830
+[coordinator][INFO]: Prompt cache restore: cached_tokens=0 uncached_tokens=25 lifetime_efficiency=78.22%
+[model_kit][INFO]: Request prefill plan: prompt=26 cached=0 segments=2048:26
+[coordinator][INFO]: Prompt cache restore: cached_tokens=0 uncached_tokens=317 lifetime_efficiency=77.49%
+[model_kit][INFO]: Request prefill plan: prompt=318 cached=0 segments=2048:318

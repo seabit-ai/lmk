@@ -235,6 +235,8 @@ In order, with what is known about each:
 
 - [exp01-upstream-engine-standalone](exp01-upstream-engine-standalone/README.md) — loads,
   next step in 0.24–0.31 s, decode 69–70 tok/s; 6 of 8 expectations held.
+- [exp02-27b-same-probe](exp02-27b-same-probe/README.md) — the same script on Qwen3.8-27B 4-bit:
+  334 tok/s read, 39.7 tok/s write, next step 0.63–0.84 s. Side-by-side table there.
 
 ## Decision log
 
