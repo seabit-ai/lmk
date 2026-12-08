@@ -26,7 +26,10 @@ def build_plist(app_dir: Path, log_dir: Path, env: dict) -> dict:
             environment[key] = env[key]
     return {
         "Label": LABEL,
-        "ProgramArguments": [f"{app_dir}/.venv/bin/python", "-P", "-m", "lmk", "serve"],
+        # lmk's own command (install.sh writes it: a script that execs the app's python), not the python binary:
+        # macOS names the background item after this file, and "python" told nobody whose it was
+        # (research 2026-12-08-background-item-name)
+        "ProgramArguments": [f"{app_dir.parent}/bin/lmk", "serve"],
         "WorkingDirectory": str(app_dir),
         "EnvironmentVariables": environment,
         "RunAtLoad": True,
