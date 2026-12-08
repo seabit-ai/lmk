@@ -68,6 +68,17 @@ Owner, 2026-12-08: "agree."
     also: qwen3.8-27b at 5, 6 and 8 bits (19 / 23 / 30 GB) — the same model in heavier files
 ```
 
+## Built (2026-12-08, branch `model-list`; owner: "y")
+Settled while building — mine, none of it ruled, all of it easy to change:
+- **A folded bit width is picked by typing its name** at the question (names were already accepted there); the
+  line under the list says so. No second question, no extra flag.
+- **Enter takes the recommended model**, whatever row it is on: the prompt reads `Which one? [2, the recommended one]`.
+- **The row's line is `good_for` up to its first ";"** — no second text per model. Qwen4's now starts "the new
+  Qwen4: reads 4x faster than the 27B, less tested" (the README's table shows the whole line).
+- **"not downloaded" is no longer printed**; a row says `downloaded` / `partly downloaded` only when it is.
+- **The header does not say "newest first"**: the order is the owner's, and for the rows below the second nobody
+  checked release dates.
+- **Both builds of the 122B are rows** where both fit (96 GB and up).
+
 ## Not decided here
-Whether the README's Models table follows the same order; how a folded bit width is picked (by name in the config
-today).
+Whether the README's Models table (grouped by "needs at least N GB") follows the same order.

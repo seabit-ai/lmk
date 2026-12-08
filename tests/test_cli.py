@@ -103,7 +103,28 @@ def test_a_number_picks_that_row_and_anything_else_is_asked_again(home, mac, cap
     _at_a_terminal(monkeypatch, "7", "2")
     cli.main(["pull"])                                         # `pull` is a first command too
     assert asked == ["gemma-4-e4b-4bit"]
-    assert "a number from 1 to 2, or Enter for 1" in capsys.readouterr().out
+    assert "a number from 1 to 2, a model's name, or Enter for 1" in capsys.readouterr().out
+
+
+def test_enter_takes_the_recommended_model_also_when_it_is_not_the_first_row(home, mac, capsys, monkeypatch):
+    """Design 2026-12-08-model-list: the list's order is not the recommendation."""
+    mac.total_gb = 64
+    asked = _stop_at_the_download(monkeypatch)
+    _at_a_terminal(monkeypatch, "")
+    cli.main(["up"])
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[2].startswith("   1  qwen4-35b-a3b-4bit") and "recommended" not in lines[2]
+    assert lines[3].startswith("   2  qwen3.8-27b-4bit") and lines[3].endswith("recommended for M5 64 GB")
+    assert asked == ["qwen3.8-27b-4bit"]
+
+
+def test_a_bit_width_folded_under_the_list_is_picked_by_its_name(home, mac, capsys, monkeypatch):
+    mac.total_gb = 64
+    asked = _stop_at_the_download(monkeypatch)
+    _at_a_terminal(monkeypatch, "qwen3.8-27b-6bit")
+    cli.main(["up"])
+    assert "also: qwen3.8-27b-5bit (19 GB), qwen3.8-27b-6bit (23 GB), qwen3.8-27b-8bit (30 GB)" in capsys.readouterr().out
+    assert asked == ["qwen3.8-27b-6bit"]
 
 
 def test_leaving_the_question_writes_nothing_so_the_next_up_asks_again(home, mac, capsys, monkeypatch):
@@ -118,7 +139,7 @@ def test_up_does_not_ask_again_once_a_config_exists_and_choose_does(home, mac, c
 
     asked = _stop_at_the_download(monkeypatch)
     cli.main(["up"])                                           # no terminal: the recommended model, a config written
-    _at_a_terminal(monkeypatch, "2")
+    _at_a_terminal(monkeypatch, "gemma-4-e4b-4bit")
     capsys.readouterr()
     cli.main(["up"])
     assert "Which" not in capsys.readouterr().out and asked == ["qwen3.8-27b-4bit"] * 2
