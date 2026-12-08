@@ -1,0 +1,3 @@
+{"size": 100000, "step": 1, "first_s": 87.92, "total_s": 88.19, "prompt": 107220, "cached": 0, "completion": 12, "tok_s": 1220, "answer": "MAGPIE-100000", "right": true}
+{"size": 100000, "step": 2, "first_s": 0.23, "total_s": 1.14, "prompt": 107256, "cached": 107232, "completion": 36, "answer": "Line 12 names the **back office** \u2014 Crate 95028, holding 15 boxes of glass beads", "right": true}
+{"size": 100000, "step": 3, "first_s": 0.24, "total_s": 1.19, "prompt": 107320, "cached": 107292, "completion": 39, "answer": "Line 30 holds **cork sheets** \u2014 Crate 37570 with 33 boxes, sitting on the mezzan", "right": true}

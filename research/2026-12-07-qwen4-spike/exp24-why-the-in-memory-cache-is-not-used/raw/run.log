@@ -1,0 +1,11 @@
+lmk eaa5db4 engine 19005d2 Tue Dec  8 12:08:53 PST 2026
+q4-off probe exit 0: 4 hot loads tried, 4 used
+q4-low probe exit 0: 4 hot loads tried, 4 used
+27b-low probe exit 0: 4 hot loads tried, 4 used
+27b-off probe exit 0: 4 hot loads tried, 4 used
+done Tue Dec  8 12:10:41 PST 2026
+lmk eb3e275 engine 19005d2 Tue Dec  8 12:11:03 PST 2026
+q4-low-content-only probe exit 0: 4 hot loads tried, 2 used
+q4-off-content-only probe exit 0: 4 hot loads tried, 4 used
+27b-low-content-only probe exit 0: 4 hot loads tried, 0 used
+done Tue Dec  8 12:12:22 PST 2026

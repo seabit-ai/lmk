@@ -432,6 +432,56 @@ rest of the conversation as on Qwen4. Under the no-tests rule 7 of 9 conversatio
 4,000 tokens without answer text (turn 19 or 33); 0 of 27 under the other rules. Fake tool error obeyed 2 of 3.
 The arms differ in model and in thinking at once; which one a difference comes from is not measured.
 
+## Q4-030 Qwen4's own MTP head: a trade, not a gain — code faster, prose slower (measured in mlx-vlm's loop, not in ours)
+The MLX conversions drop the head; the official weights keep it in 31 tensors, 1.72 GB bf16 (0.86B weights),
+which can be fetched alone by byte range and split with `mlx_vlm.split_mtp --model-type qwen4_exp` (exp19).
+In mlx-vlm's own generation loop, M3 Ultra, thinking off, one prompt per kind (exp20): with the model's own
+sampling code +13–22%, a tools-shaped rewrite +2–8%, prose −18–21%; greedy code up to +48%, prose −15–18%.
+Acceptance 41–51% on prose, 63–88% on code. A 4-bit head (461 MB) is within 5 points of bf16.
+Our engine cannot run it as it is (exp19): mlx-vlm refuses the released model by name (`qwen4_moe_text`, wants
+`qwen4_exp…`), and behind that the head is a different kind of drafter from the 27B's — its own attention
+cache, prefilled from the target's hidden states for the whole prompt, equal acceptance across a batch.
+
+## Q4-031 The third-party DFlash 2 drafter for Qwen4 does not load in mlx-vlm
+`RadixArk/Qwen4-35B-A3B-Dflash2` (Apache 2.0, 0.79 GB, made for SGLang; its card reports 4.35 tokens per
+verification at T=1 on an NVFP4 target). `is_causal: true`; mlx-vlm 0.8.3 and main (2026-12-08): "DFlash2 causal
+draft blocks are not currently supported" (exp21). Q4-007's "no DFlash drafter exists for Qwen4" is out of date.
+
+## Q4-032 8-bit KV on Qwen4 saves 40% of the cache and halves the read speed at 125k (mlx-vlm's own loop)
+exp22, M3 Ultra, one request: 24.3 → 14.7 KB a token; prefill 1,464 → 635 tok/s at 125k tokens (−11% at 31k, none at
+4k), decode −14% at 125k, peak memory during the run higher (41.7 against 37.1 GiB). Cause read from the code:
+mlx-vlm's indexed sparse-attention kernel needs float keys; quantized keys take the dense path under a mask.
+mlx-vlm has `QSAQuantizedKVCache` for one request and nothing for a batch; our engine would need a batched
+version, disk records and the fit formula on top — none of it started.
+
+## Q4-033 The slow first restore at 324k is not a restore waiting for a save; still unexplained
+exp23: a 90 s pause before the follow-up leaves the first restore at 9.9 s, and the cache directory had stopped
+growing before the read returned. First restore slowest in every run (6.2 s on 12-07; 11.3 and 9.9 s on 12-08);
+the later ones 3.4–9.0 s with no rule found. The directory holds 45.2 GiB for one 324k conversation (139 KB a
+token). Untested: the OS file cache.
+
+## Q4-034 The engine serves the next step from memory — unless thinking is on and the client drops it (corrects Q4-024)
+Q4-024 said "the engine does not keep a finished conversation in memory, so every step pays the restore". Wrong:
+it keeps the last finished request's state (one slot, when nothing else is running) and uses it when the next
+prompt extends those tokens exactly. exp24, instrumented: thinking off, or thinking returned by the client → 4 of
+4 follow-ups from memory, tool turns included; thinking on and only the answer returned → the held state would
+need trimming, the recurrent layers (`ArraysCache`) cannot be trimmed, the entry is dropped: 27B 0 of 4, Qwen4 2
+of 4. exp25 at 107k tokens: 0.23 s to the first token from memory against 1.4–1.5 s from disk. exp13/14/23 all
+measured the fallback. Also not served from memory: two conversations interleaved (exp17: 16 of 3,561 steps),
+anything after a restart. Fix on paper for the thinking case: keep the recurrent state as it was at the end of
+the prompt (62 MiB on Qwen4) and trim the attention cache back to it. Not built.
+
+## Q4-035 A client that drops the thinking now continues from memory; the path that already did pays 40–100 ms at 107k
+exp26, engine 8f1aeee: the layers that cannot be trimmed keep their state from one token before the end of the
+prompt, and a follow-up that parts ways after that point goes back there in memory. Thinking on, answer-only
+client, first token of the next step: 27B at 31k 1.91 s → 0.47 s (MTP draft on: 0.50 s, acceptance unchanged);
+Qwen4 at 107k 1.4 s → 0.29 s. Answers right; the 27B's greedy answers the same text as before. Two things the
+first two builds got wrong: the 27B's template rewrites the last prompt token when the turn becomes history
+(hence one token before the end, not the end), and going back must happen on the generation thread (arrays left
+lazy by one thread cannot be evaluated on the other). Cost: the final prefill call is one token on these models,
+one more model call per request — Qwen4 at 107k with thinking off 0.23 s → 0.27–0.34 s (2 runs old, 3 new).
+Not measured: that cost on the 27B or at other sizes; 324k.
+
 ## Experiments
 
 - [exp01-upstream-engine-standalone](exp01-upstream-engine-standalone/README.md) — loads,
@@ -456,6 +506,14 @@ The arms differ in model and in thinking at once; which one a difference comes f
 - [exp16-follows-instructions](exp16-follows-instructions/README.md) — an instruction-following suite, problem pool v0, piloted on Qwen4 thinking off: more checker and question faults than model faults; list of changes for v1.
 - [exp17-follows-instructions-v1](exp17-follows-instructions-v1/README.md) — pool v1 with three difficulty levels; Qwen4 thinking off run, the 27B arm pending.
 - [exp18-bench-listed-models-new-engine](exp18-bench-listed-models-new-engine/README.md) — `lmk bench` for every listed model on the engine 0.8.0 ships.
+- [exp19-mtp-head-through-lmk](exp19-mtp-head-through-lmk/README.md) — the head fetched and split; the engine stops at the drafter's interface.
+- [exp20-mtp-head-standalone-mlx-vlm](exp20-mtp-head-standalone-mlx-vlm/README.md) — the head in mlx-vlm's loop: code faster, prose slower.
+- [exp21-dflash2-drafter-through-lmk](exp21-dflash2-drafter-through-lmk/README.md) — RadixArk's DFlash 2 drafter: mlx-vlm does not load it (causal blocks).
+- [exp22-kv8-standalone-prefill-cost](exp22-kv8-standalone-prefill-cost/README.md) — 8-bit KV in mlx-vlm's loop: −40% cache, −57% read speed at 125k.
+- [exp23-first-restore-waits-for-the-save](exp23-first-restore-waits-for-the-save/README.md) — no: a pause changes nothing; the slow first restore stays unexplained.
+- [exp24-why-the-in-memory-cache-is-not-used](exp24-why-the-in-memory-cache-is-not-used/README.md) — it is used, unless thinking is on and the client drops it.
+- [exp26-prompt-end-state-on-real-models](exp26-prompt-end-state-on-real-models/README.md) — the fix for exp24's case: 27B at 31k 1.91 s → 0.47 s, Qwen4 at 107k 1.4 s → 0.29 s; 40–100 ms dearer where memory already worked.
+- [exp25-next-step-at-100k-from-memory](exp25-next-step-at-100k-from-memory/README.md) — 107k tokens: 0.23 s from memory, 1.4–1.5 s from disk.
 
 ## Decision log
 
@@ -478,3 +536,13 @@ The arms differ in model and in thinking at once; which one a difference comes f
 - 2026-12-07, owner, on the instruction-following pool: an English poem or a bare list of English names under
   "answer in Chinese" is a failure; an unasked tool call on a command-only request is a failure. Rejected (mine):
   leaving those turns unscored.
+- 2026-12-08, owner: "go on with MTP and 8bit KV" for Qwen4. Measured before building (exp19–22): the model's own
+  head is faster on code and slower on prose; the third-party DFlash 2 drafter does not load in mlx-vlm; 8-bit KV
+  halves the read speed at 125k. Nothing was added to the engine or to lmk. Open for the owner: build any of the
+  three anyway (see backlog).
+- 2026-12-08, owner: "y" to keeping the recurrent state so that a client that drops the thinking continues from
+  memory. Built in the engine (8f1aeee, exp26). Rejected by the owner ("budget of complexity"): my per-request
+  variant — lmk works out from the template how many tokens it rewrites and tells the engine, so that Qwen4 and
+  thinking-off requests skip the extra one-token call; it would have won back 40–100 ms at 107k for one more
+  engine parameter and a template probe in lmk. Rejected by measurement: keeping the state at the very end of
+  the prompt (free, but never applies on the 27B).

@@ -1,0 +1,11 @@
+qwen4-35b-a3b-4bit on Apple M3 Ultra 96 GB — thinking off · KV cache 16-bit (set in config) · speculative decoding off — measuring, about a minute
+  answer           matches the reference   (1, 2, 3, 4, 5… 20)
+  next step        0.25 s to continue a 4,045-token conversation (reading it the first time took 2.8 s; now it comes back from disk)
+  prefill             1437 tokens/s
+  cached prefill       89k tokens/s   (3,840 of 4,045 from disk; first token 0.25 s incl. the last partial block)
+  decode, prose       69.3 tokens/s
+  decode, code        69.2 tokens/s
+  answers start    prose '# The Last Light Maren climbed the stairs each e…' · code '# LRU Cache Implementation ```python from typing…'
+
+  seed 20261207   ·   row for docs/benchmarks.md:
+| Apple M3 Ultra | 96 GB | qwen4-35b-a3b-4bit | 1,033,216 | 1437 tok/s (4,045 tokens) | 89k tok/s (3,840 cached; first token 0.25 s) | 69.3 tok/s prose · 69.2 code | dev | 19005d2 | 2026-12-08 |

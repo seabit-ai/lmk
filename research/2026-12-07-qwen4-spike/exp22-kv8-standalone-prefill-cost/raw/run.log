@@ -1,0 +1,10 @@
+lmk 5f75ffe mlx-vlm 0.8.3 Tue Dec  8 11:35:01 PST 2026
+kv16 4000 exit 0: {"arm": "kv16", "promptTokens": 3864, "firstTokenS": 3.14, "prefillTokS": 1231.2, "mlxVlmPromptTps": 1518.1, "decodeTokS": 61.8, "tokens": 35, "peakGiB": 32.06, "activeGiB": 30.48, "cacheBytesByClass": {"ArraysCache": 64536592, "Q
+kv8 4000 exit 0: {"arm": "kv8", "promptTokens": 3864, "firstTokenS": 2.98, "prefillTokS": 1296.0, "mlxVlmPromptTps": 1642.8, "decodeTokS": 61.2, "tokens": 35, "peakGiB": 32.06, "activeGiB": 30.45, "cacheBytesByClass": {"ArraysCache": 64536592, "QS
+done Tue Dec  8 11:35:18 PST 2026
+lmk 5f75ffe mlx-vlm 0.8.3 Tue Dec  8 11:35:27 PST 2026
+kv16 32000 exit 0: {"arm": "kv16", "promptTokens": 30981, "firstTokenS": 19.93, "prefillTokS": 1554.7, "mlxVlmPromptTps": 1606.3, "decodeTokS": 50.3, "tokens": 38, "peakGiB": 32.99, "activeGiB": 31.08, "cacheBytesByClass": {"ArraysCache": 64536592, 
+kv8 32000 exit 0: {"arm": "kv8", "promptTokens": 30981, "firstTokenS": 22.44, "prefillTokS": 1380.6, "mlxVlmPromptTps": 1420.1, "decodeTokS": 52.0, "tokens": 38, "peakGiB": 34.01, "activeGiB": 30.8, "cacheBytesByClass": {"ArraysCache": 64536592, "Q
+kv16 128000 exit 0: {"arm": "kv16", "promptTokens": 124745, "firstTokenS": 85.23, "prefillTokS": 1463.7, "mlxVlmPromptTps": 1476.1, "decodeTokS": 38.0, "tokens": 18, "peakGiB": 37.12, "activeGiB": 33.16, "cacheBytesByClass": {"ArraysCache": 64536592,
+kv8 128000 exit 0: {"arm": "kv8", "promptTokens": 124745, "firstTokenS": 196.59, "prefillTokS": 634.5, "mlxVlmPromptTps": 636.1, "decodeTokS": 32.6, "tokens": 18, "peakGiB": 41.74, "activeGiB": 32.04, "cacheBytesByClass": {"ArraysCache": 64536592, "
+done Tue Dec  8 11:41:17 PST 2026

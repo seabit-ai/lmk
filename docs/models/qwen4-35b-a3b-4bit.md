@@ -5,7 +5,7 @@ which 3B are active per token, with vision and a 1M-token context. Quantized to 
 lmstudio-community. Text and images in, tool calls.
 
 It reads a prompt four times faster than the Qwen3.8-27B and writes 1.75 times faster, and the next
-step of a conversation starts in a quarter of a second. It costs twice the memory: 32 GB of weights,
+step of a conversation starts in a third of a second. It costs twice the memory: 32 GB of weights,
 most of it a lookup table the model reads from rather than computes with.
 
 Faster, not smarter: on our evaluation the 27B answered at least as well in every category and
@@ -27,15 +27,20 @@ better on code and format. Pick this model for speed and for long prompts. Read 
 |---|---|---|
 | 1,424 tok/s | 98k tok/s | 70 tok/s |
 
-The same at every thinking level. On long prompts the reading slows a little and the next step
-takes longer to start:
+The same at every thinking level. On long prompts the reading slows a little. How fast the next
+step starts depends on where lmk finds the conversation:
 
-| prompt | first read | next step starts after |
-|---|---|---|
-| 4k tokens | 3 s | 0.25 s |
-| 31k | 23 s | 0.75 s |
-| 107k | 87 s | 1.5 s |
-| 324k | 5 min 13 s | 7.4 s |
+| prompt | first read | next step, conversation still in memory | next step, read back from disk |
+|---|---|---|---|
+| 4k tokens | 3 s | | 0.25 s |
+| 31k | 23 s | | 0.75 s |
+| 107k | 87 s | 0.3 s | 1.5 s |
+| 324k | 5 min 13 s | not measured | 7.4 s |
+
+lmk keeps the conversation it answered last in memory, and the next request continues from there
+when it is that conversation's next step — with thinking on too, whether or not your client sends
+the assistant's `reasoning_content` back (0.3–0.4 s at 107k either way). After a restart, or when
+another conversation was answered in between, the conversation is read back from disk.
 
 ## Recommended configuration
 
@@ -96,9 +101,19 @@ makes every cached conversation cold once.
   pieces of a different size changed the most likely first token at temperature 0. Whether that is
   the model, the 4-bit quantization or the runtime is open. Do not expect two temperature-0 runs to
   match unless everything about them is the same.
-- **No speculative decoding and no 8-bit KV cache yet** — neither has been run on this model.
-  lmk keeps the KV cache at 16 bits for it on every Mac.
-- **Past 100k tokens the next step is no longer instant**: 1.5 s at 107k, 7.4 s at 324k.
+- **No speculative decoding.** We measured both draft models that exist for it and ship neither
+  (M3 Ultra, one request, thinking off, in mlx-vlm's own loop):
+  - *The model's own draft head* makes code faster and prose slower: 66 → 80 tok/s on code, 66 → 71
+    on rewriting a file a tool returned, 66 → 53 on prose. A server cannot know which is coming. On
+    the 27B the same kind of head is faster on both, which is why that model has it.
+  - *The DFlash 2 drafter published for this model* (`RadixArk/Qwen4-35B-A3B-Dflash2`) is a variant
+    the MLX runtime does not load.
+- **No 8-bit KV cache**; lmk keeps it at 16 bits for this model on every Mac. At 8 bits the cache
+  is 40% smaller, and reading a prompt for the first time (prefill with nothing cached) slows with
+  its length: the same at 4k tokens, 11% slower at 31k, 1,464 → 635 tok/s at 125k. Continuing a
+  cached conversation at 8 bits was not measured. Reading fast is what this model is for, so we
+  left it out. On a
+  48 GB Mac that means the 129k-token window above is what you get.
 - **No presence penalty.** Qwen's card recommends `presence_penalty: 1.5` with thinking off; lmk
   does not have that sampling parameter.
 
@@ -111,6 +126,9 @@ makes every cached conversation cold once.
   right.
 - Prompts of 31k, 107k and 324k tokens: a line planted near the start was found and a follow-up
   answered correctly at each size; lmk held 32 / 37 / 42 GB afterwards.
+- At 107k tokens, two follow-ups continued from memory and were answered correctly with thinking
+  off, and with thinking on from a client that sends back only the answer
+  ([details](../../research/2026-12-07-qwen4-spike/exp26-prompt-end-state-on-real-models/README.md)).
 - The evaluation of 2026-09-23 (50 math problems, 40 coding problems, 10 format constraints, 5
   multi-step tool tasks; 3 runs each) with thinking off and at `low`, next to the 27B run the same
   day ([details](../../research/2026-12-07-qwen4-spike/exp15-quality-eval/README.md)).
@@ -121,7 +139,10 @@ makes every cached conversation cold once.
 
 - Thinking at `high` (the model's default) and `xhigh` on the evaluation; anything harder than a
   single function or a grade-school problem; long, multi-file agent work.
-- Speculative decoding, an 8-bit KV cache, more than one request at a time.
+- More than one request at a time.
+- Speculative decoding and an 8-bit KV cache through lmk itself: both were measured in the MLX
+  runtime's own loop (Known issues) and not built into lmk; `kv_cache_bits: 8` in the config has
+  not been run on this model.
 - Any prompt longer than 324k tokens; a conversation that grows that long step by step.
 - Any Mac other than the M3 Ultra 96 GB; the 48 GB and 64 GB figures are computed.
 - The model's other quantizations.

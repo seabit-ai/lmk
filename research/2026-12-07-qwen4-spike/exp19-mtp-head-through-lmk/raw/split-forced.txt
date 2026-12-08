@@ -1,0 +1,2 @@
+Wrote MTP drafter to $HOME/.cache/lmk-research/qwen4-35b-a3b-mtp-bf16
+forced rc=0

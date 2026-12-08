@@ -1,0 +1,7 @@
+lmk fa76a9b engine 19005d2+dirty Tue Dec  8 11:22:44 PST 2026
+mtp-bf16: did not come up: ValueError: Qwen4-Exp MTP requires a Qwen4-Exp target model, got model_type='qwen4_moe_text'.
+done Tue Dec  8 11:23:07 PST 2026
+lmk fa76a9b engine 19005d2+dirty Tue Dec  8 11:23:29 PST 2026
+mtp-bf16 bench exit 1: 
+mtp-bf16 tools: 
+done Tue Dec  8 11:23:54 PST 2026

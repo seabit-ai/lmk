@@ -1,0 +1,11 @@
+lmk 1022f2d mlx-vlm 0.8.3 Tue Dec  8 11:24:56 PST 2026
+nodraft exit 0:        6 lines
+bf16-b0 exit 0:        6 lines
+done Tue Dec  8 11:26:29 PST 2026
+lmk 1022f2d mlx-vlm 0.8.3 Tue Dec  8 11:26:46 PST 2026
+bf16-b3 exit 0:        6 lines
+bf16-b4 exit 0:        6 lines
+bf16-b6 exit 0:        6 lines
+4bit-b0 exit 0:        6 lines
+4bit-b4 exit 0:        6 lines
+done Tue Dec  8 11:30:39 PST 2026
