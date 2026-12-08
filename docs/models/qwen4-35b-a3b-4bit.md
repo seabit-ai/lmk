@@ -5,7 +5,7 @@ which 3B are active per token, with vision and a 1M-token context. Quantized to 
 lmstudio-community. Text and images in, tool calls.
 
 It reads a prompt four times faster than the Qwen3.8-27B and writes 1.75 times faster, and the next
-step of a conversation starts in a quarter of a second. It costs twice the memory: 32 GB of weights,
+step of a conversation starts in a third of a second. It costs twice the memory: 32 GB of weights,
 most of it a lookup table the model reads from rather than computes with.
 
 Faster, not smarter: on our evaluation the 27B answered at least as well in every category and
@@ -34,14 +34,13 @@ step starts depends on where lmk finds the conversation:
 |---|---|---|---|
 | 4k tokens | 3 s | | 0.25 s |
 | 31k | 23 s | | 0.75 s |
-| 107k | 87 s | 0.23 s | 1.5 s |
+| 107k | 87 s | 0.3 s | 1.5 s |
 | 324k | 5 min 13 s | not measured | 7.4 s |
 
-lmk keeps the conversation it answered last in memory. The next request continues from there when
-it is that conversation's next step, sent back as it was generated: with `thinking: false` (the
-recommended setting) it is; with thinking on it is only if your client sends the assistant's
-`reasoning_content` back with the message. Otherwise — and after a restart, or when another
-conversation was answered in between — the conversation is read back from disk.
+lmk keeps the conversation it answered last in memory, and the next request continues from there
+when it is that conversation's next step — with thinking on too, whether or not your client sends
+the assistant's `reasoning_content` back (0.3–0.4 s at 107k either way). After a restart, or when
+another conversation was answered in between, the conversation is read back from disk.
 
 ## Recommended configuration
 
@@ -115,9 +114,6 @@ makes every cached conversation cold once.
   cached conversation at 8 bits was not measured. Reading fast is what this model is for, so we
   left it out. On a
   48 GB Mac that means the 129k-token window above is what you get.
-- **With thinking on, a client that drops the thinking makes every step read from disk**: 1.5 s
-  at 107k, 7.4 s at 324k, instead of a quarter of a second from memory (see Speed). The same holds
-  for the 27B. Send `reasoning_content` back, or use `thinking: false`.
 - **No presence penalty.** Qwen's card recommends `presence_penalty: 1.5` with thinking off; lmk
   does not have that sampling parameter.
 
@@ -130,6 +126,9 @@ makes every cached conversation cold once.
   right.
 - Prompts of 31k, 107k and 324k tokens: a line planted near the start was found and a follow-up
   answered correctly at each size; lmk held 32 / 37 / 42 GB afterwards.
+- At 107k tokens, two follow-ups continued from memory and were answered correctly with thinking
+  off, and with thinking on from a client that sends back only the answer
+  ([details](../../research/2026-12-07-qwen4-spike/exp26-prompt-end-state-on-real-models/README.md)).
 - The evaluation of 2026-09-23 (50 math problems, 40 coding problems, 10 format constraints, 5
   multi-step tool tasks; 3 runs each) with thinking off and at `low`, next to the 27B run the same
   day ([details](../../research/2026-12-07-qwen4-spike/exp15-quality-eval/README.md)).

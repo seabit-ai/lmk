@@ -471,6 +471,17 @@ measured the fallback. Also not served from memory: two conversations interleave
 anything after a restart. Fix on paper for the thinking case: keep the recurrent state as it was at the end of
 the prompt (62 MiB on Qwen4) and trim the attention cache back to it. Not built.
 
+## Q4-035 A client that drops the thinking now continues from memory; the path that already did pays 40–100 ms at 107k
+exp26, engine 8f1aeee: the layers that cannot be trimmed keep their state from one token before the end of the
+prompt, and a follow-up that parts ways after that point goes back there in memory. Thinking on, answer-only
+client, first token of the next step: 27B at 31k 1.91 s → 0.47 s (MTP draft on: 0.50 s, acceptance unchanged);
+Qwen4 at 107k 1.4 s → 0.29 s. Answers right; the 27B's greedy answers the same text as before. Two things the
+first two builds got wrong: the 27B's template rewrites the last prompt token when the turn becomes history
+(hence one token before the end, not the end), and going back must happen on the generation thread (arrays left
+lazy by one thread cannot be evaluated on the other). Cost: the final prefill call is one token on these models,
+one more model call per request — Qwen4 at 107k with thinking off 0.23 s → 0.27–0.34 s (2 runs old, 3 new).
+Not measured: that cost on the 27B or at other sizes; 324k.
+
 ## Experiments
 
 - [exp01-upstream-engine-standalone](exp01-upstream-engine-standalone/README.md) — loads,
@@ -501,6 +512,7 @@ the prompt (62 MiB on Qwen4) and trim the attention cache back to it. Not built.
 - [exp22-kv8-standalone-prefill-cost](exp22-kv8-standalone-prefill-cost/README.md) — 8-bit KV in mlx-vlm's loop: −40% cache, −57% read speed at 125k.
 - [exp23-first-restore-waits-for-the-save](exp23-first-restore-waits-for-the-save/README.md) — no: a pause changes nothing; the slow first restore stays unexplained.
 - [exp24-why-the-in-memory-cache-is-not-used](exp24-why-the-in-memory-cache-is-not-used/README.md) — it is used, unless thinking is on and the client drops it.
+- [exp26-prompt-end-state-on-real-models](exp26-prompt-end-state-on-real-models/README.md) — the fix for exp24's case: 27B at 31k 1.91 s → 0.47 s, Qwen4 at 107k 1.4 s → 0.29 s; 40–100 ms dearer where memory already worked.
 - [exp25-next-step-at-100k-from-memory](exp25-next-step-at-100k-from-memory/README.md) — 107k tokens: 0.23 s from memory, 1.4–1.5 s from disk.
 
 ## Decision log
@@ -528,3 +540,9 @@ the prompt (62 MiB on Qwen4) and trim the attention cache back to it. Not built.
   head is faster on code and slower on prose; the third-party DFlash 2 drafter does not load in mlx-vlm; 8-bit KV
   halves the read speed at 125k. Nothing was added to the engine or to lmk. Open for the owner: build any of the
   three anyway (see backlog).
+- 2026-12-08, owner: "y" to keeping the recurrent state so that a client that drops the thinking continues from
+  memory. Built in the engine (8f1aeee, exp26). Rejected by the owner ("budget of complexity"): my per-request
+  variant — lmk works out from the template how many tokens it rewrites and tells the engine, so that Qwen4 and
+  thinking-off requests skip the extra one-token call; it would have won back 40–100 ms at 107k for one more
+  engine parameter and a template probe in lmk. Rejected by measurement: keeping the state at the very end of
+  the prompt (free, but never applies on the 27B).

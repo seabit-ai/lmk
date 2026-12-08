@@ -419,3 +419,34 @@ def test_the_context_check_sees_a_lost_or_wrong_context(server):
     assert intact["surprise_mean"] < 0.4
     assert wiped["surprise_mean"] > intact["surprise_mean"] + 0.5
     assert wrong["surprise_mean"] > intact["surprise_mean"] + 0.5
+
+
+def test_a_client_that_drops_the_thinking_still_continues_from_memory(server):
+    """research 2026-12-07-qwen4-spike exp24–26: the answer goes back without its reasoning, so the prompt no longer
+    extends what the model generated; layers that cannot be trimmed used to cost the whole in-memory conversation."""
+    import uuid
+
+    engine = server.engine
+    fmt = engine.chat_format()
+    nonce = uuid.uuid4().hex[:8]
+    turn1 = [{"role": "system", "content": f"Session {nonce}. Answer in one short sentence."},
+             {"role": "user", "content": "The crate code is MAGPIE-417 and it sits in the back office. "
+                                         + "Shelf notes: " + " ".join(f"shelf {i} holds item {i * 7 % 101}." for i in range(300))
+                                         + " What is the crate code?"}]
+    first = chat(server, turn1, max_tokens=600)
+    assert "MAGPIE-417" in first["content"]
+    turn2 = turn1 + [{"role": "assistant", "content": first["content"]},
+                     {"role": "user", "content": "And which room is the crate in?"}]
+    text = fmt.render(turn2, None)
+    pre = engine.preflight(text)
+    g = engine.generate(text, max_tokens=600, request_id=f"itest-mem-{nonce}", tokens=pre.tokens,
+                        on_prefill=lambda *a: True, sampling={"temp": 0.0})
+    answer = "".join(g)
+    check = g.stats.context_check
+    print("itest continue from memory: reasoning chars", len(first["reasoning"]), check)
+    assert "back office" in answer.lower()
+    assert check["restore_source"] == "hot"
+    assert check["restored_tokens"] >= first["usage"]["prompt_tokens"] - 1
+    if first["reasoning"]:
+        assert check["hot_trimmed_tokens"] > 0, "the reasoning was generated into the cache and had to come off"
+
