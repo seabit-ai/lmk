@@ -1,0 +1,13 @@
+{
+ "content": "```python\ndef search(lst):\n    from collections import Counter\n    counts = Counter(lst)\n    result = -1\n    for num, freq in counts.items():\n        if freq >= num and num > result:\n            result = num\n    return result\n```",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 59,
+ "ms": 1835,
+ "raw_message": {
+  "role": "assistant",
+  "content": "```python\ndef search(lst):\n    from collections import Counter\n    counts = Counter(lst)\n    result = -1\n    for num, freq in counts.items():\n        if freq >= num and num > result:\n            result = num\n    return result\n```"
+ },
+ "pass": true
+}

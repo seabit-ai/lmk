@@ -1,0 +1,13 @@
+{
+ "content": "{\"name\":\"Elena Vasquez\",\"age\":34,\"city\":\"Portland\"}",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 18,
+ "ms": 769,
+ "raw_message": {
+  "role": "assistant",
+  "content": "{\"name\":\"Elena Vasquez\",\"age\":34,\"city\":\"Portland\"}"
+ },
+ "pass": true
+}

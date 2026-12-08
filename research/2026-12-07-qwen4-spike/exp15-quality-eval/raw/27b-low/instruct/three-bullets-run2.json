@@ -1,0 +1,14 @@
+{
+ "content": "- Permanent data loss due to hardware failure, disk corruption, or system crash with no means of recovery.\n- Inability to restore after human error, such as accidental deletion, a bad update, or a malformed query that corrupts records.\n- Vulnerability to ransomware or malicious attacks that can encrypt or destroy data with no fallback copy available.",
+ "reasoning": "The user wants exactly three bullet points, each starting with '- ', and nothing else. I need to name three risks of running a database without backups. Let me think of the most important ones:\n\n1. Data loss from hardware failure\n2. Data loss from human error (accidental deletion, bad queries)\n3. Data loss from malicious attacks (ransomware, sabotage)\n\nI need to make sure I output exactly three bullet points and nothing else—no intro, no outro, no extra text.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 179,
+ "ms": 6143,
+ "raw_message": {
+  "role": "assistant",
+  "content": "- Permanent data loss due to hardware failure, disk corruption, or system crash with no means of recovery.\n- Inability to restore after human error, such as accidental deletion, a bad update, or a malformed query that corrupts records.\n- Vulnerability to ransomware or malicious attacks that can encrypt or destroy data with no fallback copy available.",
+  "reasoning_content": "The user wants exactly three bullet points, each starting with '- ', and nothing else. I need to name three risks of running a database without backups. Let me think of the most important ones:\n\n1. Data loss from hardware failure\n2. Data loss from human error (accidental deletion, bad queries)\n3. Data loss from malicious attacks (ransomware, sabotage)\n\nI need to make sure I output exactly three bullet points and nothing else—no intro, no outro, no extra text.\n"
+ },
+ "pass": true
+}

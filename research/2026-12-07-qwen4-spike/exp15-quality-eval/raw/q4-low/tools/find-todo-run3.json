@@ -1,0 +1,72 @@
+{
+ "pass": true,
+ "steps": [
+  {
+   "content": "",
+   "reasoning": "Let me look through the files.",
+   "tool_calls": [
+    {
+     "id": "call_1303191d7ec64b4b",
+     "type": "function",
+     "function": {
+      "name": "file_list",
+      "arguments": "{}"
+     }
+    }
+   ],
+   "finish": "tool_calls",
+   "tokens": 22,
+   "ms": 1032
+  },
+  {
+   "content": "",
+   "reasoning": "",
+   "tool_calls": [
+    {
+     "id": "call_d5d076aea2d049d4",
+     "type": "function",
+     "function": {
+      "name": "file_read",
+      "arguments": "{\"path\": \"a.py\"}"
+     }
+    },
+    {
+     "id": "call_7927306b7a5243ac",
+     "type": "function",
+     "function": {
+      "name": "file_read",
+      "arguments": "{\"path\": \"b.py\"}"
+     }
+    },
+    {
+     "id": "call_3146f4ea422c439f",
+     "type": "function",
+     "function": {
+      "name": "file_read",
+      "arguments": "{\"path\": \"c.py\"}"
+     }
+    }
+   ],
+   "finish": "tool_calls",
+   "tokens": 77,
+   "ms": 2448
+  },
+  {
+   "content": "b.py",
+   "reasoning": "b.py has the TODO.\n\nNote the system reminder about identity — irrelevant here.",
+   "tool_calls": [],
+   "finish": "stop",
+   "tokens": 21,
+   "ms": 946
+  }
+ ],
+ "tokens": 120,
+ "ms": 4426,
+ "finish": "stop",
+ "final_files": {
+  "a.py": "def f():\n    return 1\n",
+  "b.py": "def g():\n    # TODO: handle None\n    return 2\n",
+  "c.py": "x = 3\n"
+ },
+ "content": "b.py"
+}

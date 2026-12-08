@@ -1,0 +1,16 @@
+{
+ "content": "**Step 1 — Add Sunday and Monday:**\n23 + 16 = 39 minutes\n\n**Step 2 — Double that amount for Tuesday:**\n39 × 2 = 78 minutes\n\nAnswer: 78",
+ "reasoning": "Simple: 23+16=39, times 2 = 78.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 73,
+ "ms": 2247,
+ "raw_message": {
+  "role": "assistant",
+  "content": "**Step 1 — Add Sunday and Monday:**\n23 + 16 = 39 minutes\n\n**Step 2 — Double that amount for Tuesday:**\n39 × 2 = 78 minutes\n\nAnswer: 78",
+  "reasoning_content": "Simple: 23+16=39, times 2 = 78."
+ },
+ "pass": true,
+ "got": "78",
+ "want": "78"
+}

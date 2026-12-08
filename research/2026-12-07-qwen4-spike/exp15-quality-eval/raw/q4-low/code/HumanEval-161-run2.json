@@ -1,0 +1,14 @@
+{
+ "content": "```python\ndef solve(s):\n    \"\"\"You are given a string s.\n    if s[i] is a letter, reverse its case from lower to upper or vise versa, \n    otherwise keep it as it is.\n    If the string contains no letters, reverse the string.\n    The function should return the resulted string.\n    Examples\n    solve(\"1234\") = \"4321\"\n    solve(\"ab\") = \"AB\"\n    solve(\"#a@C\") = \"#A@c\"\n    \"\"\"\n    if any(c.isalpha() for c in s):\n        return \"\".join(c.upper() if not c.isupper() else c.lower() for c in s)\n    return s[::-1]",
+ "reasoning": "Standard HumanEval \"reverse_case\" style but with no-letters reversing.\n\nWrite code.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 179,
+ "ms": 5124,
+ "raw_message": {
+  "role": "assistant",
+  "content": "```python\ndef solve(s):\n    \"\"\"You are given a string s.\n    if s[i] is a letter, reverse its case from lower to upper or vise versa, \n    otherwise keep it as it is.\n    If the string contains no letters, reverse the string.\n    The function should return the resulted string.\n    Examples\n    solve(\"1234\") = \"4321\"\n    solve(\"ab\") = \"AB\"\n    solve(\"#a@C\") = \"#A@c\"\n    \"\"\"\n    if any(c.isalpha() for c in s):\n        return \"\".join(c.upper() if not c.isupper() else c.lower() for c in s)\n    return s[::-1]",
+  "reasoning_content": "Standard HumanEval \"reverse_case\" style but with no-letters reversing.\n\nWrite code."
+ },
+ "pass": false
+}

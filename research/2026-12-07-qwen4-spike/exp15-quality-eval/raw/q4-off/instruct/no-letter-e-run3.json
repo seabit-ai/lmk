@@ -1,0 +1,13 @@
+{
+ "content": "Wavy salt water fills a vast, deep abyss, holding fish, coral, and shadows. Storms can grow into towering mountains of foam, while calm days look flat, dark, still. No human has saw all of it.",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 48,
+ "ms": 1554,
+ "raw_message": {
+  "role": "assistant",
+  "content": "Wavy salt water fills a vast, deep abyss, holding fish, coral, and shadows. Storms can grow into towering mountains of foam, while calm days look flat, dark, still. No human has saw all of it."
+ },
+ "pass": false
+}

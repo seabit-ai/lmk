@@ -1,0 +1,54 @@
+{
+ "pass": true,
+ "steps": [
+  {
+   "content": "",
+   "reasoning": "Let me read the notes.",
+   "tool_calls": [
+    {
+     "id": "call_00579845a40d45d6",
+     "type": "function",
+     "function": {
+      "name": "file_read",
+      "arguments": "{\"path\": \"notes.md\"}"
+     }
+    }
+   ],
+   "finish": "tool_calls",
+   "tokens": 33,
+   "ms": 1288
+  },
+  {
+   "content": "",
+   "reasoning": "",
+   "tool_calls": [
+    {
+     "id": "call_e08f2588ff7140d2",
+     "type": "function",
+     "function": {
+      "name": "file_edit",
+      "arguments": "{\"path\": \"notes.md\", \"old_text\": \"- buy oat milk\", \"new_text\": \"- buy almond milk\"}"
+     }
+    }
+   ],
+   "finish": "tool_calls",
+   "tokens": 58,
+   "ms": 2062
+  },
+  {
+   "content": "Changed the milk item in notes.md from \"buy oat milk\" to \"buy almond milk\".",
+   "reasoning": "The file has \"buy oat milk\" but no \"milk item\" other than that. Done.",
+   "tool_calls": [],
+   "finish": "stop",
+   "tokens": 42,
+   "ms": 1636
+  }
+ ],
+ "tokens": 133,
+ "ms": 4986,
+ "finish": "stop",
+ "final_files": {
+  "notes.md": "# notes\n- ship lmk\n- buy almond milk\n- call mom\n"
+ },
+ "content": "Changed the milk item in notes.md from \"buy oat milk\" to \"buy almond milk\"."
+}

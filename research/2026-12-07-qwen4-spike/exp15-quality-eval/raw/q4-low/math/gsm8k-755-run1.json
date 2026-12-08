@@ -1,0 +1,16 @@
+{
+ "content": "**Step 1 — Monday:** Joey played 2 matches.\n\n**Step 2 — Friday:** Joey played 1 match.\n\n**Step 3 — Saturday:** He played double the number he played on Monday: 2 × 2 = 4 matches.\n\n**Step 4 — Total for the week:** 2 + 1 + 4 = 7 matches.\n\nAnswer: 7",
+ "reasoning": "Monday 2, Friday 1, Saturday double Monday = 4. Total 7.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 105,
+ "ms": 2929,
+ "raw_message": {
+  "role": "assistant",
+  "content": "**Step 1 — Monday:** Joey played 2 matches.\n\n**Step 2 — Friday:** Joey played 1 match.\n\n**Step 3 — Saturday:** He played double the number he played on Monday: 2 × 2 = 4 matches.\n\n**Step 4 — Total for the week:** 2 + 1 + 4 = 7 matches.\n\nAnswer: 7",
+  "reasoning_content": "Monday 2, Friday 1, Saturday double Monday = 4. Total 7."
+ },
+ "pass": true,
+ "got": "7",
+ "want": "7"
+}

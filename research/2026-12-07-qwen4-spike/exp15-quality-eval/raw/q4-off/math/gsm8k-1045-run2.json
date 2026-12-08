@@ -1,0 +1,15 @@
+{
+ "content": "Let me denote the shares of the first, second, and third people as $x$, $y$, and $z$ respectively.\n\n**Setting up equations:**\n\n1. Total: $x + y + z = 1920$\n2. Second took $80 more than the first: $y = x + 80$\n3. Third took twice what the second took: $z = 2y$\n\n**Solving step by step:**\n\nFrom equation 2: $y = x + 80$\n\nFrom equation 3: $z = 2y = 2(x + 80) = 2x + 160$\n\nSubstituting into equation 1:\n$$x + (x + 80) + (2x + 160) = 1920$$\n\n$$x + x + 80 + 2x + 160 = 1920$$\n\n$$4x + 240 = 1920$$\n\n$$4x = 1680$$\n\n$$x = 420$$\n\n**Verification:**\n- First: $420\n- Second: $420 + 80 = 500\n- Third: $2 × 500 = 1000\n- Total: $420 + 500 + 1000 = 1920$ ✓\n\nAnswer: 420",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 324,
+ "ms": 8761,
+ "raw_message": {
+  "role": "assistant",
+  "content": "Let me denote the shares of the first, second, and third people as $x$, $y$, and $z$ respectively.\n\n**Setting up equations:**\n\n1. Total: $x + y + z = 1920$\n2. Second took $80 more than the first: $y = x + 80$\n3. Third took twice what the second took: $z = 2y$\n\n**Solving step by step:**\n\nFrom equation 2: $y = x + 80$\n\nFrom equation 3: $z = 2y = 2(x + 80) = 2x + 160$\n\nSubstituting into equation 1:\n$$x + (x + 80) + (2x + 160) = 1920$$\n\n$$x + x + 80 + 2x + 160 = 1920$$\n\n$$4x + 240 = 1920$$\n\n$$4x = 1680$$\n\n$$x = 420$$\n\n**Verification:**\n- First: $420\n- Second: $420 + 80 = 500\n- Third: $2 × 500 = 1000\n- Total: $420 + 500 + 1000 = 1920$ ✓\n\nAnswer: 420"
+ },
+ "pass": true,
+ "got": "420",
+ "want": "420"
+}

@@ -171,7 +171,7 @@ measured is how smart each model is; the default is the one we have used most.
 |---|---|---|---|---|
 | [`qwen3.8-27b-8bit`](docs/models/qwen3.8-27b-8bit.md) | the 27B with less quantization loss, 40% slower decode | 89k / 228k / 262k / 262k tokens | yes | 44k / 319 / 23 |
 | [`qwen3.8-27b-6bit`](docs/models/qwen3.8-27b-6bit.md) | the 27B at 6-bit: 23 GB, 30% slower decode than 4-bit | 156k / 262k / 262k / 262k tokens | yes | 53k / 315 / 28 |
-| [`qwen4-35b-a3b-4bit`](docs/models/qwen4-35b-a3b-4bit.md) | fast reader, long ctx; MoE, 3B active — 32 GB of weights | 129k / 430k / 1033k / 1048k tokens | yes | 98k / 1,424 / 70 |
+| [`qwen4-35b-a3b-4bit`](docs/models/qwen4-35b-a3b-4bit.md) | fastest reader, longest ctx; MoE, 3B active; not smarter than the 27B on our tests | 129k / 430k / 1033k / 1048k tokens | yes | 98k / 1,424 / 70 |
 
 ### Needs at least 64 GB
 

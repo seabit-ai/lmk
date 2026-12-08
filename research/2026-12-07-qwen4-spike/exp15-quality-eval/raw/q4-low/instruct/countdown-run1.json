@@ -1,0 +1,14 @@
+{
+ "content": "10,9,8,7,6,5,4,3,2,1",
+ "reasoning": "Simple output.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 25,
+ "ms": 808,
+ "raw_message": {
+  "role": "assistant",
+  "content": "10,9,8,7,6,5,4,3,2,1",
+  "reasoning_content": "Simple output."
+ },
+ "pass": true
+}

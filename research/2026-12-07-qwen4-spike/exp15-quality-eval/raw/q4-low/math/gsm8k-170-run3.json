@@ -1,0 +1,16 @@
+{
+ "content": "**Step 1 — Hat:** $25\n\n**Step 2 — Jacket:** three times the hat = 3 × $25 = $75\n\n**Step 3 — Pants:** average of hat and jacket = (25 + 75) ÷ 2 = 100 ÷ 2 = $50\n\n**Step 4 — Total:** 25 + 75 + 50 = $150\n\nAnswer: 150",
+ "reasoning": "Hat 25, jacket 75, pants average = (25+75)/2 = 50. Total 25+75+50 = 150.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 147,
+ "ms": 4205,
+ "raw_message": {
+  "role": "assistant",
+  "content": "**Step 1 — Hat:** $25\n\n**Step 2 — Jacket:** three times the hat = 3 × $25 = $75\n\n**Step 3 — Pants:** average of hat and jacket = (25 + 75) ÷ 2 = 100 ÷ 2 = $50\n\n**Step 4 — Total:** 25 + 75 + 50 = $150\n\nAnswer: 150",
+  "reasoning_content": "Hat 25, jacket 75, pants average = (25+75)/2 = 50. Total 25+75+50 = 150."
+ },
+ "pass": true,
+ "got": "150",
+ "want": "150"
+}

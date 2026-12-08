@@ -1,0 +1,15 @@
+{
+ "content": "**Step 1:** The company spends $15,000 on advertising for the first year.\n\n**Step 2:** For the second year, the company spends a third of that amount:\n$15,000 ÷ 3 = $5,000\n\n**Step 3:** Total spending over two years:\n$15,000 + $5,000 = $20,000\n\nAnswer: 20000",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 106,
+ "ms": 3095,
+ "raw_message": {
+  "role": "assistant",
+  "content": "**Step 1:** The company spends $15,000 on advertising for the first year.\n\n**Step 2:** For the second year, the company spends a third of that amount:\n$15,000 ÷ 3 = $5,000\n\n**Step 3:** Total spending over two years:\n$15,000 + $5,000 = $20,000\n\nAnswer: 20000"
+ },
+ "pass": true,
+ "got": "20000",
+ "want": "20000"
+}

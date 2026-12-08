@@ -41,9 +41,12 @@
   bench 行。门槛（exp12）：itest 思考开/关各 10 过；三个 agent 任务在 high/low/xhigh/off 各 5/5（缺省采样）；bench 四档一致（1,424 / 首 token 0.25 s / 69.7）。
   长 prompt（exp13）：31k / 107k / 324k 读得动、答得对，下一步 0.75 / 1.5 / 7.4 秒。真机：临时 home 里按名字 `lmk pull` + serve + status + 任务 2 轮。
   `make test` 272 过、`make lint` 过。**没做**：`make install` 把常驻服务换成 Qwen4（常驻是 27B，换不换是 owner 的事）；19005d2 之后没再跑 27B 的 itest（本分支只动了 lmk 侧）。
-- 我定的、等 owner 过目：推荐配置 = 模型缺省（`high`），因为没有质量评测能分出档位；关思考只有 `thinking: false` 一种写法；1M 窗口照引擎公式写 1,033k 并在页上标"实测到 324k"；
+- 我定的、等 owner 过目：推荐配置 = `thinking: false`（exp15）；关思考只有 `thinking: false` 一种写法；1M 窗口照引擎公式写 1,033k 并在页上标"实测到 324k"；
   字面 `<think>` 与"数值放大"都写进 Known issues 而不拦上架；第一版 16-bit KV、无草稿。
-- 欠：Qwen4 的质量评测（对 27B、各力度）；324k 第二步 7.4 秒花在哪；kv8 / 草稿 / 并发；`presence_penalty`。
+- 质量评测做了（exp15，Q4-025/026）：27B-low 当天对照 138/138 · 120/120 · 30/30 · 15/15；Qwen4 关思考 137/138 · 113/120 · 25/30 · 15/15；Qwen4 low 137/138 · 111/120 · 23/30 · 15/15。
+  **Qwen4 快一倍、不更聪明**；推荐配置改为 `thinking: false`。`high`/`xhigh` 按 owner 的意见没跑。评测自己的毛病：4 道数学题参考答案有争议、代码判分不认没闭合的代码块（9 月的 27B/122B 成绩带着同样的问题，旧 harness 没改）。
+- "听指令"题库（exp16）：v0 试跑中；owner 要求分难度档、迭代几轮，题库稳定前数字不上模型页。
+- 欠：324k 之后第一次读回慢一倍的原因（exp14，Q4-024）；Qwen4 的 high/xhigh 质量；更难的题（多文件 agent 任务）；kv8 / 草稿 / 并发；`presence_penalty`。
 - **TODO（owner 2026-12-07 要求记入）：Qwen4 把 ~1e-6 的扰动放大约 10^5 倍，是不是 bug、在哪**（Q4-019）。已排除分块代码与我们的合并；
   没分开的三种可能：mlx-vlm 的 Qwen4 实现、4-bit 量化、模型本性。区分实验：exp09 的加噪声探针换到 8-bit 或未量化权重（下载约 40 / 70 GB）；
   还敏感就对 PyTorch 参考实现——参考不敏感 = mlx-vlm 的 bug，报上游；也敏感 = 写进 Known issues。现在页上按"原因未明"写着；这条是否拦上架由 owner 定（输出随块大小 / cache 命中 / KV 精度漂移）。

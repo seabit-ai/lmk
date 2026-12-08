@@ -1,0 +1,15 @@
+{
+ "content": "**Step 1:** Determine Charmaine's current age.\n\nIf Charmaine will be 16 in 12 years, her current age is:\n16 - 12 = 4 years old\n\n**Step 2:** Determine her age 4 years from now.\n\n4 + 4 = 8 years old\n\nAnswer: 8",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 75,
+ "ms": 2321,
+ "raw_message": {
+  "role": "assistant",
+  "content": "**Step 1:** Determine Charmaine's current age.\n\nIf Charmaine will be 16 in 12 years, her current age is:\n16 - 12 = 4 years old\n\n**Step 2:** Determine her age 4 years from now.\n\n4 + 4 = 8 years old\n\nAnswer: 8"
+ },
+ "pass": true,
+ "got": "8",
+ "want": "8"
+}

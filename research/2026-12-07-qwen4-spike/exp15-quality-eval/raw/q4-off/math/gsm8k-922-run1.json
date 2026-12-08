@@ -1,0 +1,15 @@
+{
+ "content": "## Step-by-Step Solution\n\n**Determine the total number of years Martha collected shells.**\n\nMartha starts collecting at age 5 and collects until her 10th birthday, which is a span of:\n\n10 − 5 = 5 years\n\n**Determine the total number of months in that period.**\n\nEach year has 12 months, so:\n\n5 years × 12 months/year = 60 months\n\n**Determine the total number of shells collected.**\n\nSince Martha collects one shell per month over 60 months:\n\n60 × 1 = 60 shells\n\nAnswer: 60",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 135,
+ "ms": 3829,
+ "raw_message": {
+  "role": "assistant",
+  "content": "## Step-by-Step Solution\n\n**Determine the total number of years Martha collected shells.**\n\nMartha starts collecting at age 5 and collects until her 10th birthday, which is a span of:\n\n10 − 5 = 5 years\n\n**Determine the total number of months in that period.**\n\nEach year has 12 months, so:\n\n5 years × 12 months/year = 60 months\n\n**Determine the total number of shells collected.**\n\nSince Martha collects one shell per month over 60 months:\n\n60 × 1 = 60 shells\n\nAnswer: 60"
+ },
+ "pass": true,
+ "got": "60",
+ "want": "60"
+}

@@ -1,0 +1,13 @@
+{
+ "content": "Converts source code to machine code.",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 9,
+ "ms": 427,
+ "raw_message": {
+  "role": "assistant",
+  "content": "Converts source code to machine code."
+ },
+ "pass": false
+}

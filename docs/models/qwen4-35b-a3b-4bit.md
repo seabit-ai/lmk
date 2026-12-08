@@ -8,8 +8,8 @@ It reads a prompt four times faster than the Qwen3.8-27B and writes 1.75 times f
 step of a conversation starts in a quarter of a second. It costs twice the memory: 32 GB of weights,
 most of it a lookup table the model reads from rather than computes with.
 
-New here (2026-12-07): it passed the listing tests, but nothing yet says how good its answers are
-next to the 27B's. Read Known issues and Not tested.
+Faster, not smarter: on our evaluation the 27B answered at least as well in every category and
+better on code and format. Pick this model for speed and for long prompts. Read Known issues.
 
 ## Fits
 
@@ -42,10 +42,12 @@ takes longer to start:
 ```yaml
 model:
   name: qwen4-35b-a3b-4bit
+  thinking: false
 ```
 
-That is thinking on at the model's own level, `high`. No measurement here favours another level
-yet; `lmk status` shows the level in use and the others.
+With thinking off it scored the same or better than at effort `low` in every category of our
+evaluation, answered faster, and closed its code blocks (see Known issues). The model's own default
+is thinking on at `high`; that level and `xhigh` have not been evaluated here.
 
 ## Thinking
 
@@ -61,11 +63,25 @@ out into `reasoning_content`.
 On three small agent tasks all four settings were right every time; a tool step wrote 26–57 tokens
 with thinking off, 34–82 at `low`, 34–120 at `high`, 47–162 at `xhigh`.
 
+Thinking did not help on our evaluation (3 runs per item, the model's own sampling):
+
+| | math | code | format | tools | per answer |
+|---|---|---|---|---|---|
+| thinking off | 137/138 | 113/120 | 25/30 | 15/15 | 5 s |
+| `reasoning_effort: low` | 137/138 | 111/120 | 23/30 | 15/15 | 6 s |
+| the 27B at `low`, same day | 138/138 | 120/120 | 30/30 | 15/15 | 11 s |
+
 Server-wide, never per request — the setting sits at the start of every prompt, so changing it
 makes every cached conversation cold once.
 
 ## Known issues
 
+- **Not smarter than the 27B on our tests — about twice as fast per answer.** See the table under
+  Thinking: level on math and tool use, behind on code (113 of 120 against 120) and on following
+  format constraints (25 of 30 against 30).
+- **At `reasoning_effort: low` it sometimes leaves a code block open**: 16 of 120 code answers ended
+  without the closing ``` (the code itself was right every time). A client that pulls code out by
+  its fences loses those answers. Not seen with thinking off.
 - **Send `reasoning_content` back.** The model's template puts each earlier turn's reasoning back
   into the prompt. A client that drops it gets a prompt that differs from what the model wrote, and
   the next step re-reads the last turn and up to a block before it instead of starting from the cache.
@@ -95,13 +111,16 @@ makes every cached conversation cold once.
   right.
 - Prompts of 31k, 107k and 324k tokens: a line planted near the start was found and a follow-up
   answered correctly at each size; lmk held 32 / 37 / 42 GB afterwards.
+- The evaluation of 2026-09-23 (50 math problems, 40 coding problems, 10 format constraints, 5
+  multi-step tool tasks; 3 runs each) with thinking off and at `low`, next to the 27B run the same
+  day ([details](../../research/2026-12-07-qwen4-spike/exp15-quality-eval/README.md)).
 - All on the M3 Ultra 96 GB, one request at a time
   ([research](../../research/2026-12-07-qwen4-spike/notes.md)).
 
 ## Not tested
 
-- Answer quality against the 27B, and which thinking level is best: the tasks above are easy enough
-  that every setting passes.
+- Thinking at `high` (the model's default) and `xhigh` on the evaluation; anything harder than a
+  single function or a grade-school problem; long, multi-file agent work.
 - Speculative decoding, an 8-bit KV cache, more than one request at a time.
 - Any prompt longer than 324k tokens; a conversation that grows that long step by step.
 - Any Mac other than the M3 Ultra 96 GB; the 48 GB and 64 GB figures are computed.

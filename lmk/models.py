@@ -117,8 +117,8 @@ TESTED_MODELS: dict[str, TestedModel] = {
     # fit: the engine's own figures at load (exp11 serve logs, family qwen4_moe_text); speed: exp12, default arm
     "qwen4-35b-a3b-4bit": TestedModel(
         repo="lmstudio-community/Qwen4-35B-A3B-MLX-4bit", size_gb=32.2, max_context=1_048_576, images=True,
-        thinking="on by default at effort `high`; `low` / `xhigh` by `reasoning_effort`, `thinking: false` for none",
-        good_for="fast reader, long ctx; MoE, 3B active — 32 GB of weights",
+        thinking="on by default at effort `high`; **use `thinking: false`** — it tested no worse than `low` and twice as fast as the 27B",
+        good_for="fastest reader, longest ctx; MoE, 3B active; not smarter than the 27B on our tests",
         fit=MemoryFit(30.33, 25640, 4096, 32, measured_context_on_96gb=1_033_216), speed=Speed(1_424, 98_000, 69.7)),
 }
 DEFAULT_MODEL_NAME = "qwen3.8-27b-4bit"

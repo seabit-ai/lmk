@@ -1,0 +1,14 @@
+{
+ "content": "- **Permanent data loss**: Any hardware failure, accidental deletion, or corrupt write destroys data with no way to recover it.\n- **Unrecoverable ransomware or malicious attacks**: Encryption by attackers or a rogue employee's destructive changes leave no clean copy to restore from.\n- **Extended downtime and compliance violations**: Recovery relies on manual reconstruction or vendor intervention, and regulations like GDPR or HIPAA may require backups you don't have.",
+ "reasoning": "The user wants exactly three bullet points, each starting with \"- \", and nothing else. So I must output only three lines starting with \"- \". No intro, no closing.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 124,
+ "ms": 3431,
+ "raw_message": {
+  "role": "assistant",
+  "content": "- **Permanent data loss**: Any hardware failure, accidental deletion, or corrupt write destroys data with no way to recover it.\n- **Unrecoverable ransomware or malicious attacks**: Encryption by attackers or a rogue employee's destructive changes leave no clean copy to restore from.\n- **Extended downtime and compliance violations**: Recovery relies on manual reconstruction or vendor intervention, and regulations like GDPR or HIPAA may require backups you don't have.",
+  "reasoning_content": "The user wants exactly three bullet points, each starting with \"- \", and nothing else. So I must output only three lines starting with \"- \". No intro, no closing."
+ },
+ "pass": true
+}

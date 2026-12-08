@@ -386,6 +386,26 @@ up. The same 324k state restored again one step later took 3.4 s (96k tok/s). Th
 memory, so every step pays the restore; that it grows with length is by design, the doubled first restore is
 unexplained.
 
+## Q4-025 On our evaluation Qwen4 is not smarter than the 27B; thinking off is its better setting
+exp15 (math 50, code 40, format 10, tools 5; 3 runs each; default sampling), after reading every failure:
+
+| | math (4 disputed items out) | code | format | tools | median s/answer |
+|---|---|---|---|---|---|
+| 27B, effort low (same day, same engine) | 138/138 | 120/120 | 30/30 | 15/15 | 11 |
+| Qwen4, thinking off | 137/138 | 113/120 | 25/30 | 15/15 | 5 |
+| Qwen4, effort low | 137/138 | 111/120 | 23/30 | 15/15 | 6 |
+
+Twice as fast per answer, not better at any category, behind on code and format. `high` and `xhigh` not run.
+At `low`, 16 of 120 code answers ended inside an unclosed code block (the code itself right every time) — a client
+that extracts code by fences loses those answers.
+
+## Q4-026 The evaluation's own faults: four disputed math references, a grader that needs closed fences
+Found by reading the failures instead of the totals. Four GSM8K items (`gsm8k-12`, `-675`, `-1288`, `-306`) cost
+every model up to 12 of 150 for answers a careful reader would accept; the September 27B/122B rows carry them too.
+The code grader ran the whole reply when a block was not closed. `exp15/regrade_code.py` regrades; the harness in
+research/2026-09-23-intelligence-27b-vs-122b is left as it was (its results are on record under those rules).
+Rule for the next evaluation: read the failed items before quoting a pass rate.
+
 ## Experiments
 
 - [exp01-upstream-engine-standalone](exp01-upstream-engine-standalone/README.md) — loads,
@@ -406,6 +426,8 @@ unexplained.
 - [exp12-listing-gate](exp12-listing-gate/README.md) — itest on/off 10 of 10, agent tasks 5/5 at four effort levels, bench identical across them.
 - [exp13-long-prompts](exp13-long-prompts/README.md) — 31k / 107k / 324k tokens: reads at 1,351 → 1,031 tok/s, answers right, next step 0.75 s → 7.4 s.
 - [exp14-restore-at-324k](exp14-restore-at-324k/README.md) — no eviction, still 6.2 s to restore on the first follow-up; 3.4 s on the second.
+- [exp15-quality-eval](exp15-quality-eval/README.md) — the September evaluation on Qwen4 (off, low) and the 27B (low) the same day: the 27B is ahead on code and format; four math references and the code grader were at fault for part of the gap.
+- [exp16-follows-instructions](exp16-follows-instructions/README.md) — an instruction-following suite, problem pool v0 (pilot).
 
 ## Decision log
 

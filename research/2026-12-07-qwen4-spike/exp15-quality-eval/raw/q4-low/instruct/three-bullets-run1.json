@@ -1,0 +1,14 @@
+{
+ "content": "- Permanent data loss: without backups, any hardware failure, accidental deletion, corrupt write, or bad migration can permanently destroy data with no way to recover it.\n- Extended downtime: a lost or damaged database may be unrecoverable, stretching an outage from minutes into days or indefinitely, since there is no known-good copy to restore from.\n- Inability to audit or roll back: you lose the ability to recover earlier states, investigate incidents, or test changes safely, so mistakes and even ransomware or malicious insider attacks become catastrophic.",
+ "reasoning": "The user wants exactly three bullet points, each starting with '- ', and nothing else. So no intro, no outro. Just three bullets.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 139,
+ "ms": 3831,
+ "raw_message": {
+  "role": "assistant",
+  "content": "- Permanent data loss: without backups, any hardware failure, accidental deletion, corrupt write, or bad migration can permanently destroy data with no way to recover it.\n- Extended downtime: a lost or damaged database may be unrecoverable, stretching an outage from minutes into days or indefinitely, since there is no known-good copy to restore from.\n- Inability to audit or roll back: you lose the ability to recover earlier states, investigate incidents, or test changes safely, so mistakes and even ransomware or malicious insider attacks become catastrophic.",
+  "reasoning_content": "The user wants exactly three bullet points, each starting with '- ', and nothing else. So no intro, no outro. Just three bullets."
+ },
+ "pass": true
+}

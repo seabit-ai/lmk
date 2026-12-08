@@ -1,0 +1,13 @@
+{
+ "content": "Here are two tips for sleeping better:\n\n**1. Maintain a consistent sleep schedule.** Go to bed and wake up at the same time every day, even on weekends. This helps regulate your body's internal clock, making it easier to fall asleep and stay asleep throughout the night.\n\n**2. Create a restful sleep environment.** Keep your bedroom cool, dark, and quiet. Using blackout curtains, a white noise machine, or earplugs can help eliminate disturbances. A comfortable mattress and pillows also play a crucial role in achieving restful, uninterrupted sleep.\n\nDone.",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 118,
+ "ms": 3588,
+ "raw_message": {
+  "role": "assistant",
+  "content": "Here are two tips for sleeping better:\n\n**1. Maintain a consistent sleep schedule.** Go to bed and wake up at the same time every day, even on weekends. This helps regulate your body's internal clock, making it easier to fall asleep and stay asleep throughout the night.\n\n**2. Create a restful sleep environment.** Keep your bedroom cool, dark, and quiet. Using blackout curtains, a white noise machine, or earplugs can help eliminate disturbances. A comfortable mattress and pillows also play a crucial role in achieving restful, uninterrupted sleep.\n\nDone."
+ },
+ "pass": true
+}

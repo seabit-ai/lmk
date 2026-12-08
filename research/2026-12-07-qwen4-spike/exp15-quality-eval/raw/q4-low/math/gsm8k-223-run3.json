@@ -1,0 +1,16 @@
+{
+ "content": "**Step 1:** The company spends $15,000 on advertising in the first year.\n\n**Step 2:** In the second year, it spends a third of that amount:\n\n$$\\frac{15000}{3} = 5000$$\n\n**Step 3:** Add the two amounts together:\n\n$$15000 + 5000 = 20000$$\n\nAnswer: 20000",
+ "reasoning": "Year 1: 15000. Year 2: 15000/3 = 5000. Total 20000.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 143,
+ "ms": 4049,
+ "raw_message": {
+  "role": "assistant",
+  "content": "**Step 1:** The company spends $15,000 on advertising in the first year.\n\n**Step 2:** In the second year, it spends a third of that amount:\n\n$$\\frac{15000}{3} = 5000$$\n\n**Step 3:** Add the two amounts together:\n\n$$15000 + 5000 = 20000$$\n\nAnswer: 20000",
+  "reasoning_content": "Year 1: 15000. Year 2: 15000/3 = 5000. Total 20000."
+ },
+ "pass": true,
+ "got": "20000",
+ "want": "20000"
+}

@@ -1,0 +1,15 @@
+{
+ "content": "## Step-by-Step Solution\n\n**Step 1: Determine the number of twin and king sets washed per week.**\n- Greg has 4 twin beds, which means he needs to wash 4 sets of twin sheets.\n- Greg has 1 king size bed, which means he needs to wash 1 set of king sheets.\n\n**Step 2: Determine how many loads are required per week.**\n- The machine can only hold 2 sets of twin sheets at a time. Since he has 4 sets to wash, he needs $4 \\div 2 = 2$ loads for the twin sheets.\n- The machine can only hold 1 set of king sheets at a time. Since he has 1 set to wash, he needs $1 \\div 1 = 1$ load for the king sheets.\n- Total loads per week = 2 (twin loads) + 1 (king load) = 3 loads.\n\n**Step 3: Calculate the total loads of laundry done in a year.**\n- There are 52 weeks in a year.\n- Total loads in a year = 3 loads/week × 52 weeks/year = 156 loads.\n\nAnswer: 156",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 261,
+ "ms": 7357,
+ "raw_message": {
+  "role": "assistant",
+  "content": "## Step-by-Step Solution\n\n**Step 1: Determine the number of twin and king sets washed per week.**\n- Greg has 4 twin beds, which means he needs to wash 4 sets of twin sheets.\n- Greg has 1 king size bed, which means he needs to wash 1 set of king sheets.\n\n**Step 2: Determine how many loads are required per week.**\n- The machine can only hold 2 sets of twin sheets at a time. Since he has 4 sets to wash, he needs $4 \\div 2 = 2$ loads for the twin sheets.\n- The machine can only hold 1 set of king sheets at a time. Since he has 1 set to wash, he needs $1 \\div 1 = 1$ load for the king sheets.\n- Total loads per week = 2 (twin loads) + 1 (king load) = 3 loads.\n\n**Step 3: Calculate the total loads of laundry done in a year.**\n- There are 52 weeks in a year.\n- Total loads in a year = 3 loads/week × 52 weeks/year = 156 loads.\n\nAnswer: 156"
+ },
+ "pass": true,
+ "got": "156",
+ "want": "156"
+}

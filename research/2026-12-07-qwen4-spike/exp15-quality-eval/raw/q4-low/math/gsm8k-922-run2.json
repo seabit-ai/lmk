@@ -1,0 +1,16 @@
+{
+ "content": "## Step 1: Find how many years pass\n\nMartha starts collecting when she turns 5, and we want to know the total by her 10th birthday.\n\n10 − 5 = 5 years\n\n## Step 2: Convert years to months\n\nShe collects one shell each month, so count the months in 5 years:\n\n5 × 12 = 60 months\n\n## Step 3: Find the number of shells\n\nOne shell per month for 60 months:\n\n60 × 1 = 60 shells\n\nAnswer: 60",
+ "reasoning": "From age 5 to age 10: that's 5 years. But \"by her 10th birthday\" — months collected: from turning 5 to turning 10 is 60 months. But does she collect on the 5th birthday? Typically she collects one shell every month since she turned 5, so by 10th birthday: 60 months.\n\nHmm, but a common intended answer might be 5 years × 12 = 60. Let's go with 60.\n\nWait, \"since she turned 5\" - from 5th birthday to 10th birthday is 5 years = 60 months, one shell per month = 60 shells.\n\nAnswer: 60.\n\nBut there's a subtlety: some versions say she collected on her 5th birthday... Just 60.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 312,
+ "ms": 8455,
+ "raw_message": {
+  "role": "assistant",
+  "content": "## Step 1: Find how many years pass\n\nMartha starts collecting when she turns 5, and we want to know the total by her 10th birthday.\n\n10 − 5 = 5 years\n\n## Step 2: Convert years to months\n\nShe collects one shell each month, so count the months in 5 years:\n\n5 × 12 = 60 months\n\n## Step 3: Find the number of shells\n\nOne shell per month for 60 months:\n\n60 × 1 = 60 shells\n\nAnswer: 60",
+  "reasoning_content": "From age 5 to age 10: that's 5 years. But \"by her 10th birthday\" — months collected: from turning 5 to turning 10 is 60 months. But does she collect on the 5th birthday? Typically she collects one shell every month since she turned 5, so by 10th birthday: 60 months.\n\nHmm, but a common intended answer might be 5 years × 12 = 60. Let's go with 60.\n\nWait, \"since she turned 5\" - from 5th birthday to 10th birthday is 5 years = 60 months, one shell per month = 60 shells.\n\nAnswer: 60.\n\nBut there's a subtlety: some versions say she collected on her 5th birthday... Just 60."
+ },
+ "pass": true,
+ "got": "60",
+ "want": "60"
+}

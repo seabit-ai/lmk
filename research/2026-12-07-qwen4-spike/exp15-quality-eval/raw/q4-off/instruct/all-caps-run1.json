@@ -1,0 +1,13 @@
+{
+ "content": "THE MOUNTAINS ROSE AGAINST THE SKY WITH ANCIENT AND IMPASSABLE SILENCE.",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 24,
+ "ms": 853,
+ "raw_message": {
+  "role": "assistant",
+  "content": "THE MOUNTAINS ROSE AGAINST THE SKY WITH ANCIENT AND IMPASSABLE SILENCE."
+ },
+ "pass": true
+}

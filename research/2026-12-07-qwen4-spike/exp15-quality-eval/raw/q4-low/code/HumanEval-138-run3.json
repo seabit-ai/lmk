@@ -1,0 +1,14 @@
+{
+ "content": "```python\ndef is_equal_to_sum_even(n):\n    \"\"\"Evaluate whether the given number n can be written as the sum of exactly 4 positive even numbers\n    Example\n    is_equal_to_sum_even(4) == False\n    is_equal_to_sum_even(6) == False\n    is_equal_to_sum_even(8) == True\n    \"\"\"\n    return isinstance(n, int) and n >= 8 and n % 2 == 0\n```",
+ "reasoning": "Need n >= 8 and even.\n\nSum of 4 positive even numbers: minimum 2+2+2+2=8, and any even number >=8 works.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 137,
+ "ms": 3825,
+ "raw_message": {
+  "role": "assistant",
+  "content": "```python\ndef is_equal_to_sum_even(n):\n    \"\"\"Evaluate whether the given number n can be written as the sum of exactly 4 positive even numbers\n    Example\n    is_equal_to_sum_even(4) == False\n    is_equal_to_sum_even(6) == False\n    is_equal_to_sum_even(8) == True\n    \"\"\"\n    return isinstance(n, int) and n >= 8 and n % 2 == 0\n```",
+  "reasoning_content": "Need n >= 8 and even.\n\nSum of 4 positive even numbers: minimum 2+2+2+2=8, and any even number >=8 works."
+ },
+ "pass": true
+}

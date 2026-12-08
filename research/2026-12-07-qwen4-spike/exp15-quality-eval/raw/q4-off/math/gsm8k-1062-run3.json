@@ -1,0 +1,15 @@
+{
+ "content": "**Step-by-step solution:**\n\n1. **The cast:** $200\n\n2. **30-minute doctor visit at $300/hour:**\nA 30-minute visit = 0.5 hours\nCost = 0.5 × $300 = $150\n\n3. **30 painkillers at $4/pill:**\nCost = 30 × $4 = $120\n\n4. **2 hours of parking at $6/hour:**\nCost = 2 × $6 = $12\n\n**Total:**\n$200 + $150 + $120 + $12 = $482\n\nAnswer: 482",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 155,
+ "ms": 4486,
+ "raw_message": {
+  "role": "assistant",
+  "content": "**Step-by-step solution:**\n\n1. **The cast:** $200\n\n2. **30-minute doctor visit at $300/hour:**\nA 30-minute visit = 0.5 hours\nCost = 0.5 × $300 = $150\n\n3. **30 painkillers at $4/pill:**\nCost = 30 × $4 = $120\n\n4. **2 hours of parking at $6/hour:**\nCost = 2 × $6 = $12\n\n**Total:**\n$200 + $150 + $120 + $12 = $482\n\nAnswer: 482"
+ },
+ "pass": true,
+ "got": "482",
+ "want": "482"
+}

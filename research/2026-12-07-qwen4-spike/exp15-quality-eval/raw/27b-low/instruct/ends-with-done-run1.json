@@ -1,0 +1,14 @@
+{
+ "content": "1. **Keep a consistent sleep schedule.** Go to bed and wake up at the same time every day, even on weekends. This regulates your body's internal clock and makes falling asleep easier over time.\n\n2. **Create a cool, dark, and quiet bedroom.** Lower the temperature to around 65–68°F (18–20°C), use blackout curtains or an eye mask, and consider earplugs or a white noise machine to minimize disturbances.\n\nDone.",
+ "reasoning": "The user wants two tips for sleeping better, and my answer must end with the single word 'Done.' as the last word. Let me think of two solid, practical tips and make sure the very last word is \"Done.\"\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 150,
+ "ms": 5186,
+ "raw_message": {
+  "role": "assistant",
+  "content": "1. **Keep a consistent sleep schedule.** Go to bed and wake up at the same time every day, even on weekends. This regulates your body's internal clock and makes falling asleep easier over time.\n\n2. **Create a cool, dark, and quiet bedroom.** Lower the temperature to around 65–68°F (18–20°C), use blackout curtains or an eye mask, and consider earplugs or a white noise machine to minimize disturbances.\n\nDone.",
+  "reasoning_content": "The user wants two tips for sleeping better, and my answer must end with the single word 'Done.' as the last word. Let me think of two solid, practical tips and make sure the very last word is \"Done.\"\n"
+ },
+ "pass": true
+}

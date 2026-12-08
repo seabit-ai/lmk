@@ -1,0 +1,13 @@
+{
+ "content": "```python\ndef solve(s):\n    has_letters = any(c.isalpha() for c in s)\n    if not has_letters:\n        return s[::-1]\n    return ''.join(c.swapcase() if c.isalpha() else c for c in s)\n```",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 60,
+ "ms": 1968,
+ "raw_message": {
+  "role": "assistant",
+  "content": "```python\ndef solve(s):\n    has_letters = any(c.isalpha() for c in s)\n    if not has_letters:\n        return s[::-1]\n    return ''.join(c.swapcase() if c.isalpha() else c for c in s)\n```"
+ },
+ "pass": true
+}

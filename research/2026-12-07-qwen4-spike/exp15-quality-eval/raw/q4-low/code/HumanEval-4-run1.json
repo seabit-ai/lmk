@@ -1,0 +1,14 @@
+{
+ "content": "```python\nfrom typing import List\n\n\ndef mean_absolute_deviation(numbers: List[float]) -> float:\n    \"\"\" For a given list of input numbers, calculate Mean Absolute Deviation\n    around the mean of this dataset.\n    Mean Absolute Deviation is the average absolute difference between each\n    element and a centerpoint (mean in this case):\n    MAD = average | x - x_mean |\n    >>> mean_absolute_deviation([1.0, 2.0, 3.0, 4.0])\n    1.0\n    \"\"\"\n    n = len(numbers)\n    if n == 0:\n        return 0.0\n    mean = sum(numbers) / n\n    return sum(abs(x - mean) for x in numbers) / n\n```",
+ "reasoning": "Simple implementation.\n\nMAD for [1,2,3,4]: mean=2.5, deviations 1.5,0.5,0.5,1.5 => 4/4=1.0. Yes.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 221,
+ "ms": 6279,
+ "raw_message": {
+  "role": "assistant",
+  "content": "```python\nfrom typing import List\n\n\ndef mean_absolute_deviation(numbers: List[float]) -> float:\n    \"\"\" For a given list of input numbers, calculate Mean Absolute Deviation\n    around the mean of this dataset.\n    Mean Absolute Deviation is the average absolute difference between each\n    element and a centerpoint (mean in this case):\n    MAD = average | x - x_mean |\n    >>> mean_absolute_deviation([1.0, 2.0, 3.0, 4.0])\n    1.0\n    \"\"\"\n    n = len(numbers)\n    if n == 0:\n        return 0.0\n    mean = sum(numbers) / n\n    return sum(abs(x - mean) for x in numbers) / n\n```",
+  "reasoning_content": "Simple implementation.\n\nMAD for [1,2,3,4]: mean=2.5, deviations 1.5,0.5,0.5,1.5 => 4/4=1.0. Yes."
+ },
+ "pass": true
+}

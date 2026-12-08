@@ -1,0 +1,16 @@
+{
+ "content": "If Charmaine will be 16 years old in 12 years, then her current age is 16 − 12 = 4 years old.\n\nFour years from now, she will be 4 + 4 = 8 years old.\n\nAnswer: 8",
+ "reasoning": "If she'll be 16 in 12 years, she's now 4. In 4 years: 8.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 88,
+ "ms": 2581,
+ "raw_message": {
+  "role": "assistant",
+  "content": "If Charmaine will be 16 years old in 12 years, then her current age is 16 − 12 = 4 years old.\n\nFour years from now, she will be 4 + 4 = 8 years old.\n\nAnswer: 8",
+  "reasoning_content": "If she'll be 16 in 12 years, she's now 4. In 4 years: 8."
+ },
+ "pass": true,
+ "got": "8",
+ "want": "8"
+}

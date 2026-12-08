@@ -1,0 +1,15 @@
+{
+ "content": "Let me denote the shares of the three people as follows:\n- First person: x\n- Second person: y\n- Third person: z\n\n**Setting up the equations:**\n\nFrom the problem:\n1. x + y + z = 1920 (total amount)\n2. y = x + 80 (second took $80 more than the first)\n3. z = 2y (third took twice what the second took)\n\n**Solving:**\n\nFrom equation 3: z = 2y\n\nSubstituting y = x + 80 into z = 2y:\nz = 2(x + 80) = 2x + 160\n\nNow substitute into equation 1:\nx + y + z = 1920\nx + (x + 80) + (2x + 160) = 1920\nx + x + 80 + 2x + 160 = 1920\n4x + 240 = 1920\n4x = 1680\nx = 420\n\n**Verification:**\n- First person: $420\n- Second person: 420 + 80 = $500\n- Third person: 2 × 500 = $1000\n- Total: 420 + 500 + 1000 = $1920 ✓\n\nAnswer: 420",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 334,
+ "ms": 9242,
+ "raw_message": {
+  "role": "assistant",
+  "content": "Let me denote the shares of the three people as follows:\n- First person: x\n- Second person: y\n- Third person: z\n\n**Setting up the equations:**\n\nFrom the problem:\n1. x + y + z = 1920 (total amount)\n2. y = x + 80 (second took $80 more than the first)\n3. z = 2y (third took twice what the second took)\n\n**Solving:**\n\nFrom equation 3: z = 2y\n\nSubstituting y = x + 80 into z = 2y:\nz = 2(x + 80) = 2x + 160\n\nNow substitute into equation 1:\nx + y + z = 1920\nx + (x + 80) + (2x + 160) = 1920\nx + x + 80 + 2x + 160 = 1920\n4x + 240 = 1920\n4x = 1680\nx = 420\n\n**Verification:**\n- First person: $420\n- Second person: 420 + 80 = $500\n- Third person: 2 × 500 = $1000\n- Total: 420 + 500 + 1000 = $1920 ✓\n\nAnswer: 420"
+ },
+ "pass": true,
+ "got": "420",
+ "want": "420"
+}

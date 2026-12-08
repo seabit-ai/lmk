@@ -1,0 +1,15 @@
+{
+ "content": "Let me denote the three shares as follows:\n- Let the first person's share be $x$\n- The second person's share is $x + 80$\n- The third person's share is $2(x + 80)$\n\n**Setting up the equation:**\n\nThe total amount is $1920, so:\n\n$$x + (x + 80) + 2(x + 80) = 1920$$\n\n**Solving:**\n\nExpand the terms:\n\n$$x + x + 80 + 2x + 160 = 1920$$\n\n$$4x + 240 = 1920$$\n\n$$4x = 1680$$\n\n$$x = 420$$\n\n**Verification:**\n- First person: $420\n- Second person: $420 + 80 = 500\n- Third person: $2 × 500 = 1000\n- Total: $420 + 500 + 1000 = 1920 ✓\n\nAnswer: 420",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 253,
+ "ms": 6983,
+ "raw_message": {
+  "role": "assistant",
+  "content": "Let me denote the three shares as follows:\n- Let the first person's share be $x$\n- The second person's share is $x + 80$\n- The third person's share is $2(x + 80)$\n\n**Setting up the equation:**\n\nThe total amount is $1920, so:\n\n$$x + (x + 80) + 2(x + 80) = 1920$$\n\n**Solving:**\n\nExpand the terms:\n\n$$x + x + 80 + 2x + 160 = 1920$$\n\n$$4x + 240 = 1920$$\n\n$$4x = 1680$$\n\n$$x = 420$$\n\n**Verification:**\n- First person: $420\n- Second person: $420 + 80 = 500\n- Third person: $2 × 500 = 1000\n- Total: $420 + 500 + 1000 = 1920 ✓\n\nAnswer: 420"
+ },
+ "pass": true,
+ "got": "420",
+ "want": "420"
+}
