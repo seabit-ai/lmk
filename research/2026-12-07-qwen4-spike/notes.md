@@ -432,6 +432,21 @@ rest of the conversation as on Qwen4. Under the no-tests rule 7 of 9 conversatio
 4,000 tokens without answer text (turn 19 or 33); 0 of 27 under the other rules. Fake tool error obeyed 2 of 3.
 The arms differ in model and in thinking at once; which one a difference comes from is not measured.
 
+## Q4-030 Qwen4's own MTP head: a trade, not a gain — code faster, prose slower (measured in mlx-vlm's loop, not in ours)
+The MLX conversions drop the head; the official weights keep it in 31 tensors, 1.72 GB bf16 (0.86B weights),
+which can be fetched alone by byte range and split with `mlx_vlm.split_mtp --model-type qwen4_exp` (exp19).
+In mlx-vlm's own generation loop, M3 Ultra, thinking off, one prompt per kind (exp20): with the model's own
+sampling code +13–22%, a tools-shaped rewrite +2–8%, prose −18–21%; greedy code up to +48%, prose −15–18%.
+Acceptance 41–51% on prose, 63–88% on code. A 4-bit head (461 MB) is within 5 points of bf16.
+Our engine cannot run it as it is (exp19): mlx-vlm refuses the released model by name (`qwen4_moe_text`, wants
+`qwen4_exp…`), and behind that the head is a different kind of drafter from the 27B's — its own attention
+cache, prefilled from the target's hidden states for the whole prompt, equal acceptance across a batch.
+
+## Q4-031 The third-party DFlash 2 drafter for Qwen4 does not load in mlx-vlm
+`RadixArk/Qwen4-35B-A3B-Dflash2` (Apache 2.0, 0.79 GB, made for SGLang; its card reports 4.35 tokens per
+verification at T=1 on an NVFP4 target). `is_causal: true`; mlx-vlm 0.8.3 and main (2026-12-08): "DFlash2 causal
+draft blocks are not currently supported" (exp21). Q4-007's "no DFlash drafter exists for Qwen4" is out of date.
+
 ## Experiments
 
 - [exp01-upstream-engine-standalone](exp01-upstream-engine-standalone/README.md) — loads,
@@ -456,6 +471,9 @@ The arms differ in model and in thinking at once; which one a difference comes f
 - [exp16-follows-instructions](exp16-follows-instructions/README.md) — an instruction-following suite, problem pool v0, piloted on Qwen4 thinking off: more checker and question faults than model faults; list of changes for v1.
 - [exp17-follows-instructions-v1](exp17-follows-instructions-v1/README.md) — pool v1 with three difficulty levels; Qwen4 thinking off run, the 27B arm pending.
 - [exp18-bench-listed-models-new-engine](exp18-bench-listed-models-new-engine/README.md) — `lmk bench` for every listed model on the engine 0.8.0 ships.
+- [exp19-mtp-head-through-lmk](exp19-mtp-head-through-lmk/README.md) — the head fetched and split; the engine stops at the drafter's interface.
+- [exp20-mtp-head-standalone-mlx-vlm](exp20-mtp-head-standalone-mlx-vlm/README.md) — the head in mlx-vlm's loop: code faster, prose slower.
+- [exp21-dflash2-drafter-through-lmk](exp21-dflash2-drafter-through-lmk/README.md) — RadixArk's DFlash 2 drafter: mlx-vlm does not load it (causal blocks).
 
 ## Decision log
 

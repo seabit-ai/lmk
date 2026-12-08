@@ -1,0 +1,5 @@
+lmk 6be1e6f engine 19005d2+dirty Tue Dec  8 11:32:35 PST 2026
+nodraft bench exit 0:  1437 tok/s (4,045 tokens) | 89k tok/s (3,840 cached; first token 0.25 s) | 69.3 tok/s prose · 69.2 code 
+nodraft tools: draft after step 2 null
+dflash2: did not come up: ValueError: DFlash2 causal draft blocks are not currently supported.
+done Tue Dec  8 11:33:39 PST 2026

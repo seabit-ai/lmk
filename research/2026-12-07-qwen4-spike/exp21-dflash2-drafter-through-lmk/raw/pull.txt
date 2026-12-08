@@ -1,0 +1,11 @@
+✓ lmstudio-community/Qwen4-35B-A3B-MLX-4bit is already downloaded.
+  its draft model (for speculative_decoding: true) · 0% · 0.0 of 0.8 GB
+  its draft model (for speculative_decoding: true) · 33% · 0.3 of 0.8 GB · 28 MB/s · about a minute left
+  its draft model (for speculative_decoding: true) · 42% · 0.3 of 0.8 GB · 35 MB/s · about a minute left
+  its draft model (for speculative_decoding: true) · 50% · 0.4 of 0.8 GB · 7 MB/s · about a minute left
+  its draft model (for speculative_decoding: true) · 84% · 0.7 of 0.8 GB · 35 MB/s · about a minute left
+  its draft model (for speculative_decoding: true) · 100% · 0.8 of 0.8 GB
+  its draft model (for speculative_decoding: true) · 100% · 0.8 of 0.8 GB
+✓ downloaded RadixArk/Qwen4-35B-A3B-Dflash2
+  next:  lmk up
+rc=0

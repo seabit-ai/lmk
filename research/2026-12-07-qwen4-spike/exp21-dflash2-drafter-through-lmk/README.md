@@ -27,4 +27,21 @@ two-step tools chat. If lmk's config refuses a DFlash folder for a `model.repo` 
 `./fetch.sh && ./run.sh nodraft dflash2`
 
 ## 结果
-(not run yet)
+2026-12-08, lmk 6be1e6f, engine 19005d2 + exp19's two edits. The drafter does not load.
+
+- To get past lmk's config (a DFlash folder is refused for `model.repo`), the drafter was registered for the tested
+  model in `models.py` for the run (`drafts={"dflash2": "RadixArk/Qwen4-35B-A3B-Dflash2"}`; not kept), and fetched
+  with `lmk pull` (0.8 GB, `raw/pull.txt`) — so `fetch.sh` was not needed and does not exist.
+- `nodraft` (`raw/bench-nodraft.txt`): 1,437 tok/s prefill, 0.25 s cached first token, 69.3 tok/s prose, 69.2 code —
+  the same as the listing's numbers, so the day's control is the model page.
+- `dflash2` (`raw/serve-dflash2.log`): `lmk serve` exits while loading the draft — mlx-vlm's DFlash 2 config refuses
+  it: **"DFlash2 causal draft blocks are not currently supported."** The drafter's config has `is_causal: true`
+  (plus a rank-256 selector and a convolution, which the config class does know). Same line in mlx-vlm main today.
+
+### Against the expectations
+1. Refused before the first token — yes, but by neither of the two things I named: lmk's config refusal I stepped
+   around, and the engine's round never ran. It is the drafter's variant that mlx-vlm does not implement.
+2–3. Not reached.
+
+Using this drafter means implementing causal DFlash 2 blocks in MLX from SGLang's code — a port of someone else's
+model, not wiring. Not started.
