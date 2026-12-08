@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/split_mtp.py", line 95, in <module>
+    main()
+  File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/split_mtp.py", line 90, in main
+    output = split_mtp(**vars(args))
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/split_mtp.py", line 45, in split_mtp
+    raise ValueError(
+ValueError: No native MTP tensors / registered splitter for '$HOME/.cache/lmk-research/qwen4-35b-a3b-original-mtp-shards'. Known base model types: ['bailing_hybrid', 'deepseek_v4', 'deepseek_v41', 'deepseek_v41_text', 'ernie5_5_moe', 'glm4_moe_lite', 'glm5_next', 'glm5_next_text', 'glm_moe_dsa', 'granite_docling', 'hy_v4', 'inkling', 'inkling2', 'inkling2_loop', 'inkling2_loop_text', 'inkling2_text', 'inkling_mm_model', 'mellum', 'mistral_large4', 'mistral_large4_text', 'nemotron_h', 'nemotron_h_nano_omni', 'qwen3_5', 'qwen3_5_moe', 'qwen3_5_moe_text', 'qwen3_5_text', 'qwen3_next', 'qwen4_exp', 'qwen4_exp_text']. Pass --model-type to force a specific splitter.
+auto rc=1

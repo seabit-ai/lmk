@@ -1,0 +1,34 @@
+{"time_ms": 1796757766357, "level": "INFO", "event": "LmkStarting", "msg": "loading the resident model", "model": "qwen4-35b-a3b-mlx-4bit", "path": "$HOME/.cache/huggingface/hub/models--lmstudio-community--Qwen4-35B-A3B-MLX-4bit/snapshots/6a3a6ed7b4200b658fb10b690d869272e93cb598", "requestedContextLength": null, "build": "dev", "kvCacheBits": 16, "kvCacheBitsAuto": false, "speculativeDecoding": true, "draftPath": "$HOME/.cache/lmk-research/qwen4-35b-a3b-mtp-bf16", "draftKind": "mtp", "draftWeights": "$HOME/.cache/lmk-research/qwen4-35b-a3b-mtp-bf16", "thinking": false, "reasoningEffort": null}
+[cache_store][INFO]: VLM prompt cache disk store disabled
+{"time_ms": 1796757776395, "level": "INFO", "event": "LmkCacheRestored", "msg": "no prior cache for this model", "dir": "/tmp/lmk-exp19-HJUL/cache/95b8624bf7fdbce78d9e3e56", "records": 0}
+[context_fit][INFO]: Model context auto-fit: family=qwen4_moe_text max=1,048,576 fitted=1,033,216 working_set=77.76GiB reserve=3.00GiB baseline=30.33GiB full_kv=25640B/token prompt_inputs=4096B/token attention_coefficient=32B/context/step rotating_constant=0.00GiB rotating_per_step=0B steps=512:1,033,216
+[cache_store][INFO]: VLM prompt cache context target: configured=1,048,576 fitted=1,033,216 effective=1,048,576
+[model_kit][INFO]: Loading draft model from $HOME/.cache/lmk-research/qwen4-35b-a3b-mtp-bf16...
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "$HOME/src/lmk/lmk/__main__.py", line 6, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "$HOME/src/lmk/lmk/cli.py", line 612, in main
+    return serve()
+           ^^^^^^^
+  File "$HOME/src/lmk/lmk/serve.py", line 81, in serve
+    engine = MlxEngine(cfg.model.id, resolved.path, cfg.model.context_length, cache_dir=cfg.cache_dir,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/lmk/engine.py", line 140, in __init__
+    load_draft_model(self._kit, str(draft_path))
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/generate.py", line 365, in load_draft_model
+    model_kit.load_draft_model(path)
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/model_kit/batched_vision/model_kit.py", line 444, in load_draft_model
+    self._drafter = load_mtp_drafter(path, self.model, self.config)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/.engine/mlx-engine-qwen4/mlx_engine/model_kit/batched_vision/speculative.py", line 134, in load_drafter_for
+    validate_drafter_compatibility(model, draft_model, kind)
+  File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/speculative/drafters/__init__.py", line 94, in validate_drafter_compatibility
+    _validate_model_specific_compatibility(target_model, draft_model)
+  File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/speculative/drafters/__init__.py", line 69, in _validate_model_specific_compatibility
+    validator(target_model)
+  File "$HOME/src/lmk/.venv/lib/python3.11/site-packages/mlx_vlm/speculative/drafters/qwen4_exp_mtp/qwen4_exp_mtp.py", line 84, in validate_target_compatibility
+    raise ValueError(
+ValueError: Qwen4-Exp MTP requires a Qwen4-Exp target model, got model_type='qwen4_moe_text'.
