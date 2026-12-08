@@ -104,8 +104,10 @@ makes every cached conversation cold once.
   - *The DFlash 2 drafter published for this model* (`RadixArk/Qwen4-35B-A3B-Dflash2`) is a variant
     the MLX runtime does not load.
 - **No 8-bit KV cache**; lmk keeps it at 16 bits for this model on every Mac. At 8 bits the cache
-  is 40% smaller, and reading slows with the prompt's length: the same at 4k tokens, 11% slower at
-  31k, 1,464 → 635 tok/s at 125k. Reading fast is what this model is for, so we left it out. On a
+  is 40% smaller, and reading a prompt for the first time (prefill with nothing cached) slows with
+  its length: the same at 4k tokens, 11% slower at 31k, 1,464 → 635 tok/s at 125k. Continuing a
+  cached conversation at 8 bits was not measured. Reading fast is what this model is for, so we
+  left it out. On a
   48 GB Mac that means the 129k-token window above is what you get.
 - **Past 100k tokens the next step is no longer instant**: 1.5 s at 107k, 7.4 s at 324k.
 - **No presence penalty.** Qwen's card recommends `presence_penalty: 1.5` with thinking off; lmk
