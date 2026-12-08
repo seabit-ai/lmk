@@ -1,0 +1,14 @@
+{
+ "pass": true,
+ "constraints": {
+  "lines 1.-5.": true,
+  "capital first verb": true,
+  "sixth line Enjoy.": true
+ },
+ "content": "1. BOIL fresh water in a kettle until it reaches a rolling boil.\n2. PLACE a teabag or the appropriate amount of loose tea leaves into your favorite cup.\n3. POUR the hot water over the tea and let it steep for three to five minutes.\n4. REMOVE the teabag or strainer from the cup to stop the brewing process.\n5. ADD milk, honey, or lemon to taste and stir gently before drinking.\nEnjoy.",
+ "finish": "stop",
+ "tokens": 99,
+ "prompt": 82,
+ "cached": 0,
+ "ms": 3219
+}

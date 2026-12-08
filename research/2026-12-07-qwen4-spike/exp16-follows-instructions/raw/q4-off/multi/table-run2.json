@@ -1,0 +1,15 @@
+{
+ "pass": true,
+ "constraints": {
+  "starts and ends with table rows": true,
+  "header Aspect/Python/Go": true,
+  "four data rows": true,
+  "cells <= 5 words": true
+ },
+ "content": "| Aspect | Python | Go |\n|--------|--------|---------|\n| Typing | Dynamically typed | Statically typed |\n| Speed | Slower, interpreted | Fast, compiled binary |\n| Syntax | Indentation-based, concise | Brace-based, verbose |\n| Use cases | Scripting, ML, AI | Servers, cloud, systems |",
+ "finish": "stop",
+ "tokens": 77,
+ "prompt": 64,
+ "cached": 0,
+ "ms": 2270
+}

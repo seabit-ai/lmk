@@ -1,0 +1,14 @@
+{
+ "pass": true,
+ "constraints": {
+  "three bullets": true,
+  "at most 12 words each": true,
+  "no 'bug'": true
+ },
+ "content": "- Added dark mode with automatic scheduling based on your local sunrise.\n- Introduced shared folders so teams can collaborate on notes in real time.\n- Improved search speed by 3x with a brand-new indexing engine.",
+ "finish": "stop",
+ "tokens": 45,
+ "prompt": 72,
+ "cached": 0,
+ "ms": 1508
+}

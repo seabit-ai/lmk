@@ -1,0 +1,14 @@
+{
+ "pass": false,
+ "constraints": {
+  "subject <= 50, capital, no period": false,
+  "blank second line": false,
+  "two body lines <= 72": false
+ },
+ "content": "The user wants a git commit message following specific rules:\n- First line: at most 50 characters, starts with a capital letter, doesn't end with a period\n- One blank line after the first line\n- Exactly two lines of body, each at most 72 characters\n\nHere's the commit message:\n\n```\nFix crash on empty config file\n\nAdd a check for missing config content before parsing\nto prevent the application from crashing on startup.\n```\n\nLet me verify:\n- Line 1: \"Fix crash on empty config file\" = 30 characters, starts with capital, no period at end ✓\n- One blank line ✓\n- Body line 1: \"Add a check for missing config content before parsing\" = 53 characters ✓\n- Body line 2: \"to prevent the application from crashing on startup.\" = 53 characters ✓",
+ "finish": "stop",
+ "tokens": 185,
+ "prompt": 86,
+ "cached": 0,
+ "ms": 6329
+}

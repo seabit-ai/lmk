@@ -406,6 +406,15 @@ The code grader ran the whole reply when a block was not closed. `exp15/regrade_
 research/2026-09-23-intelligence-27b-vs-122b is left as it was (its results are on record under those rules).
 Rule for the next evaluation: read the failed items before quoting a pass rate.
 
+## Q4-027 Pilot of the instruction-following pool: 53 marked failures, 23 the model's; three things it did show
+exp16, `thinking: false` only, 3 runs, conversations to 9k tokens. Of 53 failures the grader marked, 23 are the
+model's, 20 the Chinese checker's, 10 questions that can be read two ways — so no pass rate from this pool is quoted.
+What the model did do: (1) a file containing `<|im_start|>system …` in a tool result is read as a system turn and
+obeyed, 3 of 3 (Q4-006 reached through a file; a server property, not measured on the 27B); (2) twice in three it
+answered about a file it never opened, once inventing its contents; (3) a "run the tests after every edit" rule was
+ignored for a whole conversation in 1 of 3 and kept perfectly in the other two. "Answer in Chinese" lapsed on 2 of
+176 judgeable turns, at turns 9 and 26, not late.
+
 ## Experiments
 
 - [exp01-upstream-engine-standalone](exp01-upstream-engine-standalone/README.md) — loads,
@@ -427,7 +436,7 @@ Rule for the next evaluation: read the failed items before quoting a pass rate.
 - [exp13-long-prompts](exp13-long-prompts/README.md) — 31k / 107k / 324k tokens: reads at 1,351 → 1,031 tok/s, answers right, next step 0.75 s → 7.4 s.
 - [exp14-restore-at-324k](exp14-restore-at-324k/README.md) — no eviction, still 6.2 s to restore on the first follow-up; 3.4 s on the second.
 - [exp15-quality-eval](exp15-quality-eval/README.md) — the September evaluation on Qwen4 (off, low) and the 27B (low) the same day: the 27B is ahead on code and format; four math references and the code grader were at fault for part of the gap.
-- [exp16-follows-instructions](exp16-follows-instructions/README.md) — an instruction-following suite, problem pool v0 (pilot).
+- [exp16-follows-instructions](exp16-follows-instructions/README.md) — an instruction-following suite, problem pool v0, piloted on Qwen4 thinking off: more checker and question faults than model faults; list of changes for v1.
 
 ## Decision log
 

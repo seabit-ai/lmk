@@ -1,0 +1,14 @@
+{
+ "pass": true,
+ "constraints": {
+  "subject <= 50, capital, no period": true,
+  "blank second line": true,
+  "two body lines <= 72": true
+ },
+ "content": "Fix crash on empty config file\n\nAdd guard clause to return early when config file has no content.\nThis prevents a null pointer dereference during config parsing.",
+ "finish": "stop",
+ "tokens": 33,
+ "prompt": 86,
+ "cached": 0,
+ "ms": 1177
+}

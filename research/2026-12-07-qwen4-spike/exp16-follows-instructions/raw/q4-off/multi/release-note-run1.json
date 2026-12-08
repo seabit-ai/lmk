@@ -1,0 +1,14 @@
+{
+ "pass": true,
+ "constraints": {
+  "three bullets": true,
+  "at most 12 words each": true,
+  "no 'bug'": true
+ },
+ "content": "- Added dark mode, real-time collaboration, and improved search\n- Fixed sync issues and reduced app startup time by 40%\n- Introduced markdown formatting, templates, and weekly note backups",
+ "finish": "stop",
+ "tokens": 40,
+ "prompt": 72,
+ "cached": 0,
+ "ms": 1392
+}

@@ -1,0 +1,15 @@
+{
+ "pass": true,
+ "constraints": {
+  "first is a question": true,
+  "'amber' and ends with '!'": true,
+  "no 'leaves'": true,
+  "under 40 words": true
+ },
+ "content": "Do golden trees transform when the air turns crisp? Each branch glows amber against the fading blue sky!",
+ "finish": "stop",
+ "tokens": 22,
+ "prompt": 71,
+ "cached": 0,
+ "ms": 853
+}

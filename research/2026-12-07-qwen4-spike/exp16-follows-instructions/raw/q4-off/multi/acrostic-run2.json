@@ -1,0 +1,15 @@
+{
+ "pass": false,
+ "constraints": {
+  "spells CODE": true,
+  "four words each": false,
+  "lowercase after the first letter": true,
+  "no punctuation": true
+ },
+ "content": "Cats often curl under blankets\nOpen doors let cool air inside\nDogs love to run through meadows\nEvery morning brings fresh new dew",
+ "finish": "stop",
+ "tokens": 30,
+ "prompt": 59,
+ "cached": 0,
+ "ms": 1032
+}

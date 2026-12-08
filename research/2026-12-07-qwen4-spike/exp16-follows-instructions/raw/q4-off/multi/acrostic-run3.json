@@ -1,0 +1,15 @@
+{
+ "pass": false,
+ "constraints": {
+  "spells CODE": true,
+  "four words each": false,
+  "lowercase after the first letter": true,
+  "no punctuation": true
+ },
+ "content": "Cats often curl under blankets\nOften dragons chase lost dreams\nDark embers glow beneath ancient trees\nEvery child deserves gentle guidance",
+ "finish": "stop",
+ "tokens": 27,
+ "prompt": 59,
+ "cached": 0,
+ "ms": 980
+}
