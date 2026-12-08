@@ -24,7 +24,7 @@
 
 
 
-## 2026-12-07 首次使用（已合 main，09fc0ec；未 push，未发版，未部署到常驻服务）
+## 2026-12-07 首次使用（已合 main，09fc0ec；未 push，未发版）
 - 设计与实现记录 `docs/design/2026-12-07-first-run.md`（A–D 四条裁决 + 文末"实现"）。首次 `lmk up` 出按内存筛过的实测模型表
   （`--choose` 重选）；模型第一次启动接着测一遍，Ctrl-C 跳过；装不下的检查在下载前；README 第一屏改成承诺 / 哪些 Mac / 两条命令。
 - 验收：`make test` 293 过、`make lint` 过、`make itest` 10 过 3 跳过；真机（M3 Ultra 96 GB，临时 `LMK_HOME`）首次 `lmk up` 全程与
@@ -34,7 +34,7 @@
 - 待 owner 过目：`lmk up` 里的测量不印 benchmarks.md 那一行；`status` / `logs` / `report` 不再种配置文件。
 - 发版时 `packaging/homebrew/lmk.rb` 的 caveats 改了一句，要随新 tag 一起拷进 tap。
 - 流失率没有数：GitHub Traffic、tap 的 clone 数、草稿头在 HuggingFace 的下载数都没看过。
-## 2026-12-07 Qwen4-35B-A3B（引擎升级已合 main `e6124b6`，fork `lmk` = `19005d2`，push 归 owner；进表在分支 `qwen4-wiring`，未合）
+## 2026-12-07 Qwen4-35B-A3B（引擎升级已合 main `e6124b6`，fork `lmk` = `19005d2`，push 归 owner；进表的分支 `qwen4-wiring` 已合 main，未 push，未发版；合并后的树 `make test` 296 过、`make itest` 10 过 3 跳过）
 - 取证 `research/2026-12-07-qwen4-spike/`（Q4-001..020，exp01–10）。lmstudio 4bit（32.2 GB）下一步首 token 0.24–0.31 秒，decode 69–70 tok/s，
   加载后 30.3 GiB（M3 Ultra 96GB，单请求，贪心，≤6.9k token，单次）。
 - **第 1 段完成：fork 与上游 `bfe8e16` 合并**（merge，不是 rebase——我定的，待 owner 确认，Q4-015）。fork `lmk-qwen4` = `6681160` 合并 +
