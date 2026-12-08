@@ -41,4 +41,11 @@ def test_a_model_that_eats_into_the_reserve_is_refused_with_the_three_numbers(tm
     assert why.startswith("this model does not fit this Mac.")
     assert "needs about 81.0 GB for its weights" in why
     assert "can give a model 77.8 GB" in why and "of the 96.0 GB" in why
-    assert "smaller model, or a lower-bit version" in why
+    assert "Pick a smaller model:  lmk up --choose" in why
+
+
+def test_the_same_check_works_from_a_download_size_before_anything_is_downloaded():
+    from lmk.modelfit import why_bytes_do_not_fit
+
+    assert why_bytes_do_not_fit(7 * GB, device=lambda: (int(12.9 * GB), 16 * GB)) is None
+    assert "needs about 16.1 GB" in why_bytes_do_not_fit(int(16.1 * GB), device=lambda: (int(12.9 * GB), 16 * GB))

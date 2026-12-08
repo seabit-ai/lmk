@@ -200,3 +200,34 @@ def test_a_repo_model_downloads_a_draft_only_when_draft_weights_names_one(tmp_pa
         resolve_draft(repo_model, None, "official")
     snap = _draft_in_cache(tmp_path, monkeypatch)
     assert resolve_draft(repo_model, None, "official") == snap
+
+
+def test_lmk_up_recommends_by_memory_alone_the_27b_from_32_gb_and_a_gemma_below():
+    """Design 2026-12-07-first-run §D. Nothing below 96 GB was measured: the line is the engine's memory formula."""
+    from lmk.models import models_that_fit, recommended_model, recommended_on
+
+    assert [recommended_model(gb) for gb in (8, 16, 18, 24, 32, 36, 96, 512)] == [
+        None, "gemma-4-e4b-4bit", "gemma-4-e4b-4bit", "gemma-4-26b-a4b-4bit",
+        "qwen3.8-27b-4bit", "qwen3.8-27b-4bit", "qwen3.8-27b-4bit", "qwen3.8-27b-4bit"]
+    assert models_that_fit(8) == [] and models_that_fit(16) == ["gemma-4-e4b-4bit"]
+    assert models_that_fit(24) == ["gemma-4-26b-a4b-4bit", "gemma-4-e4b-4bit"]
+    on_32 = models_that_fit(32)
+    assert on_32[0] == "qwen3.8-27b-4bit" and "qwen3.8-27b-8bit" not in on_32          # the recommended one leads
+    assert on_32[1:] == sorted(on_32[1:], key=lambda n: __import__("lmk.models").models.TESTED_MODELS[n].size_gb)
+    assert (recommended_on("gemma-4-e4b-4bit"), recommended_on("gemma-4-26b-a4b-4bit"), recommended_on("qwen3.8-27b-4bit"),
+            recommended_on("qwen3.8-27b-8bit")) == ("16 GB", "24 GB", "32 GB and up", "")
+
+
+def test_the_list_says_whether_a_model_is_on_this_mac_already(tmp_path, monkeypatch):
+    from lmk.models import download_state
+
+    monkeypatch.setattr("huggingface_hub.constants.HF_HUB_CACHE", str(tmp_path))
+    assert download_state("org/m") == "not downloaded"
+    snapshot = tmp_path / "models--org--m" / "snapshots" / "abc"
+    snapshot.mkdir(parents=True)
+    (tmp_path / "models--org--m" / "refs").mkdir()
+    (tmp_path / "models--org--m" / "refs" / "main").write_text("abc")
+    (snapshot / "model.safetensors.index.json").write_text(json.dumps({"weight_map": {"a": "model-1.safetensors"}}))
+    assert download_state("org/m") == "partly downloaded"
+    (snapshot / "model-1.safetensors").write_text("x")
+    assert download_state("org/m") == "downloaded"

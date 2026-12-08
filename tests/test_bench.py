@@ -100,7 +100,10 @@ def test_the_row_and_the_banner_say_which_switches_were_on_and_how_much_the_draf
 def test_human_block_is_three_numbers_and_flags_a_slow_warm_up_only_when_it_happened():
     fast = bench.BenchResult(seed=1, warmup=bench.Probe(20, 0, 8, 300, 500), cold=bench.Probe(4060, 0, 32, 12_775, 14_143),
                              hit=bench.Probe(4060, 3840, 32, 1_010, 1_800, restore_ms=72), decode=bench.Probe(66, 0, 400, 422, 17_869))
-    assert bench.human_block(fast) == ("  prefill              318 tokens/s\n"
+    # the first line is in seconds — what a step costs on this Mac; the rates after it are for comparing Macs
+    assert bench.human_block(fast) == ("  next step        1.01 s to continue a 4,060-token conversation "
+                                       "(reading it the first time took 12.8 s; now it comes back from disk)\n"
+                                       "  prefill              318 tokens/s\n"
                                        "  cached prefill       53k tokens/s   (3,840 of 4,060 from disk; "
                                        "first token 1.01 s incl. the last partial block)\n"
                                        "  decode, prose       22.9 tokens/s\n"

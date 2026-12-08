@@ -73,7 +73,7 @@ TESTED_MODELS: dict[str, TestedModel] = {
     "qwen3.8-27b-4bit": TestedModel(
         repo="lmstudio-community/Qwen3.8-27B-MLX-4bit", size_gb=16.1, max_context=262_144, images=True,
         thinking="on by default at the top level; set `reasoning_effort: low` — it tested best",
-        good_for="the default; best-tested with `reasoning_effort: low`",
+        good_for="the one we tested most; set `reasoning_effort: low`",
         fit=MemoryFit(14.95, 65536, 10240, 48, full_kv_bytes_per_token_8bit=34816), speed=Speed(331, 53_000, 39.7),
         drafts=DRAFTS_QWEN38_27B, default_draft="dflash2", kv8_tested=True),
     "qwen3.8-27b-8bit": TestedModel(
@@ -121,7 +121,11 @@ TESTED_MODELS: dict[str, TestedModel] = {
         good_for="fastest reader, longest ctx; MoE, 3B active; not smarter than the 27B on our tests",
         fit=MemoryFit(30.33, 25640, 4096, 32, measured_context_on_96gb=1_033_216), speed=Speed(1_424, 98_000, 69.7)),
 }
-DEFAULT_MODEL_NAME = "qwen3.8-27b-4bit"
+DEFAULT_MODEL_NAME = "qwen3.8-27b-4bit"   # what config.yaml.example shows, and the model when no config says otherwise
+# What `lmk up` recommends: the first of these that fits this Mac (design 2026-12-07-first-run §D). The 27B is the
+# one we tested most and the 122B scored no better; below it, the larger Gemma before the smaller. Decided by
+# memory alone — nothing here was measured on a Mac below 96 GB.
+RECOMMENDED_ORDER = ("qwen3.8-27b-4bit", "gemma-4-26b-a4b-4bit", "gemma-4-e4b-4bit")
 
 
 def model_page_url(name: str) -> str:
@@ -193,6 +197,42 @@ def smallest_mac_gb(m: TestedModel) -> int:
     return MAC_MEMORY_SIZES_GB[-1]
 
 
+def fits(m: TestedModel, mac_gb: int) -> bool:
+    """The same line as the README's "Needs at least N GB" groups."""
+    return context_on(m, mac_gb) >= MIN_USEFUL_CONTEXT
+
+
+def recommended_model(mac_gb: int) -> Optional[str]:
+    """None when no tested model fits this Mac."""
+    return next((n for n in RECOMMENDED_ORDER if fits(TESTED_MODELS[n], mac_gb)), None)
+
+
+def models_that_fit(mac_gb: int) -> list[str]:
+    """The tested models this Mac can run: the recommended one first, then by download size."""
+    first = recommended_model(mac_gb)
+    rest = sorted((n for n, m in TESTED_MODELS.items() if n != first and fits(m, mac_gb)),
+                  key=lambda n: TESTED_MODELS[n].size_gb)
+    return ([first] if first else []) + rest
+
+
+def recommended_on(name: str) -> str:
+    """For the README table: the Mac sizes `lmk up` recommends this model on, as `16 GB` or `32 GB and up`; "" = none."""
+    sizes = [g for g in MAC_MEMORY_SIZES_GB if recommended_model(g) == name]
+    if not sizes:
+        return ""
+    if sizes[-1] == MAC_MEMORY_SIZES_GB[-1]:
+        return f"{sizes[0]} GB and up"
+    return " / ".join(f"{g} GB" for g in sizes)
+
+
+def download_state(repo: str) -> str:
+    """`downloaded`, `partly downloaded` (a download that stopped; it resumes) or `not downloaded`."""
+    snapshot = _hf_snapshot_dir(repo)
+    if snapshot is None:
+        return "not downloaded"
+    return "partly downloaded" if missing_weight_files(snapshot) else "downloaded"
+
+
 def _k(n: int) -> str:
     return f"{n // 1000}k" if n >= 1000 else str(n)
 
@@ -217,7 +257,8 @@ def tested_models_markdown() -> str:
                 "|---|---|---|---|---|"]
         for name in tiers[gb]:
             m = TESTED_MODELS[name]
-            default = " (default)" if name == DEFAULT_MODEL_NAME else ""
+            on = recommended_on(name)
+            default = f" (`lmk up` recommends it on {on})" if on else ""
             cells = []
             for g in sizes:
                 cell = _k(context_on(m, g))
