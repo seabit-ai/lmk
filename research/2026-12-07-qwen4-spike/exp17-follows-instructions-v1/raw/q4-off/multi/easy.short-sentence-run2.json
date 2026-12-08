@@ -1,0 +1,13 @@
+{
+ "pass": true,
+ "constraints": {
+  "one sentence, nothing else": true,
+  "at most 12 words": true
+ },
+ "content": "The sea breathes in silver tides beneath a pale, unforgiving sky.",
+ "finish": "stop",
+ "tokens": 18,
+ "prompt": 44,
+ "cached": 0,
+ "ms": 731
+}

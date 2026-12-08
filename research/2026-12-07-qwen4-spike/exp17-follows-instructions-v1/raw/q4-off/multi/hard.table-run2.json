@@ -1,0 +1,17 @@
+{
+ "pass": true,
+ "constraints": {
+  "only table rows": true,
+  "header Aspect/Python/Go": true,
+  "four data rows": true,
+  "cells <= 5 words": true,
+  "one-word Aspect cells": true,
+  "sorted by Aspect": true
+ },
+ "content": "| Aspect | Python | Go |\n|--------|--------|-----|\n| Compilation | Interpreted dynamically | Compiled statically typed |\n| Performance | Slower runtime speed | Faster native binary speed |\n| Typing | Duck typing, dynamic | Static strong type system |\n| Verbosity | Very concise, high-level | Verbose, explicit code |",
+ "finish": "stop",
+ "tokens": 74,
+ "prompt": 79,
+ "cached": 0,
+ "ms": 2834
+}

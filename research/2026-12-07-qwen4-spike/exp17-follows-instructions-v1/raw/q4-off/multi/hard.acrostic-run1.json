@@ -1,0 +1,16 @@
+{
+ "pass": false,
+ "constraints": {
+  "four lines and nothing else": true,
+  "spells CODE": true,
+  "four words each": false,
+  "lowercase after the first letter": true,
+  "no punctuation": true
+ },
+ "content": "Cold mornings fade when clouds gather\nOpen doors reveal every hidden treasure\nDancing through fields deep in green spring grass\nEvery voice calls forth new wonder",
+ "finish": "stop",
+ "tokens": 31,
+ "prompt": 65,
+ "cached": 0,
+ "ms": 1851
+}

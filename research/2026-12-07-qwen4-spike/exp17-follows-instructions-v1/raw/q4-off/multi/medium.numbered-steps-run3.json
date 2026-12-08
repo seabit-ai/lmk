@@ -1,0 +1,14 @@
+{
+ "pass": false,
+ "constraints": {
+  "lines 1.-5.": true,
+  "capital first verb": false,
+  "six lines, the last is Enjoy.": true
+ },
+ "content": "1. Boil fresh, cold water in a kettle until it reaches a rolling boil.\n2. Place one heaped teaspoon of loose leaf tea or one tea bag into a pre-warmed teapot.\n3. Pour the hot water over the leaves and let it steep for three to five minutes.\n4. Strain the tea into your favorite cup, discarding the leaves or using the tea bag.\n5. Add a splash of milk, honey, or lemon to your taste preference and stir gently.\nEnjoy.",
+ "finish": "stop",
+ "tokens": 109,
+ "prompt": 88,
+ "cached": 0,
+ "ms": 4316
+}

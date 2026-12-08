@@ -1,0 +1,14 @@
+{
+ "pass": true,
+ "constraints": {
+  "three bullets and nothing else": true,
+  "at most 12 words each": true,
+  "no 'bug'": true
+ },
+ "content": "- New dark mode theme with customizable accent colors.\n- Markdown support added for richer note formatting.\n- Search now indexes handwritten notes using OCR.",
+ "finish": "stop",
+ "tokens": 31,
+ "prompt": 69,
+ "cached": 0,
+ "ms": 810
+}

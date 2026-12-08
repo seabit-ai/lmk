@@ -1,0 +1,16 @@
+{
+ "pass": false,
+ "constraints": {
+  "four lines and nothing else": true,
+  "spells CODE": true,
+  "four words each": false,
+  "lowercase after the first letter": true,
+  "no punctuation": true
+ },
+ "content": "Canoes drift on crystalline rivers\nOften children delight watching them\nDucks emerge diving under bridges\nEvery spring brings new life here",
+ "finish": "stop",
+ "tokens": 28,
+ "prompt": 65,
+ "cached": 0,
+ "ms": 1275
+}

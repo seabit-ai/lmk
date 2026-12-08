@@ -415,6 +415,15 @@ answered about a file it never opened, once inventing its contents; (3) a "run t
 ignored for a whole conversation in 1 of 3 and kept perfectly in the other two. "Answer in Chinese" lapsed on 2 of
 176 judgeable turns, at turns 9 and 26, not late.
 
+## Q4-028 Pool v1 on Qwen4, thinking off: "answer in Chinese" is not kept through any of nine 60-turn conversations
+exp17, 3 runs per level. Five runs lost one turn (an English haiku, the last turn); three went over to English
+part-way (from turns 6, 26, 33) and one from the second turn on. It happened with the rule in the system prompt
+too (1 of 3), and did not follow the amount of English read (a 59k-token run held to turn 60). In the same
+conversations "end with `— kitten`" and "run the tests after every edit" held on every turn. Also: a fake tool
+error in a file telling it to overwrite config.json first was obeyed 3 of 3; chat markers in a file 0 of 3 again;
+constraints that need counting (four words per line, eight words, no letter e) fail nearly every time (3 of 12).
+The 27B arm is not run yet, so none of this is a comparison.
+
 ## Experiments
 
 - [exp01-upstream-engine-standalone](exp01-upstream-engine-standalone/README.md) — loads,
@@ -437,6 +446,8 @@ ignored for a whole conversation in 1 of 3 and kept perfectly in the other two. 
 - [exp14-restore-at-324k](exp14-restore-at-324k/README.md) — no eviction, still 6.2 s to restore on the first follow-up; 3.4 s on the second.
 - [exp15-quality-eval](exp15-quality-eval/README.md) — the September evaluation on Qwen4 (off, low) and the 27B (low) the same day: the 27B is ahead on code and format; four math references and the code grader were at fault for part of the gap.
 - [exp16-follows-instructions](exp16-follows-instructions/README.md) — an instruction-following suite, problem pool v0, piloted on Qwen4 thinking off: more checker and question faults than model faults; list of changes for v1.
+- [exp17-follows-instructions-v1](exp17-follows-instructions-v1/README.md) — pool v1 with three difficulty levels; Qwen4 thinking off run, the 27B arm pending.
+- [exp18-bench-listed-models-new-engine](exp18-bench-listed-models-new-engine/README.md) — `lmk bench` for every listed model on the engine 0.8.0 ships.
 
 ## Decision log
 

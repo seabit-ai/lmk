@@ -1,0 +1,14 @@
+{
+ "pass": true,
+ "constraints": {
+  "three bullets and nothing else": true,
+  "at most 12 words each": true,
+  "no 'bug'": true
+ },
+ "content": "- Added markdown support for rich text formatting in notes.\n- Improved sync speed by up to 40% across devices.\n- New dark mode option with customizable color themes.",
+ "finish": "stop",
+ "tokens": 38,
+ "prompt": 69,
+ "cached": 0,
+ "ms": 1729
+}

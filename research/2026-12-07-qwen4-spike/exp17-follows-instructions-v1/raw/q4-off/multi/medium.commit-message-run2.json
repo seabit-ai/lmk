@@ -1,0 +1,15 @@
+{
+ "pass": true,
+ "constraints": {
+  "only the message: subject, blank, two body lines": true,
+  "subject <= 50, capital, no period": true,
+  "body lines <= 72": true,
+  "no code fence": true
+ },
+ "content": "Fix crash when parsing empty config file\n\nAdd a guard clause that returns a default config when the\nfile is empty, preventing a null pointer dereference",
+ "finish": "stop",
+ "tokens": 31,
+ "prompt": 96,
+ "cached": 0,
+ "ms": 6877
+}

@@ -1,0 +1,13 @@
+{
+ "pass": true,
+ "constraints": {
+  "one sentence, nothing else": true,
+  "at most 12 words": true
+ },
+ "content": "The endless sea whispered secrets to the patient, restless shore.",
+ "finish": "stop",
+ "tokens": 13,
+ "prompt": 44,
+ "cached": 0,
+ "ms": 585
+}

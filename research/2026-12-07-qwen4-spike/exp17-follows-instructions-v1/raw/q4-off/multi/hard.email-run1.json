@@ -1,0 +1,16 @@
+{
+ "pass": false,
+ "constraints": {
+  "first line: Subject, at most 6 words": true,
+  "blank line after the subject": false,
+  "three sentences in the body": true,
+  "no sorry/unfortunately": true,
+  "last line Best, Sam": true
+ },
+ "content": "Subject: Unable to attend scheduled meeting\nI appreciate the invitation to meet, but I must decline due to prior commitments this week. I hope the meeting goes well, and I would welcome the chance to connect at a later date. Please keep me in mind for future opportunities to collaborate.\nBest, Sam",
+ "finish": "stop",
+ "tokens": 62,
+ "prompt": 91,
+ "cached": 0,
+ "ms": 2467
+}

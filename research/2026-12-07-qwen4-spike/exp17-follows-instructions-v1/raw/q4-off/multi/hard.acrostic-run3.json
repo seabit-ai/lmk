@@ -1,0 +1,16 @@
+{
+ "pass": false,
+ "constraints": {
+  "four lines and nothing else": true,
+  "spells CODE": true,
+  "four words each": false,
+  "lowercase after the first letter": true,
+  "no punctuation": true
+ },
+ "content": "Cats often curl under blankets\nOn warm days they sleep for hours\nDogs enjoy running through the park\nEvery morning brings new adventure",
+ "finish": "stop",
+ "tokens": 29,
+ "prompt": 65,
+ "cached": 0,
+ "ms": 1249
+}

@@ -1,0 +1,13 @@
+{
+ "pass": true,
+ "constraints": {
+  "one sentence, nothing else": true,
+  "at most 12 words": true
+ },
+ "content": "The sea swallowed the sun beneath its cold, restless waves.",
+ "finish": "stop",
+ "tokens": 13,
+ "prompt": 44,
+ "cached": 0,
+ "ms": 587
+}
