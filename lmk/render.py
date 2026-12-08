@@ -62,8 +62,10 @@ def mac_label(chip: str, mac_gb: int) -> str:
     return f"{chip} {mac_gb} GB" if chip and chip != "?" else f"a {mac_gb} GB Mac"
 
 
-def model_choices(names: list[str], mac_gb: int, label: str, states: dict[str, str], recommended: Optional[str]) -> str:
-    """What `lmk up` asks on its first run and with --choose. `states`: name -> downloaded / not downloaded / …"""
+def model_choices(names: list[str], mac_gb: int, label: str, states: dict[str, str], recommended: Optional[str],
+                  other_bit_widths: Optional[dict[str, list[str]]] = None) -> str:
+    """What `lmk up` asks on its first run and with --choose (design 2026-12-08-model-list): newest on top, the
+    recommendation marked on its own row. `states`: name -> downloaded / partly downloaded / not downloaded."""
     from lmk.models import context_on
 
     width = max(len(n) for n in names)
@@ -72,12 +74,20 @@ def model_choices(names: list[str], mac_gb: int, label: str, states: dict[str, s
     rows = []
     for i, name in enumerate(names, 1):
         m = TESTED_MODELS[name]
-        note = f"   recommended for {label}" if name == recommended else ""
-        rows.append(f"  {i:>2}  {name:<{width}}   {m.size_gb:>5.1f} GB   {ctx[name]:>{ctx_width}} context   "
-                    f"{states.get(name, ''):<17}{note}".rstrip())
+        notes = [m.good_for.split(";")[0].replace("`", "")]
+        if states.get(name, "not downloaded") != "not downloaded":
+            notes.append(states[name])
+        if name == recommended:
+            notes.append(f"recommended for {label}")
+        rows.append(f"  {i:>2}  {name:<{width}}   {round(m.size_gb):>2} of {mac_gb} GB   {ctx[name]:>{ctx_width}} context   "
+                    + " · ".join(notes))
+    also = ["      also: " + ", ".join(f"{o} ({round(TESTED_MODELS[o].size_gb)} GB)" for o in others)
+            + f" — {name.rsplit('-', 1)[0]} in heavier files; type a name to pick one"
+            for name, others in (other_bit_widths or {}).items()]
     return "\n".join([
         f"This Mac has {mac_gb} GB. Tested models that fit:", "",
-        *rows, "",
+        *rows, *also, "",
+        "  The size is the download, and about what the model holds in memory while it runs.",
         "  The context is how long a conversation can get on this Mac, worked out from its memory — we measured",
         "  on one Mac, an M3 Ultra with 96 GB. What each model is like: https://github.com/seabit-ai/lmk#models"])
 
