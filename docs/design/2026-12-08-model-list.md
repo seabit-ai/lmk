@@ -50,6 +50,24 @@ numbered list whose first row is not the recommended one argues with itself; the
 different things and both are worth saying. Constraint this leaves for the wording: the top row must not read as
 our pick — its line has to say what it is and that it is less tested.
 
-## Point 3 — "minimum memory" in the list, and how to say what a model takes on this Mac — OPEN
-Mine, not ruled: no minimum-memory column — the list already holds only what fits this Mac. What this user needs
-is the context here (shown) and how much of this Mac's memory the model takes (today only the download size).
+## Point 3 — "minimum memory" in the list — DECIDED: no; say what it takes on this Mac
+Owner, 2026-12-08: "agree."
+- **No minimum-memory column**: the list already holds only what fits this Mac.
+- **The size column is stated against this Mac**: `32 of 64 GB`, with a line saying the download is that big and
+  the model takes about that much memory while it runs (Qwen4: 32.2 GB to download, 30.3 GiB loaded). One number
+  for two questions: how long the download is, and what is left for everything else.
+
+## Sketch (64 GB; wording to be settled when it is built)
+```
+ 1  qwen4-35b-a3b-4bit       32 of 64 GB   430k context   new: 1M-token model, reads 4x faster than the 27B; less tested
+ 2  qwen3.8-27b-4bit         16 of 64 GB   262k context   the one we tested most                        recommended
+ 3  qwen3.5-122b-a10b-48gb   47 of 64 GB   262k context   the 122B for 64 GB Macs
+ 4  gemma-4-26b-a4b-4bit     16 of 64 GB   262k context   fastest here; MoE, 4B active
+ 5  gemma-4-31b-4bit         18 of 64 GB   262k context   Gemma at the 27B's size; slower, shorter context
+ 6  gemma-4-e4b-4bit          7 of 64 GB   131k context   the small one
+    also: qwen3.8-27b at 5, 6 and 8 bits (19 / 23 / 30 GB) — the same model in heavier files
+```
+
+## Not decided here
+Whether the README's Models table follows the same order; how a folded bit width is picked (by name in the config
+today).
