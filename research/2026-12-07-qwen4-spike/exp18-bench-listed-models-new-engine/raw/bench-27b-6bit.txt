@@ -1,0 +1,10 @@
+qwen3.8-27b-6bit on Apple M3 Ultra 96 GB — thinking on, effort low (set in config; model.reasoning_effort also takes medium / xhigh) · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off — measuring, about a minute
+  answer           matches the reference   (1, 2, 3, 4, 5… 20)
+  prefill              323 tokens/s
+  cached prefill       55k tokens/s   (3,840 of 4,062 from disk; first token 0.87 s incl. the last partial block)
+  decode, prose       28.1 tokens/s
+  decode, code        28.1 tokens/s
+  answers start    prose '# The Keeper The light turned. It always turned.…' · code '```python from collections import OrderedDict'
+
+  seed 20261207   ·   row for docs/benchmarks.md:
+| Apple M3 Ultra | 96 GB | qwen3.8-27b-6bit | 262,144 | 323 tok/s (4,062 tokens) | 55k tok/s (3,840 cached; first token 0.87 s) | 28.1 tok/s prose · 28.1 code | dev | 19005d2 | 2026-12-07 |

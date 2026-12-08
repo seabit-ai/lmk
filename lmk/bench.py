@@ -33,7 +33,9 @@ DECODE_PROMPT = "Write a 250-word story about a lighthouse keeper."
 DECODE_CODE_PROMPT = "Write a Python class implementing an LRU cache with get and put, with type hints and docstrings."
 CANARY_PROMPT = "Reply with the numbers from 1 to 20 separated by commas, and nothing else."
 CANARY_EXPECTED = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20"
-CANARY_TOKENS = 512   # room for a thinking model to think first; the check is on the answer part only
+# Room for a thinking model to think first; the check is on the answer part only. 512 was too little: the 122B at its
+# default effort thought for 1,204 tokens on this question and bench called it wrong output (Q4 exp18, 2026-12-07).
+CANARY_TOKENS = 2048
 
 
 def probe_prompt(nonce: str) -> str:
@@ -83,9 +85,14 @@ class BenchResult:
     @property
     def canary_ok(self) -> Optional[bool]:
         """None when no canary ran; else whether the answer contains the expected sequence (spacing ignored)."""
-        if self.canary is None:
+        if self.canary is None or self.canary_unanswered:
             return None
         return canary_matches(self.canary.text)
+
+    @property
+    def canary_unanswered(self) -> bool:
+        """The whole budget went on thinking and no answer was written: nothing to judge, which is not wrong text."""
+        return self.canary is not None and not self.canary.text.strip() and self.canary.completion_tokens >= CANARY_TOKENS
 
     @property
     def cold_was_cold(self) -> bool:
@@ -245,6 +252,8 @@ def human_block(r: BenchResult) -> str:
         lines.append(f"  answer           matches the reference   ({CANARY_EXPECTED[:13]}… 20)")
     elif r.canary_ok is False:
         lines.append(f"  answer           DIFFERS from the reference — this Mac may be producing wrong text: {_head(r.canary.text)}")
+    elif r.canary_unanswered:
+        lines.append(f"  answer           not checked — the model was still thinking after {CANARY_TOKENS:,} tokens")
     lines += [f"  prefill          {cold}",
              f"  cached prefill   {hit}   ({r.hit.cached_tokens:,} of {r.hit.prompt_tokens:,} from disk; "
              f"first token {r.hit_first_token_s:.2f} s incl. the last partial block)",

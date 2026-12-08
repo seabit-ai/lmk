@@ -21,9 +21,9 @@ same memory holds a shorter conversation: about 150k on a 48 GB Mac where the Qw
 
 | prefill | cached prefill | decode |
 |---|---|---|
-| 252 tok/s | 26k tok/s | 33 tok/s |
+| 262 tok/s | 21k tok/s | 33 tok/s |
 
-Slower than the Qwen3.8-27B-4bit on all three (323 / 53k / 39.5): more weight bytes per token and a
+Slower than the Qwen3.8-27B-4bit on all three (331 / 53k / 39.7): more weight bytes per token and a
 bigger cache to read back.
 
 ## Recommended configuration

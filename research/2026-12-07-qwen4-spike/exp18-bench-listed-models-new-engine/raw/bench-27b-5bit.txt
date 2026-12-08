@@ -1,0 +1,10 @@
+qwen3.8-27b-5bit on Apple M3 Ultra 96 GB — thinking on, effort low (set in config; model.reasoning_effort also takes medium / xhigh) · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off — measuring, about a minute
+  answer           matches the reference   (1, 2, 3, 4, 5… 20)
+  prefill              324 tokens/s
+  cached prefill       56k tokens/s   (3,840 of 4,062 from disk; first token 0.86 s incl. the last partial block)
+  decode, prose       31.4 tokens/s
+  decode, code        31.4 tokens/s
+  answers start    prose '# The Last Light Eamon had not spoken to another…' · code '```python from __future__ import annotations fro…'
+
+  seed 20261207   ·   row for docs/benchmarks.md:
+| Apple M3 Ultra | 96 GB | qwen3.8-27b-5bit | 262,144 | 324 tok/s (4,062 tokens) | 56k tok/s (3,840 cached; first token 0.86 s) | 31.4 tok/s prose · 31.4 code | dev | 19005d2 | 2026-12-07 |

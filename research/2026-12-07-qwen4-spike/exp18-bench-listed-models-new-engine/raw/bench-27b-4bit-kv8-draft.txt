@@ -1,0 +1,10 @@
+qwen3.8-27b-4bit on Apple M3 Ultra 96 GB — thinking on, effort low (set in config; model.reasoning_effort also takes medium / xhigh) · KV cache 8-bit (set in config) · speculative decoding on (dflash2) — measuring, about a minute
+  answer           matches the reference   (1, 2, 3, 4, 5… 20)
+  prefill              329 tokens/s
+  cached prefill       48k tokens/s   (3,840 of 4,062 from disk; first token 0.89 s incl. the last partial block)
+  decode, prose       48.3 tokens/s (58% of drafted tokens accepted)
+  decode, code        54.8 tokens/s (73% of drafted tokens accepted)
+  answers start    prose '' · code '```python'
+
+  seed 20261207   ·   row for docs/benchmarks.md:
+| Apple M3 Ultra | 96 GB | qwen3.8-27b-4bit (KV cache 8-bit, speculative decoding) | 262,144 | 329 tok/s (4,062 tokens) | 48k tok/s (3,840 cached; first token 0.89 s) | 48.3 tok/s prose · 54.8 code (73% of drafted tokens accepted) | dev | 19005d2 | 2026-12-07 |

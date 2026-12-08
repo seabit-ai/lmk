@@ -136,3 +136,16 @@ def test_the_canary_catches_an_engine_that_produces_wrong_text_and_says_so_every
     # spacing and a preamble do not fail it; a missing number does
     assert bench.canary_matches("Sure! 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20.") is True
     assert bench.canary_matches("1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20") is False
+
+
+def test_a_canary_that_spent_its_whole_budget_thinking_is_not_called_wrong_output():
+    """The 122B at its default effort thought past the canary's budget and bench marked its row **wrong output**
+    (Q4 exp18, 2026-12-07). No answer is nothing to judge: say so, and leave the row unmarked."""
+    r = bench.BenchResult(seed=1, warmup=bench.Probe(20, 0, 8, 300, 500), cold=bench.Probe(4060, 0, 32, 12_775, 14_143),
+                          hit=bench.Probe(4060, 4060, 32, 450, 1800, restore_ms=72), decode=bench.Probe(66, 0, 400, 422, 17_869),
+                          canary=bench.Probe(29, 0, bench.CANARY_TOKENS, 400, 9_000, text=""))
+    assert r.canary_ok is None and r.canary_unanswered
+    assert bench.human_block(r).splitlines()[0] == "  answer           not checked — the model was still thinking after 2,048 tokens"
+    assert "wrong output" not in bench.markdown_row(r, {"chip": "c", "memory_gb": 96}, {"model": {"id": "m", "context_length": 1}}, "d")
+    short = bench.BenchResult(seed=1, warmup=r.warmup, cold=r.cold, hit=r.hit, decode=r.decode, canary=bench.Probe(29, 0, 40, 400, 900, text=""))
+    assert short.canary_ok is False        # an empty answer with budget to spare is still wrong

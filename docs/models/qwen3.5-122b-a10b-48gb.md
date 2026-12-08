@@ -23,9 +23,9 @@ LM Studio / mlx-community, and 2-bit experts are an aggressive setting — read 
 
 | prefill | cached prefill | decode |
 |---|---|---|
-| 746 tok/s | 89k tok/s | 54 tok/s |
+| 737 tok/s | 82k tok/s | 56 tok/s |
 
-Slower to write than the 4-bit (60 tok/s), although it reads fewer bytes per token: what you get for
+Slower to write than the 4-bit (63 tok/s), although it reads fewer bytes per token: what you get for
 the smaller size is memory, not speed.
 
 ## Recommended configuration

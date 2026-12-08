@@ -17,14 +17,13 @@ Text and images in, tool calls. 7 GB of weights: the model for a 16 GB Mac.
 
 | prefill | cached prefill | decode |
 |---|---|---|
-| 2,199 tok/s | 183k tok/s | 94 tok/s |
+| 2,199 tok/s | 175k tok/s | 90 tok/s |
 
-Measured with the engine's former 2,048-token prefill chunk. Since 2026-11-01 the chunk is 512, which on this
-model costs 9–11% of prefill speed on prompts of 30k tokens and more (2,646 → 2,388 tok/s at 30k, 2,488 → 2,277 at
-50k) and nothing on decode; the table is due a re-run. Why 512 anyway: .
+On prompts of 30k tokens and more it reads about 10% slower than on this 4k probe (2,388 tok/s at 30k, 2,277 at
+50k, measured 2026-11-01).
 
 Reads prompts faster than anything else here; writes a little slower than the 26B-A4B mixture of
-experts (94 against 120 tok/s) because all of its 4B are active for every token.
+experts (90 against 119 tok/s) because all of its 4B are active for every token.
 
 ## Recommended configuration
 

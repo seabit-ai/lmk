@@ -20,9 +20,9 @@ it leaves 157k where the 8-bit leaves 90k.
 
 | prefill | cached prefill | decode |
 |---|---|---|
-| 315 tok/s | 53k tok/s | 28 tok/s |
+| 323 tok/s | 55k tok/s | 28 tok/s |
 
-Reads prompts as fast as the 4-bit; writes 30% slower (28 against 39.5) and 20% faster than the 8-bit (23).
+Reads prompts as fast as the 4-bit; writes 30% slower (28 against 39.7) and 20% faster than the 8-bit (23).
 
 ## Recommended configuration
 

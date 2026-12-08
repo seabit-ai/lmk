@@ -21,7 +21,7 @@ The fastest model here, and the smallest of the tested ones: 16 GB of weights.
 
 | prefill | cached prefill | decode |
 |---|---|---|
-| 1,833 tok/s | 83k tok/s | 120 tok/s |
+| 1,709 tok/s | 72k tok/s | 119 tok/s |
 
 Three times the decode speed of the Qwen3.8-27B and five to six times its prompt reading: 4B active
 parameters instead of 27B.

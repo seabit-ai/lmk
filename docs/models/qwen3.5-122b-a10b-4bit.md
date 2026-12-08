@@ -21,7 +21,7 @@ It needs the GPU to itself: nothing else that holds GPU memory can run beside it
 
 | prefill | cached prefill | decode |
 |---|---|---|
-| 753 tok/s | 89k tok/s | 60 tok/s |
+| 753 tok/s | 85k tok/s | 63 tok/s |
 
 Faster than the 27B on every count: prefill compute and decode bytes both scale with the 10B
 active parameters, and its cache is smaller per token (24 KB against 64 KB).

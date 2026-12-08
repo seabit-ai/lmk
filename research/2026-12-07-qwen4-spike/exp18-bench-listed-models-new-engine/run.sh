@@ -35,6 +35,7 @@ for a in ${@:-27b-4bit 27b-4bit-draft 27b-4bit-kv8-draft 27b-5bit 27b-6bit 27b-8
     gemma-31b) arm $a gemma-4-31b-4bit ;;
     122b-48gb) arm $a qwen3.5-122b-a10b-48gb ;;
     122b-4bit) arm $a qwen3.5-122b-a10b-4bit ;;
+    122b-4bit-canary2048) arm $a qwen3.5-122b-a10b-4bit ;;   # rerun after lmk's canary budget went from 512 to 2,048 tokens
     *) echo "unknown arm $a" ;;
   esac
 done

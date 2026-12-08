@@ -17,8 +17,9 @@ Text and images in, tool calls, thinking. This is the model lmk itself was built
 
 | | prefill | cached prefill | decode, prose | decode, code |
 |---|---|---|---|---|
-| 16-bit KV cache, no draft | 323 tok/s | 53k tok/s | 39 tok/s (about 33 on long agent conversations) | — |
-| 8-bit KV cache, the draft on | 322 tok/s | 49k tok/s | 45.0 tok/s | 60.1 tok/s (88% of drafted tokens accepted) |
+| 16-bit KV cache, no draft | 331 tok/s | 53k tok/s | 40 tok/s (about 33 on long agent conversations) | 40 tok/s |
+| 16-bit KV cache, the draft on | 328 tok/s | 57k tok/s | 47.5 tok/s | 64.3 tok/s (71% of drafted tokens accepted) |
+| 8-bit KV cache, the draft on | 329 tok/s | 48k tok/s | 48.3 tok/s | 54.8 tok/s (73% of drafted tokens accepted) |
 | same, an agent request that carries `tools` | — | — | — | 58.2 tok/s against 36.5 without the draft (a tool call writing a file; 85% of drafted tokens in the call accepted) |
 
 With the draft on, code and copy-editing come out 1.5x faster, prose 15% faster; answers scored the same as

@@ -17,7 +17,7 @@ weight bytes. Text and images in, tool calls, thinking.
 
 | prefill | cached prefill | decode |
 |---|---|---|
-| 319 tok/s | 44k tok/s | 23 tok/s |
+| 326 tok/s | 56k tok/s | 23 tok/s |
 
 Reading prompts is as fast as 4-bit (compute-bound); writing is 40% slower (memory-bandwidth-bound:
 every token reads all the weights once). For an agent, most time goes to reading and cache hits,
