@@ -454,6 +454,23 @@ mlx-vlm's indexed sparse-attention kernel needs float keys; quantized keys take 
 mlx-vlm has `QSAQuantizedKVCache` for one request and nothing for a batch; our engine would need a batched
 version, disk records and the fit formula on top — none of it started.
 
+## Q4-033 The slow first restore at 324k is not a restore waiting for a save; still unexplained
+exp23: a 90 s pause before the follow-up leaves the first restore at 9.9 s, and the cache directory had stopped
+growing before the read returned. First restore slowest in every run (6.2 s on 12-07; 11.3 and 9.9 s on 12-08);
+the later ones 3.4–9.0 s with no rule found. The directory holds 45.2 GiB for one 324k conversation (139 KB a
+token). Untested: the OS file cache.
+
+## Q4-034 The engine serves the next step from memory — unless thinking is on and the client drops it (corrects Q4-024)
+Q4-024 said "the engine does not keep a finished conversation in memory, so every step pays the restore". Wrong:
+it keeps the last finished request's state (one slot, when nothing else is running) and uses it when the next
+prompt extends those tokens exactly. exp24, instrumented: thinking off, or thinking returned by the client → 4 of
+4 follow-ups from memory, tool turns included; thinking on and only the answer returned → the held state would
+need trimming, the recurrent layers (`ArraysCache`) cannot be trimmed, the entry is dropped: 27B 0 of 4, Qwen4 2
+of 4. exp25 at 107k tokens: 0.23 s to the first token from memory against 1.4–1.5 s from disk. exp13/14/23 all
+measured the fallback. Also not served from memory: two conversations interleaved (exp17: 16 of 3,561 steps),
+anything after a restart. Fix on paper for the thinking case: keep the recurrent state as it was at the end of
+the prompt (62 MiB on Qwen4) and trim the attention cache back to it. Not built.
+
 ## Experiments
 
 - [exp01-upstream-engine-standalone](exp01-upstream-engine-standalone/README.md) — loads,
@@ -482,6 +499,9 @@ version, disk records and the fit formula on top — none of it started.
 - [exp20-mtp-head-standalone-mlx-vlm](exp20-mtp-head-standalone-mlx-vlm/README.md) — the head in mlx-vlm's loop: code faster, prose slower.
 - [exp21-dflash2-drafter-through-lmk](exp21-dflash2-drafter-through-lmk/README.md) — RadixArk's DFlash 2 drafter: mlx-vlm does not load it (causal blocks).
 - [exp22-kv8-standalone-prefill-cost](exp22-kv8-standalone-prefill-cost/README.md) — 8-bit KV in mlx-vlm's loop: −40% cache, −57% read speed at 125k.
+- [exp23-first-restore-waits-for-the-save](exp23-first-restore-waits-for-the-save/README.md) — no: a pause changes nothing; the slow first restore stays unexplained.
+- [exp24-why-the-in-memory-cache-is-not-used](exp24-why-the-in-memory-cache-is-not-used/README.md) — it is used, unless thinking is on and the client drops it.
+- [exp25-next-step-at-100k-from-memory](exp25-next-step-at-100k-from-memory/README.md) — 107k tokens: 0.23 s from memory, 1.4–1.5 s from disk.
 
 ## Decision log
 

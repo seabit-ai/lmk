@@ -27,15 +27,21 @@ better on code and format. Pick this model for speed and for long prompts. Read 
 |---|---|---|
 | 1,424 tok/s | 98k tok/s | 70 tok/s |
 
-The same at every thinking level. On long prompts the reading slows a little and the next step
-takes longer to start:
+The same at every thinking level. On long prompts the reading slows a little. How fast the next
+step starts depends on where lmk finds the conversation:
 
-| prompt | first read | next step starts after |
-|---|---|---|
-| 4k tokens | 3 s | 0.25 s |
-| 31k | 23 s | 0.75 s |
-| 107k | 87 s | 1.5 s |
-| 324k | 5 min 13 s | 7.4 s |
+| prompt | first read | next step, conversation still in memory | next step, read back from disk |
+|---|---|---|---|
+| 4k tokens | 3 s | | 0.25 s |
+| 31k | 23 s | | 0.75 s |
+| 107k | 87 s | 0.23 s | 1.5 s |
+| 324k | 5 min 13 s | not measured | 7.4 s |
+
+lmk keeps the conversation it answered last in memory. The next request continues from there when
+it is that conversation's next step, sent back as it was generated: with `thinking: false` (the
+recommended setting) it is; with thinking on it is only if your client sends the assistant's
+`reasoning_content` back with the message. Otherwise — and after a restart, or when another
+conversation was answered in between — the conversation is read back from disk.
 
 ## Recommended configuration
 
@@ -109,7 +115,9 @@ makes every cached conversation cold once.
   cached conversation at 8 bits was not measured. Reading fast is what this model is for, so we
   left it out. On a
   48 GB Mac that means the 129k-token window above is what you get.
-- **Past 100k tokens the next step is no longer instant**: 1.5 s at 107k, 7.4 s at 324k.
+- **With thinking on, a client that drops the thinking makes every step read from disk**: 1.5 s
+  at 107k, 7.4 s at 324k, instead of a quarter of a second from memory (see Speed). The same holds
+  for the 27B. Send `reasoning_content` back, or use `thinking: false`.
 - **No presence penalty.** Qwen's card recommends `presence_penalty: 1.5` with thinking off; lmk
   does not have that sampling parameter.
 
