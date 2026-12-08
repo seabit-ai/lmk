@@ -29,4 +29,31 @@ cache's own byte count by class. One process per arm and length. M3 Ultra 96 GB,
 `./run.sh`
 
 ## 结果
-(not run yet)
+2026-12-08, lmk 5f75ffe, mlx-vlm 0.8.3, M3 Ultra 96 GB, one generation at a time; `raw/<arm>-<length>.json`.
+
+| prompt tokens | prefill tok/s, 16-bit → 8-bit | decode tok/s | cache bytes per token | sparse-attention cache | MLX peak GiB |
+|---|---|---|---|---|---|
+| 3,864 | 1,231 → 1,296 (+5%) | 61.8 → 61.2 | 41,721 → 31,544 | 92 → 55 MiB | 32.06 → 32.06 |
+| 30,981 | 1,555 → 1,381 (−11%) | 50.3 → 52.0 | 26,013 → 16,335 | 707 → 421 MiB | 32.99 → 34.01 |
+| 124,745 | 1,464 → 635 (−57%) | 38.0 → 32.6 (−14%) | 24,308 → 14,694 | 2,830 → 1,687 MiB | 37.12 → 41.74 |
+
+(prefill = prompt tokens / seconds to the first token. Bytes per token include 62 MiB of recurrent state that
+does not grow, which is why the short prompt looks expensive.)
+
+- **8-bit KV saves about 40% of the cache (9.6 KB a token at 125k: 1.1 GB) and costs more than half the read
+  speed there**; the loss grows with length (none at 4k, 11% at 31k, 57% at 125k). Longer was not run.
+- The peak during the run is *higher* with 8-bit (41.7 against 37.1 GiB at 125k); the memory at rest is 1.1 GiB lower.
+- Answers: all six name the right coaster and cargo. At 31k the 8-bit run adds a wrong detail the 16-bit run
+  has right (477 tons; the entry says 503). One prompt, one run: an observation, not a rate.
+
+### Against the expectations
+1. Runs — yes. 2. Within 20% at 4k — yes; under half at 128k — yes (43%). 3. Decode within 15% — yes (−14% at 125k).
+4. Saves less than half — yes, 40%. 5. Greedy tokens differ at some length — yes, at 31k only.
+I did not expect the higher peak.
+
+### What this says about the engine work
+The slowdown is in mlx-vlm's design, not in wiring: its indexed sparse kernel takes plain float keys, a quantized
+cache falls back to dense attention under a mask. Building our batched cache, disk records and fit formula on
+top would ship that slowdown. What 8 bits would buy: on a 48 GB Mac the window is 129k at 16-bit; at 14.7 KB a
+token instead of 24.3 it would be roughly 1.6 times that — at well under half the read speed over most of it.
+Not started.

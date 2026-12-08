@@ -1,0 +1,42 @@
+diff --git a/mlx_engine/model_kit/batched_vision/speculative.py b/mlx_engine/model_kit/batched_vision/speculative.py
+index 73cf6dd..0ede07b 100644
+--- a/mlx_engine/model_kit/batched_vision/speculative.py
++++ b/mlx_engine/model_kit/batched_vision/speculative.py
+@@ -37,7 +37,7 @@ from mlx_engine.model_kit.batched_vision.batch_generator import (
+ 
+ logger = logging.getLogger(__name__)
+ 
+-MTP_MODEL_TYPES = ("qwen3_5_mtp",)
++MTP_MODEL_TYPES = ("qwen3_5_mtp", "qwen4_exp_mtp")
+ DFLASH_MODEL_TYPES = ("dflash2", "qwen3_dflash")
+ SUPPORTED_DRAFTER_MODEL_TYPES = MTP_MODEL_TYPES + DFLASH_MODEL_TYPES
+ TOKEN_DTYPE = mx.int32
+@@ -125,13 +125,27 @@ def drafter_problem(path: str | Path, target_config: dict) -> Optional[str]:
+     return None
+ 
+ 
++def _validate_compatibility(model: Any, draft_model: Any, kind: str) -> None:
++    """mlx-vlm's check, except for Qwen4's own head: that one (0.8.3 and main on 2026-12-08) wants a target
++    whose model_type starts with "qwen4_exp", and the released Qwen4 says "qwen4_moe_text" — the same
++    implementation (mlx_vlm/models/qwen4_moe imports qwen4_exp's classes). What it checks besides the name
++    is the number of hyper-connection streams; that is kept."""
++    if getattr(draft_model.config, "model_type", None) == "qwen4_exp_mtp":
++        args = getattr(_language_model(model), "args", None)
++        if str(getattr(args, "model_type", "")).startswith("qwen4"):
++            if getattr(args, "hc_count", None) != draft_model.args.hc_count:
++                raise ValueError("the model and the Qwen4 MTP head do not have the same number of hyper-connection streams")
++            return
++    validate_drafter_compatibility(model, draft_model, kind)
++
++
+ def load_drafter_for(path: str | Path, model: Any, target_config: dict) -> Drafter:
+     """Loads either kind; mlx-vlm tells them apart by the drafter's model_type."""
+     problem = drafter_problem(path, target_config)
+     if problem:
+         raise ValueError(f"draft model at {path} is not compatible: {problem}")
+     draft_model, kind = load_drafter(str(path))
+-    validate_drafter_compatibility(model, draft_model, kind)
++    _validate_compatibility(model, draft_model, kind)
+     if kind == "dflash":
+         config = draft_model.config
+         return Drafter(model=draft_model, kind=kind, block_size=_dflash_block_total(draft_model, None),

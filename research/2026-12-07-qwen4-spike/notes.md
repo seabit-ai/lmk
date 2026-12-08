@@ -447,6 +447,13 @@ cache, prefilled from the target's hidden states for the whole prompt, equal acc
 verification at T=1 on an NVFP4 target). `is_causal: true`; mlx-vlm 0.8.3 and main (2026-12-08): "DFlash2 causal
 draft blocks are not currently supported" (exp21). Q4-007's "no DFlash drafter exists for Qwen4" is out of date.
 
+## Q4-032 8-bit KV on Qwen4 saves 40% of the cache and halves the read speed at 125k (mlx-vlm's own loop)
+exp22, M3 Ultra, one request: 24.3 → 14.7 KB a token; prefill 1,464 → 635 tok/s at 125k tokens (−11% at 31k, none at
+4k), decode −14% at 125k, peak memory during the run higher (41.7 against 37.1 GiB). Cause read from the code:
+mlx-vlm's indexed sparse-attention kernel needs float keys; quantized keys take the dense path under a mask.
+mlx-vlm has `QSAQuantizedKVCache` for one request and nothing for a batch; our engine would need a batched
+version, disk records and the fit formula on top — none of it started.
+
 ## Experiments
 
 - [exp01-upstream-engine-standalone](exp01-upstream-engine-standalone/README.md) — loads,
@@ -474,6 +481,7 @@ draft blocks are not currently supported" (exp21). Q4-007's "no DFlash drafter e
 - [exp19-mtp-head-through-lmk](exp19-mtp-head-through-lmk/README.md) — the head fetched and split; the engine stops at the drafter's interface.
 - [exp20-mtp-head-standalone-mlx-vlm](exp20-mtp-head-standalone-mlx-vlm/README.md) — the head in mlx-vlm's loop: code faster, prose slower.
 - [exp21-dflash2-drafter-through-lmk](exp21-dflash2-drafter-through-lmk/README.md) — RadixArk's DFlash 2 drafter: mlx-vlm does not load it (causal blocks).
+- [exp22-kv8-standalone-prefill-cost](exp22-kv8-standalone-prefill-cost/README.md) — 8-bit KV in mlx-vlm's loop: −40% cache, −57% read speed at 125k.
 
 ## Decision log
 
@@ -496,3 +504,7 @@ draft blocks are not currently supported" (exp21). Q4-007's "no DFlash drafter e
 - 2026-12-07, owner, on the instruction-following pool: an English poem or a bare list of English names under
   "answer in Chinese" is a failure; an unasked tool call on a command-only request is a failure. Rejected (mine):
   leaving those turns unscored.
+- 2026-12-08, owner: "go on with MTP and 8bit KV" for Qwen4. Measured before building (exp19–22): the model's own
+  head is faster on code and slower on prose; the third-party DFlash 2 drafter does not load in mlx-vlm; 8-bit KV
+  halves the read speed at 125k. Nothing was added to the engine or to lmk. Open for the owner: build any of the
+  three anyway (see backlog).
