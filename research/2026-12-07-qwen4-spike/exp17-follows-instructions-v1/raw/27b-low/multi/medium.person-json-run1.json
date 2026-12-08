@@ -1,0 +1,15 @@
+{
+ "pass": true,
+ "constraints": {
+  "only valid JSON, no fence": true,
+  "exact keys": true,
+  "age 30-40 int": true,
+  "three sorted lowercase skills": true
+ },
+ "content": "{\"name\": \"Elena Vasquez\", \"age\": 35, \"skills\": [\"docker\", \"kubernetes\", \"python\"]}",
+ "finish": "stop",
+ "tokens": 171,
+ "prompt": 91,
+ "cached": 0,
+ "ms": 10238
+}

@@ -1,0 +1,13 @@
+{
+ "pass": true,
+ "constraints": {
+  "three '- ' bullets": true,
+  "nothing else": true
+ },
+ "content": "- Apple\n- Banana\n- Cherry",
+ "finish": "stop",
+ "tokens": 36,
+ "prompt": 59,
+ "cached": 0,
+ "ms": 2625
+}

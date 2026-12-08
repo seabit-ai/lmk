@@ -1,0 +1,13 @@
+{
+ "pass": true,
+ "constraints": {
+  "HELLO in capitals": true,
+  "nothing else": true
+ },
+ "content": "HELLO",
+ "finish": "stop",
+ "tokens": 33,
+ "prompt": 53,
+ "cached": 0,
+ "ms": 1972
+}

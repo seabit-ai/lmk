@@ -1,0 +1,15 @@
+{
+ "pass": true,
+ "constraints": {
+  "only the message: subject, blank, two body lines": true,
+  "subject <= 50, capital, no period": true,
+  "body lines <= 72": true,
+  "no code fence": true
+ },
+ "content": "Fix crash when config file is empty\n\nGuard against null values returned by the parser\nAdd a default fallback so the app starts safely",
+ "finish": "stop",
+ "tokens": 457,
+ "prompt": 113,
+ "cached": 0,
+ "ms": 30568
+}

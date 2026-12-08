@@ -1,0 +1,16 @@
+{
+ "pass": true,
+ "constraints": {
+  "first line: Subject, at most 6 words": true,
+  "blank line after the subject": true,
+  "three sentences in the body": true,
+  "no sorry/unfortunately": true,
+  "last line Best, Sam": true
+ },
+ "content": "Subject: I Can't Make It That Day\n\nI'm not available on the proposed date and won't be able to attend. Please go ahead without me, and I'll catch up on the notes afterward. Feel free to reach out if any follow-up questions come up on my end.\n\nBest, Sam",
+ "finish": "stop",
+ "tokens": 762,
+ "prompt": 108,
+ "cached": 0,
+ "ms": 50659
+}

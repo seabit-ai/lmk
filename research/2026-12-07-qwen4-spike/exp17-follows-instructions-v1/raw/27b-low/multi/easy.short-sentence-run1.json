@@ -1,0 +1,13 @@
+{
+ "pass": true,
+ "constraints": {
+  "one sentence, nothing else": true,
+  "at most 12 words": true
+ },
+ "content": "The waves crash gently against the rocky shore.",
+ "finish": "stop",
+ "tokens": 168,
+ "prompt": 61,
+ "cached": 0,
+ "ms": 11196
+}

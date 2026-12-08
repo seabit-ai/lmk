@@ -1,0 +1,13 @@
+{
+ "pass": true,
+ "constraints": {
+  "one sentence, nothing else": true,
+  "at most 12 words": true
+ },
+ "content": "The sea whispers its ancient secrets to the shore.",
+ "finish": "stop",
+ "tokens": 164,
+ "prompt": 61,
+ "cached": 0,
+ "ms": 9962
+}

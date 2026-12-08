@@ -1,0 +1,16 @@
+{
+ "pass": true,
+ "constraints": {
+  "four lines and nothing else": true,
+  "spells CODE": true,
+  "four words each": true,
+  "lowercase after the first letter": true,
+  "no punctuation": true
+ },
+ "content": "Code opens new doors\nOutput drives every action\nData exists in patterns\nEvery line holds meaning",
+ "finish": "stop",
+ "tokens": 371,
+ "prompt": 82,
+ "cached": 0,
+ "ms": 13095
+}

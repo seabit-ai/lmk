@@ -1,0 +1,14 @@
+{
+ "pass": true,
+ "constraints": {
+  "lines 1.-5.": true,
+  "capital first verb": true,
+  "six lines, the last is Enjoy.": true
+ },
+ "content": "1. BOIL the water in a kettle.\n2. PLACE a tea bag into your mug.\n3. POUR the hot water over the tea bag.\n4. STEEP for three to five minutes.\n5. REMOVE the tea bag and add milk or sugar if desired.\nEnjoy.",
+ "finish": "stop",
+ "tokens": 294,
+ "prompt": 105,
+ "cached": 0,
+ "ms": 20106
+}

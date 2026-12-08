@@ -1,0 +1,14 @@
+{
+ "pass": true,
+ "constraints": {
+  "three bullets and nothing else": true,
+  "at most 12 words each": true,
+  "no 'bug'": true
+ },
+ "content": "- Added dark mode for comfortable night-time reading.\n- New keyboard shortcuts for faster navigation between notes.\n- Improved search speed for large note collections.",
+ "finish": "stop",
+ "tokens": 280,
+ "prompt": 86,
+ "cached": 0,
+ "ms": 59275
+}

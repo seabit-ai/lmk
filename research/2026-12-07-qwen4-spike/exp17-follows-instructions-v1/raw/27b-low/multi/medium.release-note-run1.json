@@ -1,0 +1,14 @@
+{
+ "pass": true,
+ "constraints": {
+  "three bullets and nothing else": true,
+  "at most 12 words each": true,
+  "no 'bug'": true
+ },
+ "content": "- Added dark mode for comfortable night-time writing sessions.\n- Sync your notes across all devices in real time.\n- Improved search with instant results and keyword highlighting.",
+ "finish": "stop",
+ "tokens": 317,
+ "prompt": 86,
+ "cached": 0,
+ "ms": 14726
+}

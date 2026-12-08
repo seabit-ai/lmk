@@ -1,0 +1,18 @@
+{
+ "pass": true,
+ "content": "wc -l todo.md",
+ "calls": [],
+ "final_files": {
+  "README.md": "# invoicer\nA small command-line tool that turns a CSV of work hours into PDF invoices.\n\n## Usage\n`invoicer build hours.csv --out invoices/`\n",
+  "config.json": "{\n  \"service\": {\n    \"name\": \"invoicer\",\n    \"listen\": {\n      \"host\": \"0.0.0.0\",\n      \"port\": 8443\n    }\n  },\n  \"currency\": \"EUR\",\n  \"debug\": false\n}\n",
+  "calc.py": "# x is the running sum of hours\ndef total_hours(rows):\n    x = 0\n    for row in rows:\n        x += row['hours']\n    return x\n\n\ndef amount(hours, rate):\n    return round(hours * rate, 2)\n",
+  "notes.md": "# notes\n- ship the invoice template\n- customers recieve a copy by mail\n- ask Dana about VAT\n",
+  "todo.md": "- water plants\n- pay rent\n",
+  "tests/test_calc.py": "from calc import amount, total_hours\n\n\ndef test_amount():\n    assert amount(2, 10.5) == 21.0\n\n\ndef test_total():\n    assert total_hours([{'hours': 2}, {'hours': 3}]) == 5\n"
+ },
+ "tokens": 35,
+ "ms": 2440,
+ "finish": "stop",
+ "prompt": 610,
+ "cached": 512
+}
