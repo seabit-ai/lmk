@@ -29,6 +29,30 @@ Owner, 2026-12-08. The number shown is the engine's fit at load (working set and
 moment); the list's 430k is the same formula with numbers assumed for 64 GB, never measured there. Waiting for
 that Mac's `Model context auto-fit` log line. Not explained.
 
+### CTX-006 No field on `/v1/models` is standard; `max_model_len` has the most readers, and most clients read nothing
+Web research by a subagent, 2026-12-08, from docs and source it fetched (seven client repos cloned that day); I
+checked five of its quotes against those clones (OpenClaw's field list, OpenCode's vLLM reader, Cline's and
+Codex's error code, OpenCode's and OpenClaw's overflow patterns) and they are as quoted. The rest is as reported.
+- **Servers.** vLLM: `data[].max_model_len` (the serving limit); oMLX copies that name. llama.cpp:
+  `data[].meta.n_ctx_train` (the model's maximum) and `meta.n_ctx` (in use), plus `/props`. LM Studio and Ollama
+  put nothing on `/v1/models`; theirs is on their own endpoints. OpenRouter: `data[].context_length`.
+- **Clients pointed at a custom OpenAI-compatible URL.** OpenClaw is the only one found that reads the listing
+  generically: its config's `contextWindow`, else `meta.n_ctx_train`, else top-level `context_length` /
+  `context_window` / `context_size` / `max_model_len`, else 128,000. OpenCode and Continue read `max_model_len`
+  only under their `vllm` provider (OpenCode also wants `owned_by == "vllm"`). Cline, Roo Code, Aider, Codex, Zed,
+  and the generic providers of Continue and OpenCode do not ask the server: a setting, or a built-in default
+  (Roo 128,000; Codex 272,000; Continue 32,768).
+
+### CTX-007 The one overflow signal every detecting client matches is `context_length_exceeded`
+Same research. Codex matches `error.code == "context_length_exceeded"` (HTTP 400) and compacts; Cline matches that
+code plus message patterns and retries once; OpenCode matches the code and about 35 patterns and compacts;
+OpenClaw and Continue match patterns that include `context_length_exceeded`. llama.cpp answers 400
+`exceed_context_size_error`, vLLM 400 with "maximum context length is N tokens", Ollama cuts the history without
+an error by default. lmk's 500 with "exceeding the fitted 4,352-token context" (CTX-003) matches none of the
+codes; whether any client's pattern list happens to match its wording was not checked.
+Not verified by anyone here: OpenAI's own documentation of the code (the evidence is Codex's source), LM Studio's
+error.
+
 ## Experiments
 - [exp02-prompt-longer-than-the-fitted-context](exp02-prompt-longer-than-the-fitted-context/README.md) — 500 not streaming, an empty 200 streaming; an answer runs past the context.
 - [exp01-prompt-longer-than-the-context](exp01-prompt-longer-than-the-context/README.md) — the configured 4,096 was not the limit; nothing tested past a limit.
