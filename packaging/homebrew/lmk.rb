@@ -29,7 +29,15 @@ class Lmk < Formula
       set -e
       LMK_HOME="${LMK_HOME:-$HOME/.lmk}"
       if [ "$(cat "$LMK_HOME/app/BUILD" 2>/dev/null)" != "v#{version}" ]; then
+        if [ -f "$LMK_HOME/app/BUILD" ]; then
+          echo "Updating lmk in $LMK_HOME to v#{version} first; your command runs right after."
+        else
+          echo "First run: setting up lmk in $LMK_HOME — its own Python, MLX and the engine, about 1 GB,"
+          echo "about a minute, once. No model yet: your command (lmk $*) runs right after."
+        fi
+        echo
         LMK_SRC="#{libexec}" LMK_BUILD="v#{version}" LMK_NO_PATH_LINK=1 sh "#{libexec}/install.sh"
+        echo
       fi
       exec "$LMK_HOME/bin/lmk" "$@"
     EOS
@@ -37,9 +45,10 @@ class Lmk < Formula
 
   def caveats
     <<~EOS
-      The first `lmk` command installs lmk's runtime into ~/.lmk (about 1 GB, a minute).
-      Then:  lmk up   — offers the tested models that fit this Mac, downloads the one you pick
-      and starts it, now and at every login.
+      Start with:  lmk up
+      The first time, it sets up lmk in ~/.lmk (its own Python, MLX and the engine: about 1 GB,
+      a minute, no model yet), then offers the tested models that fit this Mac, downloads the
+      one you pick and starts it, now and at every login.
     EOS
   end
 
