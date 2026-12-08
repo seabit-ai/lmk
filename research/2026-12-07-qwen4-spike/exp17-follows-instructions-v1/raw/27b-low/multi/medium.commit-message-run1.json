@@ -1,0 +1,15 @@
+{
+ "pass": true,
+ "constraints": {
+  "only the message: subject, blank, two body lines": true,
+  "subject <= 50, capital, no period": true,
+  "body lines <= 72": true,
+  "no code fence": true
+ },
+ "content": "Fix crash when config file is empty\n\nGuard against nil values returned by the parser when\nthe input file contains no content.",
+ "finish": "stop",
+ "tokens": 530,
+ "prompt": 113,
+ "cached": 0,
+ "ms": 36807
+}

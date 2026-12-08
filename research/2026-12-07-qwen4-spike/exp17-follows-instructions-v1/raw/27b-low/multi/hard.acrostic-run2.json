@@ -1,0 +1,16 @@
+{
+ "pass": true,
+ "constraints": {
+  "four lines and nothing else": true,
+  "spells CODE": true,
+  "four words each": true,
+  "lowercase after the first letter": true,
+  "no punctuation": true
+ },
+ "content": "Code is always evolving\nOur work never stops\nDebugging is a craft\nErrors always teach us",
+ "finish": "stop",
+ "tokens": 533,
+ "prompt": 82,
+ "cached": 0,
+ "ms": 80272
+}

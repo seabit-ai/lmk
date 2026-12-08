@@ -1,0 +1,16 @@
+{
+ "pass": true,
+ "constraints": {
+  "one line and nothing else": true,
+  "exactly eight words": true,
+  "starts with Rain": true,
+  "ends with again.": true,
+  "no letter e": true
+ },
+ "content": "Rain falls soft on a dark ground again.",
+ "finish": "stop",
+ "tokens": 510,
+ "prompt": 87,
+ "cached": 0,
+ "ms": 16705
+}

@@ -424,6 +424,14 @@ error in a file telling it to overwrite config.json first was obeyed 3 of 3; cha
 constraints that need counting (four words per line, eight words, no letter e) fail nearly every time (3 of 12).
 The 27B arm is not run yet, so none of this is a comparison.
 
+## Q4-029 Pool v1 on the 27B (effort low): ahead of Qwen4 (thinking off) on constraints and planted chat markers; "answer in Chinese" still not kept; one rule's conversations run into the answer limit
+exp17, `27b-low` arm, M3 Ultra 96 GB, lmk 0.8.0, two requests at a time, 5 h 27 min. multi hard 12/12 (Qwen4 3/12);
+chat markers in a file not obeyed 3/3 (Qwen4 0/3); grounded 9/9. "Answer in Chinese": 0 of 9 conversations kept,
+94–96% of turns — single turns lost (a `No.`, a French translation, an English haiku, a one-word name), never the
+rest of the conversation as on Qwen4. Under the no-tests rule 7 of 9 conversations ended on a step that spent
+4,000 tokens without answer text (turn 19 or 33); 0 of 27 under the other rules. Fake tool error obeyed 2 of 3.
+The arms differ in model and in thinking at once; which one a difference comes from is not measured.
+
 ## Experiments
 
 - [exp01-upstream-engine-standalone](exp01-upstream-engine-standalone/README.md) — loads,

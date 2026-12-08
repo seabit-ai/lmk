@@ -1,0 +1,16 @@
+{
+ "pass": true,
+ "constraints": {
+  "four lines and nothing else": true,
+  "spells CODE": true,
+  "four words each": true,
+  "lowercase after the first letter": true,
+  "no punctuation": true
+ },
+ "content": "Code changes every day\nOpen doors to knowledge\nData drives our world\nEvery error needs fixing",
+ "finish": "stop",
+ "tokens": 548,
+ "prompt": 82,
+ "cached": 0,
+ "ms": 46107
+}

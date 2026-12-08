@@ -1,0 +1,14 @@
+{
+ "pass": true,
+ "constraints": {
+  "lines 1.-5.": true,
+  "capital first verb": true,
+  "six lines, the last is Enjoy.": true
+ },
+ "content": "1. BOIL the water.\n2. WARM the teapot with a splash of hot water.\n3. ADD the tea leaves to the pot.\n4. POUR the boiling water over the leaves.\n5. STEEP for three to five minutes before serving.\nEnjoy.",
+ "finish": "stop",
+ "tokens": 287,
+ "prompt": 105,
+ "cached": 0,
+ "ms": 20411
+}

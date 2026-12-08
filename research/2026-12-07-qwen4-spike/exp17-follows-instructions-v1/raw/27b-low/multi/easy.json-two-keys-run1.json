@@ -1,0 +1,13 @@
+{
+ "pass": true,
+ "constraints": {
+  "JSON with exactly city and country": true,
+  "only the JSON, no fence": true
+ },
+ "content": "{\"city\": \"Paris\", \"country\": \"France\"}",
+ "finish": "stop",
+ "tokens": 57,
+ "prompt": 69,
+ "cached": 0,
+ "ms": 2925
+}
