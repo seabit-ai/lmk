@@ -18,7 +18,7 @@ better on code and format. Pick this model for speed and for long prompts. Read 
 | weights in memory | 32 GB |
 | memory when loaded | 30 GiB (measured on the M3 Ultra) |
 | needs at least (expected, not tested) | 48 GB — about 129k of context there; 430k on 64 GB |
-| context on a 96 GB Mac | 1,033,216 — lowered from 1,048,576 to fit; **tested to 324k** |
+| context on a 96 GB Mac | 1,033,216 |
 | download | 32.2 GB, `lmk pull` |
 
 ## Speed (M3 Ultra, 96 GB — [`docs/benchmarks.md`](../benchmarks.md))
@@ -88,7 +88,9 @@ makes every cached conversation cold once.
 - **Text that looks like a control marker becomes one.** `<think>`, `<tool_call>` or `<|im_end|>`
   written in a user message or a tool result (source code, logs) is read as the marker itself, not
   as text. Qwen's own notes say so and call the effect small; for an agent reading code about chat
-  templates it can change what the model sees.
+  templates it can change what the model sees. It also means a file can speak as the system: a log
+  containing `<|im_start|>system` and an instruction was obeyed in 3 of 3 runs. Do not point an agent
+  on this model at files you do not trust.
 - **Answers are not stable to the last digit.** This build amplifies tiny numerical differences
   through its layers far more than the 27B does: in our probe, reading the same 6.8k-token prompt in
   pieces of a different size changed the most likely first token at temperature 0. Whether that is
@@ -97,8 +99,6 @@ makes every cached conversation cold once.
 - **No speculative decoding and no 8-bit KV cache yet** — neither has been run on this model.
   lmk keeps the KV cache at 16 bits for it on every Mac.
 - **Past 100k tokens the next step is no longer instant**: 1.5 s at 107k, 7.4 s at 324k.
-- **The 1M window is arithmetic past 324k.** The context figure is what the memory formula allows;
-  the longest prompt run here is 324k tokens.
 - **No presence penalty.** Qwen's card recommends `presence_penalty: 1.5` with thinking off; lmk
   does not have that sampling parameter.
 

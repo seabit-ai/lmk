@@ -452,4 +452,10 @@ ignored for a whole conversation in 1 of 3 and kept perfectly in the other two. 
   0.6.16 and are dead now; a merge resolves once against the final state, keeps every
   feature commit as it was, and lets the fork's `lmk` branch fast-forward (no force
   push). Rejected: rebase — a linear history, at the price above.
-
+- 2026-12-07, owner, on the listing: the context is stated as 1,033k with no "tested to 324k" beside it (the
+  Not tested section still says what was run); recommended configuration `thinking: false`; the literal-marker
+  edge and the last-digit instability are Known issues, not blockers; no draft and 16-bit KV ship as a Known
+  issue, to be worked on in the next version.
+- 2026-12-07, owner, on the instruction-following pool: an English poem or a bare list of English names under
+  "answer in Chinese" is a failure; an unasked tool call on a command-only request is a failure. Rejected (mine):
+  leaving those turns unscored.
