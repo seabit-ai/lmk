@@ -51,7 +51,20 @@ Measured 2026-12-08 on both tokenizers:
   Chinese and code produces no marker id on either model and decodes back exactly; ordinary text and code get the
   same ids as today.
 
-## Point 4 — the seam between template and content — OPEN
+## Point 4 — the seam between template and content — DECIDED
+Owner, 2026-12-08: "agree."
+**The prompt is tokenized whole, as today; then each marker token that falls inside message content is replaced by
+the plain pieces of its text** (point 3's tokenizer copy). The content is not cut out and tokenized apart, so there
+is no new seam between template and content, and a conversation with no marker-looking text in its content gets
+exactly today's tokens — caches on users' disks keep hitting, no re-read after the upgrade. This refines point 2's
+"the content parts are tokenized differently" (mine): the risk noted there does not arise.
+What is new and unmeasured: the pieces of a replaced marker do not merge with the text next to them (`>` then
+`system`); that only occurs where today's behaviour is the bug.
+
+Rejected (mine, from point 2): cutting content spans out, tokenizing them apart and joining — it would change the
+tokens at every content boundary of every conversation, needs the seam measured first, and costs every existing
+cache one cold read.
+
 Measured 2026-12-08, both tokenizers: none of the 33 added tokens has a strip / single-word / normalize flag, and
 for 3,000 random strings of text and markers on each, tokenizing the whole string gives exactly
 tokens(text before) + marker id + tokens(text after): a marker is already a hard boundary today, the text on
