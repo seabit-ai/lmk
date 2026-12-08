@@ -1,4 +1,4 @@
-# The model list `lmk up` shows: ordered by what we would pick, one line of why
+# The model list `lmk up` shows: newest on top, one line of why, the recommendation marked separately
 
 2026-12-08, design dialogue with the owner. Revises `2026-12-07-first-run.md` §A (the list's order and columns);
 §D (which model is recommended per memory size) stands. Nothing here is built.
@@ -11,7 +11,8 @@ list for a ranking; this one ranks by file size. Qwen4 is 8th of 10 on a 96 GB M
 
 ## Point 1 — order and what a row says — DECIDED
 Owner, 2026-12-08: "agree."
-- **Ordered by how we would pick** on this Mac, not by size.
+- **Ordered by hand, not by size.** (I wrote "by how we would pick" here first; point 2b corrects that: the order
+  is not the recommendation.)
 - **Each row carries the model's one line of what it is** (`TestedModel.good_for`, already in the README's table).
 - **The 27B's other bit widths (5, 6, 8) are folded into one line**: the same model in heavier files is not a
   choice a first-time user should be making among ten rows.
@@ -36,9 +37,18 @@ measured advantage over it is the 1M context; the two were never run on the same
 Qwen family ahead of Gemma and Qwen4 ahead of everything. Consequence to carry: Qwen4's line in the list must not
 say "fastest reader" (true only against the 27B).
 
-## Point 2b — does "recommended" follow the order — OPEN
-`2026-12-07-first-run.md` §D recommends the 27B from 32 GB up, and `lmk up` without a terminal takes the
-recommended model by itself. With Qwen4 first in the list the two disagree wherever Qwen4 fits (48 GB and up).
+## Point 2b — does "recommended" follow the order — DECIDED: no
+Owner, 2026-12-08: "no need, order vs recommend are different things. Recent new hot model should be on top, but we
+may not recommend them."
+- **The order is by what is new and of interest**: the recent model people come looking for is on top.
+- **The recommendation is a separate mark** on whichever row it is, and stays as `2026-12-07-first-run.md` §D has
+  it (the 27B from 32 GB up; Gemma 26B on 24 GB; E4B on 16 GB). `lmk up` without a terminal keeps taking the
+  recommended model, not the first row.
+
+Rejected (mine): "recommended" = the first row, with Qwen4 first only from 64 GB up. My argument was that a
+numbered list whose first row is not the recommended one argues with itself; the ruling is that the two say
+different things and both are worth saying. Constraint this leaves for the wording: the top row must not read as
+our pick — its line has to say what it is and that it is less tested.
 
 ## Point 3 — "minimum memory" in the list, and how to say what a model takes on this Mac — OPEN
 Mine, not ruled: no minimum-memory column — the list already holds only what fits this Mac. What this user needs
