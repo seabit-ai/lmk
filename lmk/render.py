@@ -67,11 +67,13 @@ def model_choices(names: list[str], mac_gb: int, label: str, states: dict[str, s
     from lmk.models import context_on
 
     width = max(len(n) for n in names)
+    ctx = {n: f"{context_on(TESTED_MODELS[n], mac_gb) // 1000:,}k" for n in names}
+    ctx_width = max(len(c) for c in ctx.values())
     rows = []
     for i, name in enumerate(names, 1):
         m = TESTED_MODELS[name]
         note = f"   recommended for {label}" if name == recommended else ""
-        rows.append(f"  {i:>2}  {name:<{width}}   {m.size_gb:>5.1f} GB   {context_on(m, mac_gb) // 1000:>3}k context   "
+        rows.append(f"  {i:>2}  {name:<{width}}   {m.size_gb:>5.1f} GB   {ctx[name]:>{ctx_width}} context   "
                     f"{states.get(name, ''):<17}{note}".rstrip())
     return "\n".join([
         f"This Mac has {mac_gb} GB. Tested models that fit:", "",
