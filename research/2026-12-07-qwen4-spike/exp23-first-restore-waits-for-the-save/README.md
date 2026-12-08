@@ -30,4 +30,30 @@ timestamp (`raw/cache-size-<arm>.txt`), to see how long the directory keeps grow
 `./run.sh nopause pause90`
 
 ## 结果
-(not run yet)
+2026-12-08, lmk aa8b96b, engine 19005d2, one run per arm. `raw/done-lines-<arm>.jsonl`, `raw/cache-size-<arm>.txt`.
+`restoreMs`; every restore came from disk (`restoreSource: disk`).
+
+| arm | step 2 | step 3 | step 4 (after 90 s idle) |
+|---|---|---|---|
+| `nopause` (step 2 sent 0.3 s after step 1 returned) | 11,348 | 8,986 | 8,360 |
+| `pause90` (step 2 sent 90 s after) | 9,927 | 4,669 | 4,066 |
+
+- **The hypothesis is wrong.** A 90 s pause does not make the first restore fast (9.9 s), and the cache directory
+  had stopped growing about 2 s *before* step 1 returned in both arms (it grows by ~0.1 GiB/s during the read and
+  only then): no save was running for a restore to wait behind.
+- The first restore after the read is the slowest in both arms and in exp14 (6.2 s there). After that the two
+  arms part: 4.7 and 4.1 s in one, 9.0 and 8.4 s in the other. Four numbers, no rule I can state.
+- Everything is slower than exp14 the day before (6.2 / 3.4 s) under the same settings. Differences I know of:
+  the 2 s `du` over the cache directory in this run; whatever else the machine was doing. Neither tested.
+- Seen on the way: the cache directory holds **45.2 GiB for this one 324k-token conversation** — about 139 KB a
+  token, against 24 KB a token for the attention cache in memory (exp22). Not broken down here.
+
+### Against the expectations
+1. `nopause` repeats exp14 (5.5–7 s, then 3–4 s) — no: 11.3 s, then 9.0 s.
+2. `pause90` step 2 in 3–4 s — no, 9.9 s. I had no second candidate ready and still do not have a tested one.
+3. Directory still growing when step 1 returns — no; it had stopped.
+4. Step 4 after idle in 3–4 s in both arms — one arm 4.1 s, the other 8.4 s.
+
+Untested reading: the restore reads ~8 GB of attention state spread through 45 GiB of files just written; the
+first time they come off the SSD, later from the OS file cache when it still holds them. Reading the files once
+before step 2 would test it. Not run.
