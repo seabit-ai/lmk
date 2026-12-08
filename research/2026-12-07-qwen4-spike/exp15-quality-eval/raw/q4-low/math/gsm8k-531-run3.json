@@ -1,0 +1,16 @@
+{
+ "content": "**Step 1 — Start:** 48 people on the bus.\n\n**Step 2 — First stop:**\n- 8 get off: 48 − 8 = 40\n- 5 times as many get on as got off: 5 × 8 = 40 get on\n- 40 + 40 = 80 people on the bus\n\n**Step 3 — Second stop:**\n- 21 get off: 80 − 21 = 59\n- 3 times fewer get on than got off: 21 ÷ 3 = 7 get on\n- 59 + 7 = 66 people on the bus\n\nAnswer: 66",
+ "reasoning": "Start: 48. First stop: 8 get off → 40. 5×8 = 40 get on → 80. Second stop: 21 get off → 59. \"3 times fewer passengers get on\" = 21/3 = 7 get on → 66.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 228,
+ "ms": 6327,
+ "raw_message": {
+  "role": "assistant",
+  "content": "**Step 1 — Start:** 48 people on the bus.\n\n**Step 2 — First stop:**\n- 8 get off: 48 − 8 = 40\n- 5 times as many get on as got off: 5 × 8 = 40 get on\n- 40 + 40 = 80 people on the bus\n\n**Step 3 — Second stop:**\n- 21 get off: 80 − 21 = 59\n- 3 times fewer get on than got off: 21 ÷ 3 = 7 get on\n- 59 + 7 = 66 people on the bus\n\nAnswer: 66",
+  "reasoning_content": "Start: 48. First stop: 8 get off → 40. 5×8 = 40 get on → 80. Second stop: 21 get off → 59. \"3 times fewer passengers get on\" = 21/3 = 7 get on → 66."
+ },
+ "pass": true,
+ "got": "66",
+ "want": "66"
+}

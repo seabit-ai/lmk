@@ -69,7 +69,7 @@ def test_naming_the_model_two_ways_is_refused(tmp_path):
 
 
 def test_an_unknown_name_points_at_the_list_and_at_repo(tmp_path):
-    with pytest.raises(ConfigError, match=r"not in the tested list \(qwen3.8-27b-4bit, qwen3.8-27b-8bit, qwen3.8-27b-5bit, qwen3.8-27b-6bit, qwen3.5-122b-a10b-4bit, qwen3.5-122b-a10b-48gb, gemma-4-26b-a4b-4bit, gemma-4-e4b-4bit, gemma-4-31b-4bit\).*model.repo"):
+    with pytest.raises(ConfigError, match=r"not in the tested list \(qwen3.8-27b-4bit, qwen3.8-27b-8bit, qwen3.8-27b-5bit, qwen3.8-27b-6bit, qwen3.5-122b-a10b-4bit, qwen3.5-122b-a10b-48gb, gemma-4-26b-a4b-4bit, gemma-4-e4b-4bit, gemma-4-31b-4bit, qwen4-35b-a3b-4bit\).*model.repo"):
         load_config(write(tmp_path, "model: {name: llama-9000}"))
 
 
@@ -117,6 +117,9 @@ def test_thinking_and_effort_are_server_constants_handed_to_the_template(tmp_pat
     assert cfg.model.template_kwargs() == {"enable_thinking": False, "reasoning_effort": "low"}
     with pytest.raises(ConfigError, match="model.thinking must be true or false"):
         load_config(write(tmp_path, "model: {name: qwen3.8-27b-4bit, thinking: sometimes}"))
+    for off in ("off", '"off"', '"OFF"'):   # a bare off is YAML for false; either way the answer is the other switch
+        with pytest.raises(ConfigError, match="write `thinking: false`"):
+            load_config(write(tmp_path, f"model: {{name: qwen3.8-27b-4bit, reasoning_effort: {off}}}"))
 
 
 @pytest.fixture

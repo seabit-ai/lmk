@@ -1,0 +1,13 @@
+{
+ "content": "```python\ndef is_nested(string):\n    '''\n    Create a function that takes a string as input which contains only square brackets.\n    The function should return True if and only if there is a valid subsequence of brackets \n    where at least one bracket in the subsequence is nested.\n\n    is_nested('[[]]') ➞ True\n    is_nested('[]]]]]]][[[[[]') ➞ False\n    is_nested('[][]') ➞ False\n    is_nested('[]') ➞ False\n    is_nested('[[][]]') ➞ True\n    is_nested('[[]][[') ➞ True\n    '''\n    open_positions = []\n    for i, c in enumerate(string):\n        if c == '[':\n            open_positions.append(i)\n        elif c == ']':\n            if open_positions:\n                open_positions.pop()\n                # Check if there is nesting: if after popping, the remaining open bracket is before the current ']'\n                # and there are still open brackets, it means we have something like [ ... ]\n                if open_positions:\n                    return True\n    return False\n```",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 242,
+ "ms": 6666,
+ "raw_message": {
+  "role": "assistant",
+  "content": "```python\ndef is_nested(string):\n    '''\n    Create a function that takes a string as input which contains only square brackets.\n    The function should return True if and only if there is a valid subsequence of brackets \n    where at least one bracket in the subsequence is nested.\n\n    is_nested('[[]]') ➞ True\n    is_nested('[]]]]]]][[[[[]') ➞ False\n    is_nested('[][]') ➞ False\n    is_nested('[]') ➞ False\n    is_nested('[[][]]') ➞ True\n    is_nested('[[]][[') ➞ True\n    '''\n    open_positions = []\n    for i, c in enumerate(string):\n        if c == '[':\n            open_positions.append(i)\n        elif c == ']':\n            if open_positions:\n                open_positions.pop()\n                # Check if there is nesting: if after popping, the remaining open bracket is before the current ']'\n                # and there are still open brackets, it means we have something like [ ... ]\n                if open_positions:\n                    return True\n    return False\n```"
+ },
+ "pass": false
+}

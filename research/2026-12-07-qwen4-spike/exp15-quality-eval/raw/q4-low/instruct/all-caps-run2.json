@@ -1,0 +1,14 @@
+{
+ "content": "MOUNTAINS RISE AGAINST THE SKY, THEIR PEAKS CLOaked IN SNOW AND SILENCE.\n\nWait — I should fix that casing:\n\nMOUNTAINS RISE AGAINST THE SKY, THEIR PEAKS CLOAKED IN SNOW AND SILENCE.",
+ "reasoning": "The user wants one sentence about mountains in all caps.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 76,
+ "ms": 2114,
+ "raw_message": {
+  "role": "assistant",
+  "content": "MOUNTAINS RISE AGAINST THE SKY, THEIR PEAKS CLOaked IN SNOW AND SILENCE.\n\nWait — I should fix that casing:\n\nMOUNTAINS RISE AGAINST THE SKY, THEIR PEAKS CLOAKED IN SNOW AND SILENCE.",
+  "reasoning_content": "The user wants one sentence about mountains in all caps."
+ },
+ "pass": false
+}

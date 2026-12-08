@@ -74,46 +74,52 @@ TESTED_MODELS: dict[str, TestedModel] = {
         repo="lmstudio-community/Qwen3.8-27B-MLX-4bit", size_gb=16.1, max_context=262_144, images=True,
         thinking="on by default at the top level; set `reasoning_effort: low` — it tested best",
         good_for="the one we tested most; set `reasoning_effort: low`",
-        fit=MemoryFit(14.95, 65536, 10240, 48, full_kv_bytes_per_token_8bit=34816), speed=Speed(323, 53_000, 39.5),
+        fit=MemoryFit(14.95, 65536, 10240, 48, full_kv_bytes_per_token_8bit=34816), speed=Speed(331, 53_000, 39.7),
         drafts=DRAFTS_QWEN38_27B, default_draft="dflash2", kv8_tested=True),
     "qwen3.8-27b-8bit": TestedModel(
         repo="lmstudio-community/Qwen3.8-27B-MLX-8bit", size_gb=29.5, max_context=262_144, images=True,
         thinking="same as the 4-bit",
         good_for="the 27B with less quantization loss, 40% slower decode",
-        fit=MemoryFit(27.48, 65536, 10240, 48), speed=Speed(319, 44_000, 23.1), drafts=DRAFTS_QWEN38_27B, default_draft="mtp"),
+        fit=MemoryFit(27.48, 65536, 10240, 48), speed=Speed(326, 56_000, 23.0), drafts=DRAFTS_QWEN38_27B, default_draft="mtp"),
     "qwen3.8-27b-5bit": TestedModel(
         repo="lmstudio-community/Qwen3.8-27B-MLX-5bit", size_gb=19.4, max_context=262_144, images=True,
         thinking="same as the 4-bit", good_for="the 27B between 4- and 8-bit: 19 GB, 20% slower decode than 4-bit",
-        fit=MemoryFit(18.08, 65536, 10240, 48), speed=Speed(315, 57_000, 31.6), drafts=DRAFTS_QWEN38_27B, default_draft="mtp"),
+        fit=MemoryFit(18.08, 65536, 10240, 48), speed=Speed(324, 56_000, 31.4), drafts=DRAFTS_QWEN38_27B, default_draft="mtp"),
     "qwen3.8-27b-6bit": TestedModel(
         repo="lmstudio-community/Qwen3.8-27B-MLX-6bit", size_gb=22.8, max_context=262_144, images=True,
         thinking="same as the 4-bit", good_for="the 27B at 6-bit: 23 GB, 30% slower decode than 4-bit",
-        fit=MemoryFit(21.22, 65536, 10240, 48), speed=Speed(315, 53_000, 28.1), drafts=DRAFTS_QWEN38_27B, default_draft="mtp"),
+        fit=MemoryFit(21.22, 65536, 10240, 48), speed=Speed(323, 55_000, 28.1), drafts=DRAFTS_QWEN38_27B, default_draft="mtp"),
     "qwen3.5-122b-a10b-4bit": TestedModel(
         repo="mlx-community/Qwen3.5-122B-A10B-4bit", size_gb=69.6, max_context=262_144, images=True,
         thinking="on/off only; **use `thinking: false`** — on, it can think for thousands of tokens on a small task",
         good_for="the biggest here; MoE, faster than the 27B but not smarter on our tests",
-        fit=MemoryFit(64.82, 24576, 6144, 64, measured_context_on_96gb=165_888), speed=Speed(753, 89_000, 60.5)),
+        fit=MemoryFit(64.82, 24576, 6144, 64, measured_context_on_96gb=165_888), speed=Speed(753, 85_000, 62.7)),
     "qwen3.5-122b-a10b-48gb": TestedModel(
         repo="baa-ai/Qwen3.5-122B-A10B-RAM-48GB-MLX", size_gb=47.2, max_context=262_144, images=True,
         thinking="same as the 4-bit: use `thinking: false`",
         good_for="the 122B for 64 GB Macs (2–3 bit experts, community quant)",
-        fit=MemoryFit(43.92, 24576, 6144, 64), speed=Speed(746, 89_000, 53.7)),
+        fit=MemoryFit(43.92, 24576, 6144, 64), speed=Speed(737, 82_000, 55.7)),
     "gemma-4-26b-a4b-4bit": TestedModel(
         repo="mlx-community/gemma-4-26b-a4b-it-4bit", size_gb=15.6, max_context=262_144, images=True,
         thinking="off by default; `thinking: true` lets the model decide per turn, and even off it sometimes thinks briefly",
         good_for="fastest here by far; MoE, 4B active",
-        fit=MemoryFit(14.29, 20480, 5632, 32, 0.20, 204800), speed=Speed(1_833, 83_000, 119.5)),
+        fit=MemoryFit(14.29, 20480, 5632, 32, 0.20, 204800), speed=Speed(1_709, 72_000, 119.3)),
     "gemma-4-e4b-4bit": TestedModel(
         repo="lmstudio-community/gemma-4-E4B-it-MLX-4bit", size_gb=6.8, max_context=131_072, images=True,
         thinking="off by default; same as the 26B-A4B",
         good_for="the small one; 7 GB",
-        fit=MemoryFit(6.33, 16384, 26624, 16, 0.02, 40960), speed=Speed(2_199, 183_000, 93.5)),
+        fit=MemoryFit(6.33, 16384, 26624, 16, 0.02, 40960), speed=Speed(2_199, 175_000, 90.1)),
     "gemma-4-31b-4bit": TestedModel(
         repo="lmstudio-community/gemma-4-31B-it-MLX-4bit", size_gb=18.4, max_context=262_144, images=True,
         thinking="off by default; same as the 26B-A4B",
         good_for="Gemma at the 27B's size; slower, shorter ctx",
-        fit=MemoryFit(17.15, 81920, 10752, 64, 0.78, 819200), speed=Speed(252, 26_000, 33.0)),
+        fit=MemoryFit(17.15, 81920, 10752, 64, 0.78, 819200), speed=Speed(262, 21_000, 32.5)),
+    # fit: the engine's own figures at load (exp11 serve logs, family qwen4_moe_text); speed: exp12, default arm
+    "qwen4-35b-a3b-4bit": TestedModel(
+        repo="lmstudio-community/Qwen4-35B-A3B-MLX-4bit", size_gb=32.2, max_context=1_048_576, images=True,
+        thinking="on by default at effort `high`; **use `thinking: false`** — it tested no worse than `low` and twice as fast as the 27B",
+        good_for="fastest reader, longest ctx; MoE, 3B active; not smarter than the 27B on our tests",
+        fit=MemoryFit(30.33, 25640, 4096, 32, measured_context_on_96gb=1_033_216), speed=Speed(1_424, 98_000, 69.7)),
 }
 DEFAULT_MODEL_NAME = "qwen3.8-27b-4bit"   # what config.yaml.example shows, and the model when no config says otherwise
 # What `lmk up` recommends: the first of these that fits this Mac (design 2026-12-07-first-run §D). The 27B is the

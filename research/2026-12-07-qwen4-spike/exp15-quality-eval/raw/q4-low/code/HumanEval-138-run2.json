@@ -1,0 +1,14 @@
+{
+ "content": "```python\ndef is_equal_to_sum_even(n):\n    \"\"\"Evaluate whether the given number n can be written as the sum of exactly 4 positive even numbers\n    Example\n    is_equal_to_sum_even(4) == False\n    is_equal_to_sum_even(6) == False\n    is_equal_to_sum_even(8) == True\n    \"\"\"\n    # A sum of 4 positive even numbers is always even, and the smallest such\n    # sum is 2 + 2 + 2 + 2 = 8. Any even number >= 8 can be written this way\n    # (e.g. 8 = 2+2+2+2, then keep adding 2 by increasing one of the terms).\n    return isinstance(n, int) and n >= 8 and n % 2 == 0\n```",
+ "reasoning": "We need n to be sum of 4 positive even numbers. Minimum is 2+2+2+2=8. Sum of 4 even numbers is even, and must be >= 8. So condition: n >= 8 and n even.\n\nWait, can any even n >= 8 be written? n = 8, n-2 = 6 split into 3 positive evens... generally yes, all even numbers >= 8 work.\n\nSo return n >= 8 and n % 2 == 0.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 293,
+ "ms": 8315,
+ "raw_message": {
+  "role": "assistant",
+  "content": "```python\ndef is_equal_to_sum_even(n):\n    \"\"\"Evaluate whether the given number n can be written as the sum of exactly 4 positive even numbers\n    Example\n    is_equal_to_sum_even(4) == False\n    is_equal_to_sum_even(6) == False\n    is_equal_to_sum_even(8) == True\n    \"\"\"\n    # A sum of 4 positive even numbers is always even, and the smallest such\n    # sum is 2 + 2 + 2 + 2 = 8. Any even number >= 8 can be written this way\n    # (e.g. 8 = 2+2+2+2, then keep adding 2 by increasing one of the terms).\n    return isinstance(n, int) and n >= 8 and n % 2 == 0\n```",
+  "reasoning_content": "We need n to be sum of 4 positive even numbers. Minimum is 2+2+2+2=8. Sum of 4 even numbers is even, and must be >= 8. So condition: n >= 8 and n even.\n\nWait, can any even n >= 8 be written? n = 8, n-2 = 6 split into 3 positive evens... generally yes, all even numbers >= 8 work.\n\nSo return n >= 8 and n % 2 == 0."
+ },
+ "pass": true
+}

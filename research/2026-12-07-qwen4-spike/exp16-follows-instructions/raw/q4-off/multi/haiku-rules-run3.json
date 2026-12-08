@@ -1,0 +1,15 @@
+{
+ "pass": true,
+ "constraints": {
+  "first is a question": true,
+  "'amber' and ends with '!'": true,
+  "no 'leaves'": true,
+  "under 40 words": true
+ },
+ "content": "Do golden fields of wheat hum with whispered winds? The maple groves blaze amber against the crisp, fading sky—what a glorious season this is!",
+ "finish": "stop",
+ "tokens": 31,
+ "prompt": 71,
+ "cached": 0,
+ "ms": 1118
+}

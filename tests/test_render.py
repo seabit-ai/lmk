@@ -28,6 +28,14 @@ def test_the_header_says_where_it_is_what_runs_memory_cache_and_limits():
     assert "  settings   thinking on · KV cache 16-bit · speculative decoding off" in text
     off = dict(STATUS, model=dict(STATUS["model"], thinking=False, reasoning_effort="low", kv_cache_bits=8))
     assert "  settings   thinking off (effort low) · KV cache 8-bit · speculative decoding off" in render.status_block(off, "http://127.0.0.1:1235")
+    # a model with effort levels: the one in use, where it came from, and the others — without opening the model's page
+    levels = dict(STATUS["model"], reasoning_effort="high", reasoning_effort_set=False, reasoning_effort_levels=["low", "high", "xhigh"])
+    assert ("  settings   thinking on, effort high (the model's default; model.reasoning_effort also takes low / xhigh) · KV cache"
+            in render.status_block(dict(STATUS, model=levels), "u"))
+    chosen = dict(levels, reasoning_effort="low", reasoning_effort_set=True)
+    assert ("  settings   thinking on, effort low (set in config; model.reasoning_effort also takes high / xhigh) · KV cache"
+            in render.status_block(dict(STATUS, model=chosen), "u"))
+    assert "  settings   thinking off · KV cache" in render.status_block(dict(STATUS, model=dict(levels, thinking=False, reasoning_effort=None, reasoning_effort_levels=[])), "u")
     auto = dict(STATUS, model=dict(STATUS["model"], kv_cache_bits_auto=True, mac_memory_gb=96))
     assert "  settings   thinking on · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off" in render.status_block(auto, "u")
     pinned = dict(STATUS, model=dict(STATUS["model"], kv_cache_bits_auto=False, mac_memory_gb=96))

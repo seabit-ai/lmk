@@ -34,7 +34,7 @@
 - 待 owner 过目：`lmk up` 里的测量不印 benchmarks.md 那一行；`status` / `logs` / `report` 不再种配置文件。
 - 发版时 `packaging/homebrew/lmk.rb` 的 caveats 改了一句，要随新 tag 一起拷进 tap。
 - 流失率没有数：GitHub Traffic、tap 的 clone 数、草稿头在 HuggingFace 的下载数都没看过。
-## 2026-12-07 Qwen4-35B-A3B（分支 `qwen4` + fork 分支 `lmk-qwen4`，未合、未 push）
+## 2026-12-07 Qwen4-35B-A3B（引擎升级已合 main `e6124b6`，fork `lmk` = `19005d2`，push 归 owner；进表在分支 `qwen4-wiring`，未合）
 - 取证 `research/2026-12-07-qwen4-spike/`（Q4-001..020，exp01–10）。lmstudio 4bit（32.2 GB）下一步首 token 0.24–0.31 秒，decode 69–70 tok/s，
   加载后 30.3 GiB（M3 Ultra 96GB，单请求，贪心，≤6.9k token，单次）。
 - **第 1 段完成：fork 与上游 `bfe8e16` 合并**（merge，不是 rebase——我定的，待 owner 确认，Q4-015）。fork `lmk-qwen4` = `6681160` 合并 +
@@ -46,13 +46,27 @@
   起草接受 193/249（78%，三个请求全带 tools）。
 - **欠**：kv8 单独的 itest 在钩子修好后没重跑（kv8+dflash2 那轮覆盖了同一个测试）；kv8+草稿与 DFlash 的 bench。
 - **要 owner 做**：push fork 分支（`lmk-qwen4`，或把 `lmk` ff 过去）之后 CI / install.sh 才拿得到这个 hash。
-- 下一段（未开工）：lmk 接线——力度档 `off`/`xhigh`、`thinking: false` 与 `reasoning_effort` 冲突的启动校验、`TestedModel` 条目与实测内存、
-  然后进表门槛（itest 开关各 5/5、三个 agent 任务、带 tools 的请求、`lmk bench`、模型页）。
-- 等 owner 定：第一版是否 16-bit KV、不带草稿器；1M 窗口怎么标；用户文本里的字面 `<think>` 变控制 token（Q4-006）算拦路还是写进 Known issues；
-  Qwen4 的 prefill 块（512 读得慢 16–19%，对输出质量两边都没有证据，Q4-019）；要不要把"放大 1e-6 扰动"报给 mlx-vlm 上游。
+- **第 2 段：Qwen4 进表，分支 `qwen4-wiring`，未合**（Q4-021..023，exp11–13）。已做：`lmk status` 显示在用的力度、来源、该模型的其它档（向模板问出来的，
+  27B 同样受益）；`reasoning_effort: off` 与冲突组合的报错说人话；`TestedModel` `qwen4-35b-a3b-4bit` + `docs/models/qwen4-35b-a3b-4bit.md` + README 表 +
+  bench 行。门槛（exp12）：itest 思考开/关各 10 过；三个 agent 任务在 high/low/xhigh/off 各 5/5（缺省采样）；bench 四档一致（1,424 / 首 token 0.25 s / 69.7）。
+  长 prompt（exp13）：31k / 107k / 324k 读得动、答得对，下一步 0.75 / 1.5 / 7.4 秒。真机：临时 home 里按名字 `lmk pull` + serve + status + 任务 2 轮。
+  `make test` 272 过、`make lint` 过。**没做**：`make install` 把常驻服务换成 Qwen4（常驻是 27B，换不换是 owner 的事）；19005d2 之后没再跑 27B 的 itest（本分支只动了 lmk 侧）。
+- 我定的、等 owner 过目：推荐配置 = `thinking: false`（exp15）；关思考只有 `thinking: false` 一种写法；1M 窗口照引擎公式写 1,033k 并在页上标"实测到 324k"；
+  字面 `<think>` 与"数值放大"都写进 Known issues 而不拦上架；第一版 16-bit KV、无草稿。
+- 质量评测做了（exp15，Q4-025/026）：27B-low 当天对照 138/138 · 120/120 · 30/30 · 15/15；Qwen4 关思考 137/138 · 113/120 · 25/30 · 15/15；Qwen4 low 137/138 · 111/120 · 23/30 · 15/15。
+  **Qwen4 快一倍、不更聪明**；推荐配置改为 `thinking: false`。`high`/`xhigh` 按 owner 的意见没跑。评测自己的毛病：4 道数学题参考答案有争议、代码判分不认没闭合的代码块（9 月的 27B/122B 成绩带着同样的问题，旧 harness 没改）。
+- "听指令"题库（exp16）：v0 试跑中；owner 要求分难度档、迭代几轮，题库稳定前数字不上模型页。
+- **owner 已裁（2026-12-07）**：窗口写 1,033k 不加"实测到 324k"；推荐 `thinking: false`；字面标记与末位不稳定列 Known issues 不拦上架；
+  无草稿、16-bit KV 作为 Known issue 上架。**下一版做：Qwen4 的草稿模型（投机解码）与 8-bit KV。** 待 owner 授权合并 → v0.8.0。
+- **合并前的验证做完了（2026-12-07，f1e5084）**：`make test` 273 过、`make lint` 过、`make itest`（27B）10 过 3 跳过；`make install` 到 owner 机器，
+  带 tools 的两步对话第二步 1.2 秒（392 token 里 366 命中）、`lmk bench` 校验通过。全部上架模型在新引擎上重测（exp18），表与模型页已更新；
+  `lmk bench` 的校验题预算 512 → 2,048，思考没完不再报 wrong output。
+- 听指令题库：exp16（v0 试跑，Q4-027）→ exp17（v1，三档难度；Qwen4 关思考已跑完 Q4-028，27B low 那组还没跑：`exp17…/run.sh 27b-low`）。数字在题库稳定前不进模型页。
+  文件里的对话标记被当系统消息照做（Qwen4 3/3）：已写进模型页 Known issues；lmk 侧要不要转义是一个待设计的点。
+- 欠：324k 之后第一次读回慢一倍的原因（exp14，Q4-024）；Qwen4 的 high/xhigh 质量；更难的题（多文件 agent 任务）；kv8 / 草稿 / 并发；`presence_penalty`。
 - **TODO（owner 2026-12-07 要求记入）：Qwen4 把 ~1e-6 的扰动放大约 10^5 倍，是不是 bug、在哪**（Q4-019）。已排除分块代码与我们的合并；
   没分开的三种可能：mlx-vlm 的 Qwen4 实现、4-bit 量化、模型本性。区分实验：exp09 的加噪声探针换到 8-bit 或未量化权重（下载约 40 / 70 GB）；
-  还敏感就对 PyTorch 参考实现——参考不敏感 = mlx-vlm 的 bug，报上游；也敏感 = 写进 Known issues。上架前要有结论（输出随块大小 / cache 命中 / KV 精度漂移）。
+  还敏感就对 PyTorch 参考实现——参考不敏感 = mlx-vlm 的 bug，报上游；也敏感 = 写进 Known issues。现在页上按"原因未明"写着；这条是否拦上架由 owner 定（输出随块大小 / cache 命中 / KV 精度漂移）。
 - 本机留下的东西：HF cache 里的 `lmstudio-community/Qwen4-35B-A3B-MLX-4bit`（32 GB）；引擎 worktree `.engine/mlx-engine-qwen4`；
   exp01 用的上游引擎树与 venv 在会话临时目录，重启可能没了，重建方法在 exp01 的 `run.sh` 头部。
 

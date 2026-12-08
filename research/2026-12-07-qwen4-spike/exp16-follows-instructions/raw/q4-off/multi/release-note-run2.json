@@ -1,0 +1,14 @@
+{
+ "pass": true,
+ "constraints": {
+  "three bullets": true,
+  "at most 12 words each": true,
+  "no 'bug'": true
+ },
+ "content": "- Add dark mode for comfortable nighttime note-taking sessions.\n- Fix sync delays so notes update instantly across devices.\n- New tag system helps organize and find notes faster.",
+ "finish": "stop",
+ "tokens": 36,
+ "prompt": 72,
+ "cached": 0,
+ "ms": 1243
+}

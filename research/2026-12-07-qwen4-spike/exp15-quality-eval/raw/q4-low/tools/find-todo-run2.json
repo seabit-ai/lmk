@@ -1,0 +1,72 @@
+{
+ "pass": true,
+ "steps": [
+  {
+   "content": "",
+   "reasoning": "Let me look at the files.",
+   "tool_calls": [
+    {
+     "id": "call_731b49a4d46f46e2",
+     "type": "function",
+     "function": {
+      "name": "file_list",
+      "arguments": "{}"
+     }
+    }
+   ],
+   "finish": "tool_calls",
+   "tokens": 22,
+   "ms": 1010
+  },
+  {
+   "content": "",
+   "reasoning": "",
+   "tool_calls": [
+    {
+     "id": "call_eeccb7f74db94fb4",
+     "type": "function",
+     "function": {
+      "name": "file_read",
+      "arguments": "{\"path\": \"a.py\"}"
+     }
+    },
+    {
+     "id": "call_addadf39d0e94511",
+     "type": "function",
+     "function": {
+      "name": "file_read",
+      "arguments": "{\"path\": \"b.py\"}"
+     }
+    },
+    {
+     "id": "call_114eecb2277b4475",
+     "type": "function",
+     "function": {
+      "name": "file_read",
+      "arguments": "{\"path\": \"c.py\"}"
+     }
+    }
+   ],
+   "finish": "tool_calls",
+   "tokens": 77,
+   "ms": 2534
+  },
+  {
+   "content": "b.py",
+   "reasoning": "b.py.\n\nThis is a simple question, just answer.",
+   "tool_calls": [],
+   "finish": "stop",
+   "tokens": 17,
+   "ms": 775
+  }
+ ],
+ "tokens": 116,
+ "ms": 4319,
+ "finish": "stop",
+ "final_files": {
+  "a.py": "def f():\n    return 1\n",
+  "b.py": "def g():\n    # TODO: handle None\n    return 2\n",
+  "c.py": "x = 3\n"
+ },
+ "content": "b.py"
+}

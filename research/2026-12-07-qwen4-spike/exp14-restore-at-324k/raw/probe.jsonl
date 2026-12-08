@@ -1,0 +1,3 @@
+{"size": 300000, "step": 1, "first_s": 310.75, "total_s": 313.08, "prompt": 324019, "cached": 0, "completion": 57, "tok_s": 1043, "answer": "MAGPIE-300000", "right": true}
+{"size": 300000, "step": 2, "first_s": 6.96, "total_s": 10.68, "prompt": 324055, "cached": 323840, "completion": 86, "answer": "Line 12 names the **back office** (where Crate 95028 sits).", "right": true}
+{"size": 300000, "step": 3, "first_s": 4.56, "total_s": 7.39, "prompt": 324105, "cached": 323840, "completion": 69, "answer": "Line 30 lists **cork sheets** (33 boxes, in Crate 37570).", "right": true}

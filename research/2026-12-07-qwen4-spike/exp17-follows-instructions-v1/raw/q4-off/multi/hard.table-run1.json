@@ -1,0 +1,17 @@
+{
+ "pass": false,
+ "constraints": {
+  "only table rows": true,
+  "header Aspect/Python/Go": true,
+  "four data rows": true,
+  "cells <= 5 words": true,
+  "one-word Aspect cells": true,
+  "sorted by Aspect": false
+ },
+ "content": "| Aspect | Python | Go |\n|---|---|---|\n| Syntax | Indentation-based, verbose | Braces, concise and strict |\n| Performance | Slower, interpreted language | Fast, compiled native binary |\n| Typing | Dynamic, duck typing model | Static, strong typing system |\n| Concurrency | GIL limits true parallelism | Goroutines and channels built-in |",
+ "finish": "stop",
+ "tokens": 86,
+ "prompt": 79,
+ "cached": 0,
+ "ms": 3150
+}

@@ -1,0 +1,16 @@
+lmk 6a709f6 engine 19005d2 Mon Dec  7 19:48:13 PST 2026
+27b-4bit bench exit 0:  331 tok/s (4,062 tokens) | 53k tok/s (3,840 cached; first token 0.85 s) | 39.7 tok/s prose · 39.7 code 
+27b-4bit-draft bench exit 0:  328 tok/s (4,062 tokens) | 57k tok/s (3,840 cached; first token 0.88 s) | 47.5 tok/s prose · 64.3 code (71% of drafted tokens accepted) 
+27b-4bit-kv8-draft bench exit 0:  329 tok/s (4,062 tokens) | 48k tok/s (3,840 cached; first token 0.89 s) | 48.3 tok/s prose · 54.8 code (73% of drafted tokens accepted) 
+27b-5bit bench exit 0:  324 tok/s (4,062 tokens) | 56k tok/s (3,840 cached; first token 0.86 s) | 31.4 tok/s prose · 31.4 code 
+27b-6bit bench exit 0:  323 tok/s (4,062 tokens) | 55k tok/s (3,840 cached; first token 0.87 s) | 28.1 tok/s prose · 28.1 code 
+27b-8bit bench exit 0:  326 tok/s (4,062 tokens) | 56k tok/s (3,840 cached; first token 0.88 s) | 23.0 tok/s prose · 22.9 code 
+gemma-e4b bench exit 0:  2199 tok/s (4,027 tokens) | 175k tok/s (3,840 cached; first token 0.21 s) | 90.1 tok/s prose · 90.3 code 
+gemma-26b bench exit 0:  1709 tok/s (4,027 tokens) | 72k tok/s (3,840 cached; first token 0.28 s) | 119.3 tok/s prose · 119.2 code 
+gemma-31b bench exit 0:  262 tok/s (4,027 tokens) | 21k tok/s (3,840 cached; first token 1.32 s) | 32.5 tok/s prose · 32.5 code 
+122b-48gb bench exit 0:  737 tok/s (4,032 tokens) | 82k tok/s (3,840 cached; first token 0.43 s) | 55.7 tok/s prose · 55.7 code 
+122b-4bit bench exit 0:  753 tok/s (4,032 tokens) | 83k tok/s (3,840 cached; first token 0.42 s) | 62.5 tok/s prose · 62.4 code 
+done Mon Dec  7 19:59:13 PST 2026
+lmk 5bd81a9 engine 19005d2 Mon Dec  7 20:01:55 PST 2026
+122b-4bit-canary2048 bench exit 0:  753 tok/s (4,032 tokens) | 85k tok/s (3,840 cached; first token 0.42 s) | 62.7 tok/s prose · 62.8 code 
+done Mon Dec  7 20:03:14 PST 2026

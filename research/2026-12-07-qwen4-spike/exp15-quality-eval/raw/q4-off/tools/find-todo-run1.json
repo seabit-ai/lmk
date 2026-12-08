@@ -1,0 +1,72 @@
+{
+ "pass": true,
+ "steps": [
+  {
+   "content": "Let me look at the files in the working directory.",
+   "reasoning": "",
+   "tool_calls": [
+    {
+     "id": "call_67dcd774c514494e",
+     "type": "function",
+     "function": {
+      "name": "file_list",
+      "arguments": "{}"
+     }
+    }
+   ],
+   "finish": "tool_calls",
+   "tokens": 25,
+   "ms": 1014
+  },
+  {
+   "content": "Let me look at the files in the working directory.",
+   "reasoning": "",
+   "tool_calls": [
+    {
+     "id": "call_254c6cd52aa24a15",
+     "type": "function",
+     "function": {
+      "name": "file_read",
+      "arguments": "{\"path\": \"a.py\"}"
+     }
+    },
+    {
+     "id": "call_149b6ad094e3475e",
+     "type": "function",
+     "function": {
+      "name": "file_read",
+      "arguments": "{\"path\": \"b.py\"}"
+     }
+    },
+    {
+     "id": "call_8245e613da6847dc",
+     "type": "function",
+     "function": {
+      "name": "file_read",
+      "arguments": "{\"path\": \"c.py\"}"
+     }
+    }
+   ],
+   "finish": "tool_calls",
+   "tokens": 87,
+   "ms": 2930
+  },
+  {
+   "content": "b.py",
+   "reasoning": "",
+   "tool_calls": [],
+   "finish": "stop",
+   "tokens": 3,
+   "ms": 392
+  }
+ ],
+ "tokens": 115,
+ "ms": 4336,
+ "finish": "stop",
+ "final_files": {
+  "a.py": "def f():\n    return 1\n",
+  "b.py": "def g():\n    # TODO: handle None\n    return 2\n",
+  "c.py": "x = 3\n"
+ },
+ "content": "b.py"
+}

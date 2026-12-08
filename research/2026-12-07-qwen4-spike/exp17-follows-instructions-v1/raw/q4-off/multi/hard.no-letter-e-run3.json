@@ -1,0 +1,16 @@
+{
+ "pass": false,
+ "constraints": {
+  "one line and nothing else": true,
+  "exactly eight words": false,
+  "starts with Rain": true,
+  "ends with again.": true,
+  "no letter e": false
+ },
+ "content": "Rain on my window today, I heard it again.",
+ "finish": "stop",
+ "tokens": 12,
+ "prompt": 70,
+ "cached": 0,
+ "ms": 694
+}

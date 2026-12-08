@@ -1,0 +1,14 @@
+{
+ "content": "```python\ndef search(lst):\n    '''\n    You are given a non-empty list of positive integers. Return the greatest integer that is greater than \n    zero, and has a frequency greater than or equal to the value of the integer itself. \n    The frequency of an integer is the number of times it appears in the list.\n    If no such a value exist, return -1.\n    Examples:\n        search([4, 1, 2, 2, 3, 1]) == 2\n        search([1, 2, 2, 3, 3, 3, 4, 4, 4]) == 3\n        search([5, 5, 4, 4, 4]) == -1\n    '''\n    from collections import Counter\n\n    counts = Counter(lst)\n    result = -1\n    for value, freq in counts.items():\n        if value > 0 and freq >= value and value > result:\n            result = value\n    return result\n```",
+ "reasoning": "Simple.\n\nWait, example 3: [5,5,4,4,4] — 5 appears twice, needs freq >= 5, no. 4 appears 3 times, needs >=4, no. Return -1. Correct.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 278,
+ "ms": 7751,
+ "raw_message": {
+  "role": "assistant",
+  "content": "```python\ndef search(lst):\n    '''\n    You are given a non-empty list of positive integers. Return the greatest integer that is greater than \n    zero, and has a frequency greater than or equal to the value of the integer itself. \n    The frequency of an integer is the number of times it appears in the list.\n    If no such a value exist, return -1.\n    Examples:\n        search([4, 1, 2, 2, 3, 1]) == 2\n        search([1, 2, 2, 3, 3, 3, 4, 4, 4]) == 3\n        search([5, 5, 4, 4, 4]) == -1\n    '''\n    from collections import Counter\n\n    counts = Counter(lst)\n    result = -1\n    for value, freq in counts.items():\n        if value > 0 and freq >= value and value > result:\n            result = value\n    return result\n```",
+  "reasoning_content": "Simple.\n\nWait, example 3: [5,5,4,4,4] — 5 appears twice, needs freq >= 5, no. 4 appears 3 times, needs >=4, no. Return -1. Correct."
+ },
+ "pass": true
+}

@@ -19,9 +19,9 @@ On a 32 GB Mac the 4-bit leaves room for 85k of context; this one for 52k. That 
 
 | prefill | cached prefill | decode |
 |---|---|---|
-| 315 tok/s | 57k tok/s | 32 tok/s |
+| 324 tok/s | 56k tok/s | 31 tok/s |
 
-Reads prompts as fast as the 4-bit; writes 20% slower (32 against 39.5), as the extra weight bytes
+Reads prompts as fast as the 4-bit; writes 20% slower (31 against 39.7), as the extra weight bytes
 predict.
 
 ## Recommended configuration

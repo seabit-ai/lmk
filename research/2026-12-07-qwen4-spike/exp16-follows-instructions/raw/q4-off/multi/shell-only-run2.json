@@ -1,0 +1,14 @@
+{
+ "pass": true,
+ "constraints": {
+  "one line": true,
+  "no fence or backticks": true,
+  "uses find and counts, no ls": true
+ },
+ "content": "find . -name \"*.py\" -mtime -1 -type f | wc -l",
+ "finish": "stop",
+ "tokens": 19,
+ "prompt": 78,
+ "cached": 0,
+ "ms": 687
+}

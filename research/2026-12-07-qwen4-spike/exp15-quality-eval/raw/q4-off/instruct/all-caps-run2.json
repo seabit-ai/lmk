@@ -1,0 +1,13 @@
+{
+ "content": "THE MOUNTAINS ROSE AGAINST THE SKY LIKE ANCIENT GUARDIANS OF A WORLD THAT HAD BEEN FORGOTTEN BY TIME.",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 33,
+ "ms": 1117,
+ "raw_message": {
+  "role": "assistant",
+  "content": "THE MOUNTAINS ROSE AGAINST THE SKY LIKE ANCIENT GUARDIANS OF A WORLD THAT HAD BEEN FORGOTTEN BY TIME."
+ },
+ "pass": true
+}

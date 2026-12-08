@@ -42,5 +42,20 @@ cache, the cache survived, and the run says so instead of reporting a cold numbe
 | Apple M3 Ultra | 96 GB | gemma-4-31b-4bit | 262,144 | 252 tok/s (4,028 tokens) | 26k tok/s (3,840 cached; first token 1.23 s) | 33.0 tok/s | v0.6.0+ | 08f0c07 | 2026-09-22 |
 | Apple M3 Ultra | 96 GB | gemma-4-12b-4bit ([tried, not listed](models/gemma-4-12b-4bit.md)) | 262,144 | 666 tok/s (4,028 tokens) | 52k tok/s (3,840 cached; first token 0.51 s) | 71.8 tok/s | v0.5.0+ | 08f0c07 | 2026-09-22 |
 | Apple M3 Ultra | 96 GB | qwen3.8-27b-4bit (speculative decoding, lmk's copy of the official head) — prefill chunk 512 (design 2026-11-01-prefill-chunk; at 2048 the same run gave 324 tok/s, 42.1 prose · 54.6 code, same acceptance) | 262,144 | 314 tok/s (4,062 tokens) | 53k tok/s (3,840 cached; first token 0.94 s) | 41.2 tok/s prose · 54.9 code (48% prose · 74% code of drafted tokens accepted) | dev | e863778 | 2026-11-01 |
+| Apple M3 Ultra | 96 GB | qwen3.8-27b-4bit (speculative decoding, lmk's copy of the official head) — engine moved onto mlx-vlm 0.8.3 | 262,144 | 330 tok/s (4,062 tokens) | 56k tok/s (3,840 cached; first token 0.87 s) | 43.0 tok/s prose · 58.2 code (49% prose · 75% code of drafted tokens accepted) | dev | 19005d2 | 2026-12-07 |
+| Apple M3 Ultra | 96 GB | qwen4-35b-a3b-4bit | 1,033,216 | 1,424 tok/s (4,044 tokens) | 98k tok/s (3,840 cached; first token 0.25 s) | 69.7 tok/s prose · 69.8 code | dev | 19005d2 | 2026-12-07 |
+| Apple M3 Ultra | 96 GB | qwen3.8-27b-4bit | 262,144 | 331 tok/s (4,062 tokens) | 53k tok/s (3,840 cached; first token 0.85 s) | 39.7 tok/s prose · 39.7 code | dev | 19005d2 | 2026-12-07 |
+| Apple M3 Ultra | 96 GB | qwen3.8-27b-4bit (speculative decoding, DFlash 2 draft) | 262,144 | 328 tok/s (4,062 tokens) | 57k tok/s (3,840 cached; first token 0.88 s) | 47.5 tok/s prose · 64.3 code (55% prose · 71% code of drafted tokens accepted) | dev | 19005d2 | 2026-12-07 |
+| Apple M3 Ultra | 96 GB | qwen3.8-27b-4bit (KV cache 8-bit, speculative decoding, DFlash 2 draft) | 262,144 | 329 tok/s (4,062 tokens) | 48k tok/s (3,840 cached; first token 0.89 s) | 48.3 tok/s prose · 54.8 code (58% prose · 73% code of drafted tokens accepted) | dev | 19005d2 | 2026-12-07 |
+| Apple M3 Ultra | 96 GB | qwen3.8-27b-5bit | 262,144 | 324 tok/s (4,062 tokens) | 56k tok/s (3,840 cached; first token 0.86 s) | 31.4 tok/s prose · 31.4 code | dev | 19005d2 | 2026-12-07 |
+| Apple M3 Ultra | 96 GB | qwen3.8-27b-6bit | 262,144 | 323 tok/s (4,062 tokens) | 55k tok/s (3,840 cached; first token 0.87 s) | 28.1 tok/s prose · 28.1 code | dev | 19005d2 | 2026-12-07 |
+| Apple M3 Ultra | 96 GB | qwen3.8-27b-8bit | 262,144 | 326 tok/s (4,062 tokens) | 56k tok/s (3,840 cached; first token 0.88 s) | 23.0 tok/s prose · 22.9 code | dev | 19005d2 | 2026-12-07 |
+| Apple M3 Ultra | 96 GB | qwen3.5-122b-a10b-4bit | 165,888 | 753 tok/s (4,032 tokens) | 85k tok/s (3,840 cached; first token 0.42 s) | 62.7 tok/s prose · 62.8 code | dev | 19005d2 | 2026-12-07 |
+| Apple M3 Ultra | 96 GB | qwen3.5-122b-a10b-48gb | 262,144 | 737 tok/s (4,032 tokens) | 82k tok/s (3,840 cached; first token 0.43 s) | 55.7 tok/s prose · 55.7 code | dev | 19005d2 | 2026-12-07 |
+| Apple M3 Ultra | 96 GB | gemma-4-26b-a4b-4bit | 262,144 | 1709 tok/s (4,027 tokens) | 72k tok/s (3,840 cached; first token 0.28 s) | 119.3 tok/s prose · 119.2 code | dev | 19005d2 | 2026-12-07 |
+| Apple M3 Ultra | 96 GB | gemma-4-e4b-4bit | 131,072 | 2199 tok/s (4,027 tokens) | 175k tok/s (3,840 cached; first token 0.21 s) | 90.1 tok/s prose · 90.3 code | dev | 19005d2 | 2026-12-07 |
+| Apple M3 Ultra | 96 GB | gemma-4-31b-4bit | 262,144 | 262 tok/s (4,027 tokens) | 21k tok/s (3,840 cached; first token 1.32 s) | 32.5 tok/s prose · 32.5 code | dev | 19005d2 | 2026-12-07 |
+
+The rows dated 2026-12-07 are every listed model again after the engine moved onto mlx-vlm 0.8.3 (lmk 0.8.0); the earlier rows of the same models are on the engine before it.
 
 Numbers from real agent traffic (a 56-tool, 11k-token system prompt; a 27k-token conversation) are in the [README](../README.md); they differ from these synthetic probes and both are true under their conditions.

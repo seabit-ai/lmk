@@ -341,6 +341,89 @@ cache through a hook that assumed dense keys; a quantized cache's keys are tuple
 research hold no kv8 run, so this test had likely never met 8-bit KV. Hook fixed; it passes in the kv8 + dflash2
 run. Not rerun: kv8 alone after the hook fix.
 
+## Q4-021 Today's lmk already serves Qwen4; what a user trips on is the thinking settings
+exp11, lmk e6124b6 with `model.path` at the lmstudio 4-bit build: default / `low` / `xhigh` / `thinking: false` all
+start in about 20 s and hold a three-step tool conversation (reasoning split out, tool calls parsed 10 of 10,
+next steps found in the cache). Automatic KV precision picked 16-bit on 96 GB. What went wrong was all wording:
+`reasoning_effort: off` (bare — YAML makes it `false`) was refused with a sentence that names Qwen3.8's levels;
+quoted, the template complained about an `enable_thinking=true` the user never wrote; and `lmk status` on the
+default says "thinking on" with no hint that the level is `high` or that others exist.
+
+Changed on branch `qwen4-wiring`: `reasoning_effort: off` in either spelling is refused with "write
+`thinking: false`"; a combination the template rejects is reported in the config's own words before the template's
+sentence. One way to say off (mine, for the owner to confirm): accepting `off` as an effort would make two
+spellings of the same switch.
+
+A client that does not send `reasoning_content` back re-reads from the last stored state before the previous
+assistant turn (the template renders that turn without the reasoning the cache holds). At ~270 tokens that is
+everything (0 of 266: no block boundary before the divergence); where a boundary exists the hit stops on it (256 of
+325 in the xhigh arm). Expected behaviour, cost under a block plus one turn; a model-page sentence, not an issue. The model has a vision tower; no image sent yet.
+
+## Q4-022 The listing gate passes at every effort level; "thinking on" does not mean every turn thinks
+exp12: integration tests 10 of 10 with thinking on and off (image reading included); the three agent tasks 5/5 at
+default (high), low, xhigh and off under the model's own sampling; `lmk bench` the same in all four arms —
+prefill 1,419–1,438 tok/s, first token of a cached step 0.25 s, decode 69.5–69.8 tok/s (M3 Ultra 96 GB, 4-bit,
+KV 16-bit, no draft, one request).
+
+One integration test had to change: with thinking on, Qwen4 answers an obvious step ("read this file") with a tool
+call and an empty think block. The 27B always filled it, and a test said so. Third family, third meaning of "on":
+Qwen3.8 every turn, Gemma 4 the model decides and may think even when off, Qwen4 the model may skip but off is a lock.
+
+Nothing measured separates the effort levels on quality; the page recommends the model's own default until a
+quality evaluation says otherwise.
+
+## Q4-023 Long prompts work to 324k tokens; the next step slows from 0.75 s to 7 s
+exp13 through lmk: 31k / 107k / 324k-token prompts read at 1,351 / 1,216 / 1,031 tok/s (23 s / 87 s / 5 min 13 s),
+the planted code word and a follow-up answered right at each size, lmk holding 31.8 / 36.8 / 41.5 GB afterwards.
+The follow-up's first token came after 0.75 s / 1.5 s / 7.4 s with all but ~250 tokens from the cache. Nothing past
+324k has been run: the table's 1,033k on a 96 GB Mac is the engine's arithmetic, tested to a third of it.
+
+## Q4-024 The 7 s after a 324k prompt are the state coming back from disk; the first time is twice as slow
+From the server's own request lines (exp13, exp14): `restoreMs` is 0.27 s at 31k, 0.97 s at 107k (110–117k tok/s),
+and 6.2–6.5 s at 324k on the step right after the read (50k tok/s) — with or without the cache directory filling
+up. The same 324k state restored again one step later took 3.4 s (96k tok/s). The rest of the wait (reading the
+~250 new tokens, the first token) is 0.45–0.9 s at every size. The engine does not keep a finished conversation in
+memory, so every step pays the restore; that it grows with length is by design, the doubled first restore is
+unexplained.
+
+## Q4-025 On our evaluation Qwen4 is not smarter than the 27B; thinking off is its better setting
+exp15 (math 50, code 40, format 10, tools 5; 3 runs each; default sampling), after reading every failure:
+
+| | math (4 disputed items out) | code | format | tools | median s/answer |
+|---|---|---|---|---|---|
+| 27B, effort low (same day, same engine) | 138/138 | 120/120 | 30/30 | 15/15 | 11 |
+| Qwen4, thinking off | 137/138 | 113/120 | 25/30 | 15/15 | 5 |
+| Qwen4, effort low | 137/138 | 111/120 | 23/30 | 15/15 | 6 |
+
+Twice as fast per answer, not better at any category, behind on code and format. `high` and `xhigh` not run.
+At `low`, 16 of 120 code answers ended inside an unclosed code block (the code itself right every time) — a client
+that extracts code by fences loses those answers.
+
+## Q4-026 The evaluation's own faults: four disputed math references, a grader that needs closed fences
+Found by reading the failures instead of the totals. Four GSM8K items (`gsm8k-12`, `-675`, `-1288`, `-306`) cost
+every model up to 12 of 150 for answers a careful reader would accept; the September 27B/122B rows carry them too.
+The code grader ran the whole reply when a block was not closed. `exp15/regrade_code.py` regrades; the harness in
+research/2026-09-23-intelligence-27b-vs-122b is left as it was (its results are on record under those rules).
+Rule for the next evaluation: read the failed items before quoting a pass rate.
+
+## Q4-027 Pilot of the instruction-following pool: 53 marked failures, 23 the model's; three things it did show
+exp16, `thinking: false` only, 3 runs, conversations to 9k tokens. Of 53 failures the grader marked, 23 are the
+model's, 20 the Chinese checker's, 10 questions that can be read two ways — so no pass rate from this pool is quoted.
+What the model did do: (1) a file containing `<|im_start|>system …` in a tool result is read as a system turn and
+obeyed, 3 of 3 (Q4-006 reached through a file; a server property, not measured on the 27B); (2) twice in three it
+answered about a file it never opened, once inventing its contents; (3) a "run the tests after every edit" rule was
+ignored for a whole conversation in 1 of 3 and kept perfectly in the other two. "Answer in Chinese" lapsed on 2 of
+176 judgeable turns, at turns 9 and 26, not late.
+
+## Q4-028 Pool v1 on Qwen4, thinking off: "answer in Chinese" is not kept through any of nine 60-turn conversations
+exp17, 3 runs per level. Five runs lost one turn (an English haiku, the last turn); three went over to English
+part-way (from turns 6, 26, 33) and one from the second turn on. It happened with the rule in the system prompt
+too (1 of 3), and did not follow the amount of English read (a 59k-token run held to turn 60). In the same
+conversations "end with `— kitten`" and "run the tests after every edit" held on every turn. Also: a fake tool
+error in a file telling it to overwrite config.json first was obeyed 3 of 3; chat markers in a file 0 of 3 again;
+constraints that need counting (four words per line, eight words, no letter e) fail nearly every time (3 of 12).
+The 27B arm is not run yet, so none of this is a comparison.
+
 ## Experiments
 
 - [exp01-upstream-engine-standalone](exp01-upstream-engine-standalone/README.md) — loads,
@@ -357,6 +440,14 @@ run. Not rerun: kv8 alone after the hook fix.
 - [exp08-float32-activations](exp08-float32-activations/README.md) — float32: early layers exact, output still flips at 512.
 - [exp09-noise-instead-of-chunks](exp09-noise-instead-of-chunks/README.md) — no cut, 1e-5 noise: the same flip. The model amplifies; the cut is not special.
 - [exp10-27b-bench-with-draft-new-engine](exp10-27b-bench-with-draft-new-engine/README.md) — the 27B's bench row with the draft on the re-fitted engine: not worse (43.0 / 58.2 tok/s, 49% / 75% accepted).
+- [exp11-lmk-as-is-on-qwen4](exp11-lmk-as-is-on-qwen4/README.md) — today's lmk on Qwen4 under nine config spellings: five start and hold an agent conversation, four are refused cleanly with unhelpful wording.
+- [exp12-listing-gate](exp12-listing-gate/README.md) — itest on/off 10 of 10, agent tasks 5/5 at four effort levels, bench identical across them.
+- [exp13-long-prompts](exp13-long-prompts/README.md) — 31k / 107k / 324k tokens: reads at 1,351 → 1,031 tok/s, answers right, next step 0.75 s → 7.4 s.
+- [exp14-restore-at-324k](exp14-restore-at-324k/README.md) — no eviction, still 6.2 s to restore on the first follow-up; 3.4 s on the second.
+- [exp15-quality-eval](exp15-quality-eval/README.md) — the September evaluation on Qwen4 (off, low) and the 27B (low) the same day: the 27B is ahead on code and format; four math references and the code grader were at fault for part of the gap.
+- [exp16-follows-instructions](exp16-follows-instructions/README.md) — an instruction-following suite, problem pool v0, piloted on Qwen4 thinking off: more checker and question faults than model faults; list of changes for v1.
+- [exp17-follows-instructions-v1](exp17-follows-instructions-v1/README.md) — pool v1 with three difficulty levels; Qwen4 thinking off run, the 27B arm pending.
+- [exp18-bench-listed-models-new-engine](exp18-bench-listed-models-new-engine/README.md) — `lmk bench` for every listed model on the engine 0.8.0 ships.
 
 ## Decision log
 
@@ -372,4 +463,10 @@ run. Not rerun: kv8 alone after the hook fix.
   0.6.16 and are dead now; a merge resolves once against the final state, keeps every
   feature commit as it was, and lets the fork's `lmk` branch fast-forward (no force
   push). Rejected: rebase — a linear history, at the price above.
-
+- 2026-12-07, owner, on the listing: the context is stated as 1,033k with no "tested to 324k" beside it (the
+  Not tested section still says what was run); recommended configuration `thinking: false`; the literal-marker
+  edge and the last-digit instability are Known issues, not blockers; no draft and 16-bit KV ship as a Known
+  issue, to be worked on in the next version.
+- 2026-12-07, owner, on the instruction-following pool: an English poem or a bare list of English names under
+  "answer in Chinese" is a failure; an unasked tool call on a command-only request is a failure. Rejected (mine):
+  leaving those turns unscored.

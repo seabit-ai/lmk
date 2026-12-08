@@ -1,0 +1,16 @@
+{
+ "content": "## Setting Up\n\nLet the first person's share be $x$.\n\n- **First:** $x$\n- **Second:** $x + 80$\n- **Third:** $2(x + 80)$\n\n## Writing the Equation\n\nThe three shares total $1920:\n\n$$x + (x + 80) + 2(x + 80) = 1920$$\n\n## Solving\n\n$$x + x + 80 + 2x + 160 = 1920$$\n\n$$4x + 240 = 1920$$\n\n$$4x = 1680$$\n\n$$x = 420$$\n\n## Check\n\n- First: $420\n- Second: $420 + 80 = 500\n- Third: $2 \\times 500 = 1000$\n\nTotal: $420 + 500 + 1000 = 1920$ ✓\n\nAnswer: 420",
+ "reasoning": "Let first = x, second = x+80, third = 2(x+80). Sum: x + x+80 + 2x+160 = 4x + 240 = 1920 → 4x = 1680 → x = 420.\n\nCheck: 420, 500, 1000 → total 1920. Yes.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 335,
+ "ms": 9112,
+ "raw_message": {
+  "role": "assistant",
+  "content": "## Setting Up\n\nLet the first person's share be $x$.\n\n- **First:** $x$\n- **Second:** $x + 80$\n- **Third:** $2(x + 80)$\n\n## Writing the Equation\n\nThe three shares total $1920:\n\n$$x + (x + 80) + 2(x + 80) = 1920$$\n\n## Solving\n\n$$x + x + 80 + 2x + 160 = 1920$$\n\n$$4x + 240 = 1920$$\n\n$$4x = 1680$$\n\n$$x = 420$$\n\n## Check\n\n- First: $420\n- Second: $420 + 80 = 500\n- Third: $2 \\times 500 = 1000$\n\nTotal: $420 + 500 + 1000 = 1920$ ✓\n\nAnswer: 420",
+  "reasoning_content": "Let first = x, second = x+80, third = 2(x+80). Sum: x + x+80 + 2x+160 = 4x + 240 = 1920 → 4x = 1680 → x = 420.\n\nCheck: 420, 500, 1000 → total 1920. Yes."
+ },
+ "pass": true,
+ "got": "420",
+ "want": "420"
+}

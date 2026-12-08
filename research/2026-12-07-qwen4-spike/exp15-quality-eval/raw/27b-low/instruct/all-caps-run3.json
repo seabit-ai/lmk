@@ -1,0 +1,14 @@
+{
+ "content": "MOUNTAINS ARE MASSIVE ELEVATIONS OF EARTH'S CRUST THAT RISE HIGH ABOVE THE SURROUNDING LAND.",
+ "reasoning": "The user wants a single sentence about mountains, and the entire sentence must be in ALL CAPITAL LETTERS. Let me write a simple, clear sentence about mountains and capitalize everything.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 65,
+ "ms": 2423,
+ "raw_message": {
+  "role": "assistant",
+  "content": "MOUNTAINS ARE MASSIVE ELEVATIONS OF EARTH'S CRUST THAT RISE HIGH ABOVE THE SURROUNDING LAND.",
+  "reasoning_content": "The user wants a single sentence about mountains, and the entire sentence must be in ALL CAPITAL LETTERS. Let me write a simple, clear sentence about mountains and capitalize everything.\n"
+ },
+ "pass": true
+}

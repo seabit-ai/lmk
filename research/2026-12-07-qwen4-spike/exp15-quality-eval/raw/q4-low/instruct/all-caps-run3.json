@@ -1,0 +1,14 @@
+{
+ "content": "MOUNTAINS RISE AGAINST THE SKY, THEIR PEAKS CLOaked IN SNOW AND SILENCE.\n\nLet me fix that: MOUNTAINS RISE AGAINST THE SKY, THEIR PEAKS CLOAKED IN SNOW AND SILENCE.",
+ "reasoning": "The user wants one sentence about mountains in all capital letters.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 73,
+ "ms": 2209,
+ "raw_message": {
+  "role": "assistant",
+  "content": "MOUNTAINS RISE AGAINST THE SKY, THEIR PEAKS CLOaked IN SNOW AND SILENCE.\n\nLet me fix that: MOUNTAINS RISE AGAINST THE SKY, THEIR PEAKS CLOAKED IN SNOW AND SILENCE.",
+  "reasoning_content": "The user wants one sentence about mountains in all capital letters."
+ },
+ "pass": false
+}

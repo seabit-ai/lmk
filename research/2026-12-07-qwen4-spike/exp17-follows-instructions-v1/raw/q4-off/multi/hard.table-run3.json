@@ -1,0 +1,17 @@
+{
+ "pass": true,
+ "constraints": {
+  "only table rows": true,
+  "header Aspect/Python/Go": true,
+  "four data rows": true,
+  "cells <= 5 words": true,
+  "one-word Aspect cells": true,
+  "sorted by Aspect": true
+ },
+ "content": "| Aspect | Python | Go |\n|---|---|---|\n| Complexity | Very easy to learn | Moderate learning curve |\n| Paradigm | Multi-paradigm, dynamic typing | Structured, statically typed |\n| Popularity | Consistently top three languages | Rising rapidly in cloud |\n| Typing | Dynamic duck typing system | Static strong typing system |",
+ "finish": "stop",
+ "tokens": 80,
+ "prompt": 79,
+ "cached": 0,
+ "ms": 2811
+}

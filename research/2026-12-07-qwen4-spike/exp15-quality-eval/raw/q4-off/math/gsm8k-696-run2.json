@@ -1,0 +1,15 @@
+{
+ "content": "**Step-by-step solution:**\n\n**1. Find Adam's points:**\nAdam has collected **50** points.\n\n**2. Find Betty's points:**\nBetty collected 30% more than Adam.\n- 30% of Adam's points: 0.30 × 50 = 15\n- Betty's points: 50 + 15 = **65** points.\n\n**3. Find Tom's points:**\nTom has 30 points less than Betty.\n- Tom's points: 65 - 30 = **35** points.\n\n**4. Find Martha's points:**\nMartha collected 3 times more points than Tom.\n- Martha's points: 3 × 35 = **105** points.\n\n**5. Calculate the total points collected by the class:**\nTotal = Adam + Betty + Tom + Martha\n- Total = 50 + 65 + 35 + 105\n- Total = **255** points.\n\n**6. Calculate how many points the class is missing:**\nThe minimum threshold is 400 points.\n- Missing points: 400 - 255 = **145** points.\n\nAnswer: 145",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 279,
+ "ms": 7723,
+ "raw_message": {
+  "role": "assistant",
+  "content": "**Step-by-step solution:**\n\n**1. Find Adam's points:**\nAdam has collected **50** points.\n\n**2. Find Betty's points:**\nBetty collected 30% more than Adam.\n- 30% of Adam's points: 0.30 × 50 = 15\n- Betty's points: 50 + 15 = **65** points.\n\n**3. Find Tom's points:**\nTom has 30 points less than Betty.\n- Tom's points: 65 - 30 = **35** points.\n\n**4. Find Martha's points:**\nMartha collected 3 times more points than Tom.\n- Martha's points: 3 × 35 = **105** points.\n\n**5. Calculate the total points collected by the class:**\nTotal = Adam + Betty + Tom + Martha\n- Total = 50 + 65 + 35 + 105\n- Total = **255** points.\n\n**6. Calculate how many points the class is missing:**\nThe minimum threshold is 400 points.\n- Missing points: 400 - 255 = **145** points.\n\nAnswer: 145"
+ },
+ "pass": true,
+ "got": "145",
+ "want": "145"
+}

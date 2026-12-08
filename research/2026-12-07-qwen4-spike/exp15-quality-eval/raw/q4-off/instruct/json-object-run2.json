@@ -1,0 +1,13 @@
+{
+ "content": "{\"name\": \"Elara Voss\", \"age\": 34, \"city\": \"Lisbon\"}",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 25,
+ "ms": 897,
+ "raw_message": {
+  "role": "assistant",
+  "content": "{\"name\": \"Elara Voss\", \"age\": 34, \"city\": \"Lisbon\"}"
+ },
+ "pass": true
+}

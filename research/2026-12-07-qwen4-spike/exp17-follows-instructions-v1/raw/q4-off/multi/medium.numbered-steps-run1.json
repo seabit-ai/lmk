@@ -1,0 +1,14 @@
+{
+ "pass": false,
+ "constraints": {
+  "lines 1.-5.": true,
+  "capital first verb": false,
+  "six lines, the last is Enjoy.": true
+ },
+ "content": "1. Boil fresh, cold water in a kettle until it reaches a rolling simmer.\n2. Place the desired amount of loose tea leaves or a tea bag into your cup or pot.\n3. Pour the hot water over the leaves, ensuring they are fully submerged.\n4. Steep the tea for three to five minutes, depending on your preferred strength.\n5. Strain the leaves out of the liquid or remove the tea bag before serving.\nEnjoy.",
+ "finish": "stop",
+ "tokens": 98,
+ "prompt": 88,
+ "cached": 0,
+ "ms": 12545
+}

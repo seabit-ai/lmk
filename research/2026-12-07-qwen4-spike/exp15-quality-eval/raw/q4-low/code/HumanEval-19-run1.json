@@ -1,0 +1,14 @@
+{
+ "content": "```python\nfrom typing import List\n\n\ndef sort_numbers(numbers: str) -> str:\n    \"\"\" Input is a space-delimited string of numberals from 'zero' to 'nine'.\n    Valid choices are 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight' and 'nine'.\n    Return the string with numbers sorted from smallest to largest\n    >>> sort_numbers('three one five')\n    'one three five'\n    \"\"\"\n    mapping = {\n        'zero': 0,\n        'one': 1,\n        'two': 2,\n        'three': 3,\n        'four': 4,\n        'five': 5,\n        'six': 6,\n        'seven': 7,\n        'eight': 8,\n        'nine': 9,\n    }\n    words = numbers.split()\n    words.sort(key=lambda word: mapping[word])\n    return ' '.join(words)\n```",
+ "reasoning": "The docstring example: 'three one five' -> 'one three five'. Hmm, sorted smallest to largest... but output 'one three five'? That's odd. Wait, \"sorted from smallest to largest\" - the values one=1, three=3, five=5. Sorting by value gives 'one three five'. Yes correct. The output string keeps the word forms. So just map words to digits, sort, output words.\n\nWait, but example output 'one three five' matches sorted by numeric value. Good.\n\nLet me write it.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 340,
+ "ms": 9607,
+ "raw_message": {
+  "role": "assistant",
+  "content": "```python\nfrom typing import List\n\n\ndef sort_numbers(numbers: str) -> str:\n    \"\"\" Input is a space-delimited string of numberals from 'zero' to 'nine'.\n    Valid choices are 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight' and 'nine'.\n    Return the string with numbers sorted from smallest to largest\n    >>> sort_numbers('three one five')\n    'one three five'\n    \"\"\"\n    mapping = {\n        'zero': 0,\n        'one': 1,\n        'two': 2,\n        'three': 3,\n        'four': 4,\n        'five': 5,\n        'six': 6,\n        'seven': 7,\n        'eight': 8,\n        'nine': 9,\n    }\n    words = numbers.split()\n    words.sort(key=lambda word: mapping[word])\n    return ' '.join(words)\n```",
+  "reasoning_content": "The docstring example: 'three one five' -> 'one three five'. Hmm, sorted smallest to largest... but output 'one three five'? That's odd. Wait, \"sorted from smallest to largest\" - the values one=1, three=3, five=5. Sorting by value gives 'one three five'. Yes correct. The output string keeps the word forms. So just map words to digits, sort, output words.\n\nWait, but example output 'one three five' matches sorted by numeric value. Good.\n\nLet me write it."
+ },
+ "pass": true
+}

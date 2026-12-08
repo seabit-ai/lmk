@@ -1,0 +1,16 @@
+{
+ "content": "**Step 1 — Cast:** $200 (flat)\n\n**Step 2 — Doctor's visit (30 minutes at $300/hour):**\n30 minutes = 0.5 hours → 0.5 × $300 = $150\n\n**Step 3 — Painkillers (30 pills at $4 each):**\n30 × $4 = $120\n\n**Step 4 — Parking (2 hours at $6/hour):**\n2 × $6 = $12\n\n**Step 5 — Total:**\n$200 + $150 + $120 + $12 = $482\n\nAnswer: 482",
+ "reasoning": "Cast $200. Visit: $300/hour for 30 minutes = $150. Painkillers 30 × $4 = $120. Parking: mandatory minimum 2 hours at $6/hour = $12.\n\nTotal = 200 + 150 + 120 + 12 = 482.\n\nHmm, parking $6/hour... \"mandatory minimum of 2 hours of parking\" — 2 hours × 6 = 12.\n\nTotal 482.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 277,
+ "ms": 7655,
+ "raw_message": {
+  "role": "assistant",
+  "content": "**Step 1 — Cast:** $200 (flat)\n\n**Step 2 — Doctor's visit (30 minutes at $300/hour):**\n30 minutes = 0.5 hours → 0.5 × $300 = $150\n\n**Step 3 — Painkillers (30 pills at $4 each):**\n30 × $4 = $120\n\n**Step 4 — Parking (2 hours at $6/hour):**\n2 × $6 = $12\n\n**Step 5 — Total:**\n$200 + $150 + $120 + $12 = $482\n\nAnswer: 482",
+  "reasoning_content": "Cast $200. Visit: $300/hour for 30 minutes = $150. Painkillers 30 × $4 = $120. Parking: mandatory minimum 2 hours at $6/hour = $12.\n\nTotal = 200 + 150 + 120 + 12 = 482.\n\nHmm, parking $6/hour... \"mandatory minimum of 2 hours of parking\" — 2 hours × 6 = 12.\n\nTotal 482."
+ },
+ "pass": true,
+ "got": "482",
+ "want": "482"
+}

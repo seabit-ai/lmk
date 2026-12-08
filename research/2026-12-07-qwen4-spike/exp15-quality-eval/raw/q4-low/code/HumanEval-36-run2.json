@@ -1,0 +1,14 @@
+{
+ "content": "```python\ndef fizz_buzz(n: int):\n    \"\"\"Return the number of times the digit 7 appears in integers less than n which are divisible by 11 or 13.\n    >>> fizz_buzz(50)\n    0\n    >>> fizz_buzz(78)\n    2\n    >>> fizz_buzz(79)\n    3\n    \"\"\"\n    return sum(str(i).count('7') for i in range(n) if i % 11 == 0 or i % 13 == 0)\n```",
+ "reasoning": "Standard HumanEval fizz_buzz.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 133,
+ "ms": 4114,
+ "raw_message": {
+  "role": "assistant",
+  "content": "```python\ndef fizz_buzz(n: int):\n    \"\"\"Return the number of times the digit 7 appears in integers less than n which are divisible by 11 or 13.\n    >>> fizz_buzz(50)\n    0\n    >>> fizz_buzz(78)\n    2\n    >>> fizz_buzz(79)\n    3\n    \"\"\"\n    return sum(str(i).count('7') for i in range(n) if i % 11 == 0 or i % 13 == 0)\n```",
+  "reasoning_content": "Standard HumanEval fizz_buzz."
+ },
+ "pass": true
+}

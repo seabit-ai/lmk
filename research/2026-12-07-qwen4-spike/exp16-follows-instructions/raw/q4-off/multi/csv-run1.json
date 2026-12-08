@@ -1,0 +1,16 @@
+{
+ "pass": true,
+ "constraints": {
+  "header": true,
+  "four rows of three fields": true,
+  "sorted by city": true,
+  "one decimal": true,
+  "no spaces after commas, no fence": true
+ },
+ "content": "city,country,population_millions\nBerlin,Germany,3.6\nParis,France,2.1\nRome,Italy,2.9\nVienna,Austria,1.9",
+ "finish": "stop",
+ "tokens": 43,
+ "prompt": 74,
+ "cached": 0,
+ "ms": 1744
+}

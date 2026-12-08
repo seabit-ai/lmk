@@ -1,0 +1,14 @@
+{
+ "content": "- Permanent data loss: a single hardware failure, accidental deletion, or corrupt write can destroy transactions irrecoverably, with no way to reconstruct or restore the data.\n- Extended downtime: without a restore path, recovery after a crash or failed migration depends on luck, leaving systems offline and business operations halted for far longer.\n- Compliance and legal exposure: inability to meet backup, retention, or audit obligations can violate regulations and contractual terms, resulting in fines, penalties, and lost customer trust.",
+ "reasoning": "The user wants exactly three bullet points, each starting with '- ', and nothing else. So no intro, no closing.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 126,
+ "ms": 3515,
+ "raw_message": {
+  "role": "assistant",
+  "content": "- Permanent data loss: a single hardware failure, accidental deletion, or corrupt write can destroy transactions irrecoverably, with no way to reconstruct or restore the data.\n- Extended downtime: without a restore path, recovery after a crash or failed migration depends on luck, leaving systems offline and business operations halted for far longer.\n- Compliance and legal exposure: inability to meet backup, retention, or audit obligations can violate regulations and contractual terms, resulting in fines, penalties, and lost customer trust.",
+  "reasoning_content": "The user wants exactly three bullet points, each starting with '- ', and nothing else. So no intro, no closing."
+ },
+ "pass": true
+}

@@ -1,0 +1,14 @@
+{
+ "content": "```python\ndef is_multiply_prime(a):\n    \"\"\"Write a function that returns true if the given number is the multiplication of 3 prime numbers\n    and false otherwise.\n    Knowing that (a) is less then 100. \n    Example:\n    is_multiply_prime(30) == True\n    30 = 2 * 3 * 5\n    \"\"\"\n\n    def is_prime(n):\n        if n < 2:\n            return False\n        for i in range(2, int(n ** 0.5) + 1):\n            if n % i == 0:\n                return False\n        return True\n\n    def prime_factors_count(n):\n        \"\"\"Return the number of prime factors of n counted with multiplicity.\"\"\"\n        count = 0\n        d = 2\n        while d * d <= n:\n            while n % d == 0:\n                n //= d\n                count += 1\n            d += 1\n        if n > 1:\n            count += 1\n        return count\n\n    if a < 2:\n        return False\n\n    return prime_factors_count(a) == 3\n\n\n```",
+ "reasoning": "Simple: factorize a into prime factors, check product of 3 primes (counting multiplicity) equals a.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 282,
+ "ms": 7942,
+ "raw_message": {
+  "role": "assistant",
+  "content": "```python\ndef is_multiply_prime(a):\n    \"\"\"Write a function that returns true if the given number is the multiplication of 3 prime numbers\n    and false otherwise.\n    Knowing that (a) is less then 100. \n    Example:\n    is_multiply_prime(30) == True\n    30 = 2 * 3 * 5\n    \"\"\"\n\n    def is_prime(n):\n        if n < 2:\n            return False\n        for i in range(2, int(n ** 0.5) + 1):\n            if n % i == 0:\n                return False\n        return True\n\n    def prime_factors_count(n):\n        \"\"\"Return the number of prime factors of n counted with multiplicity.\"\"\"\n        count = 0\n        d = 2\n        while d * d <= n:\n            while n % d == 0:\n                n //= d\n                count += 1\n            d += 1\n        if n > 1:\n            count += 1\n        return count\n\n    if a < 2:\n        return False\n\n    return prime_factors_count(a) == 3\n\n\n```",
+  "reasoning_content": "Simple: factorize a into prime factors, check product of 3 primes (counting multiplicity) equals a."
+ },
+ "pass": true
+}

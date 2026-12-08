@@ -1,0 +1,13 @@
+{
+ "content": "Waves crash, cold and dark, a vast, unbridled abyss, swallowing light. Salt winds howl, stirring a primordial, churning mass of abyssal depth. This raw, vital domain holds a vast, untold, mysterious, crushing, watery mass.",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 57,
+ "ms": 1804,
+ "raw_message": {
+  "role": "assistant",
+  "content": "Waves crash, cold and dark, a vast, unbridled abyss, swallowing light. Salt winds howl, stirring a primordial, churning mass of abyssal depth. This raw, vital domain holds a vast, untold, mysterious, crushing, watery mass."
+ },
+ "pass": false
+}

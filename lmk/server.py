@@ -202,6 +202,7 @@ class LmkServer:
     def status(self) -> dict:
         m = self._engine.loaded_model()
         board = self._board.snapshot()
+        effort_levels, effort_default = self._engine.reasoning_effort_levels()
         return {
             "build": self._build,
             "engine": engine_commit(),
@@ -210,7 +211,10 @@ class LmkServer:
                       "requested_context_length": m.requested_context_length,
                       "input_modalities": self._engine.input_modalities(),
                       "thinking": self._engine.thinking_enabled(),
-                      "reasoning_effort": self._engine.reasoning_effort(),
+                      # the level in use (set in config, else the template's own), and what else could be set
+                      "reasoning_effort": self._engine.reasoning_effort() or effort_default,
+                      "reasoning_effort_set": self._engine.reasoning_effort() is not None,
+                      "reasoning_effort_levels": effort_levels,
                       "kv_cache_bits": m.kv_cache_bits,
                       "kv_cache_bits_auto": self._kv_cache_bits_auto,
                       "mac_memory_gb": mac_memory_gb(get_current_memory().read().total_bytes),

@@ -1,0 +1,14 @@
+{
+ "content": "{\"name\":\"Mira Castellan\",\"age\":34,\"city\":\"Lisbon\"}",
+ "reasoning": "Simple JSON object with fictional person.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 28,
+ "ms": 1012,
+ "raw_message": {
+  "role": "assistant",
+  "content": "{\"name\":\"Mira Castellan\",\"age\":34,\"city\":\"Lisbon\"}",
+  "reasoning_content": "Simple JSON object with fictional person."
+ },
+ "pass": true
+}

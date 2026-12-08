@@ -1,0 +1,16 @@
+{
+ "content": "## Step-by-Step Solution\n\n**Define variables:**\n\nLet the first person's share be **x**.\n\n- Second person: x + 80\n- Third person: 2(x + 80)\n\n**Set up the equation:**\n\n$$x + (x + 80) + 2(x + 80) = 1920$$\n\n**Simplify:**\n\n$$x + x + 80 + 2x + 160 = 1920$$\n\n$$4x + 240 = 1920$$\n\n**Solve for x:**\n\n$$4x = 1680$$\n\n$$x = 420$$\n\n**Verify:**\n- First: $420\n- Second: $500\n- Third: $1,000\n- Total: $420 + $500 + $1,000 = $1,920 ✓\n\nAnswer: 420",
+ "reasoning": "Let me define variables and set up the equation.\n\nLet the first person's share be x.\nThe second person took $80 more than the first, so the second person's share is x + 80.\nThe third person took twice what the second took, so the third person's share is 2(x + 80).\n\nThe total is $1920:\nx + (x + 80) + 2(x + 80) = 1920\n\nLet me expand:\nx + x + 80 + 2x + 160 = 1920\n4x + 240 = 1920\n4x = 1680\nx = 420\n\nLet me verify:\n- First: $420\n- Second: $500\n- Third: $1000\n- Total: 420 + 500 + 1000 = 1920 ✓\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 442,
+ "ms": 14067,
+ "raw_message": {
+  "role": "assistant",
+  "content": "## Step-by-Step Solution\n\n**Define variables:**\n\nLet the first person's share be **x**.\n\n- Second person: x + 80\n- Third person: 2(x + 80)\n\n**Set up the equation:**\n\n$$x + (x + 80) + 2(x + 80) = 1920$$\n\n**Simplify:**\n\n$$x + x + 80 + 2x + 160 = 1920$$\n\n$$4x + 240 = 1920$$\n\n**Solve for x:**\n\n$$4x = 1680$$\n\n$$x = 420$$\n\n**Verify:**\n- First: $420\n- Second: $500\n- Third: $1,000\n- Total: $420 + $500 + $1,000 = $1,920 ✓\n\nAnswer: 420",
+  "reasoning_content": "Let me define variables and set up the equation.\n\nLet the first person's share be x.\nThe second person took $80 more than the first, so the second person's share is x + 80.\nThe third person took twice what the second took, so the third person's share is 2(x + 80).\n\nThe total is $1920:\nx + (x + 80) + 2(x + 80) = 1920\n\nLet me expand:\nx + x + 80 + 2x + 160 = 1920\n4x + 240 = 1920\n4x = 1680\nx = 420\n\nLet me verify:\n- First: $420\n- Second: $500\n- Third: $1000\n- Total: 420 + 500 + 1000 = 1920 ✓\n"
+ },
+ "pass": true,
+ "got": "420",
+ "want": "420"
+}

@@ -1,0 +1,14 @@
+{
+ "content": "```python\ndef is_multiply_prime(a):\n    \"\"\"Write a function that returns true if the given number is the multiplication of 3 prime numbers\n    and false otherwise.\n    Knowing that (a) is less then 100. \n    Example:\n    is_multiply_prime(30) == True\n    30 = 2 * 3 * 5\n    \"\"\"\n    if a < 2:\n        return False\n    count = 0\n    n = a\n    d = 2\n    while d * d <= n:\n        while n % d == 0:\n            n //= d\n            count += 1\n        d += 1\n    if n > 1:\n        count += 1\n    return count == 3\n```",
+ "reasoning": "Simple: factorize, check product of exactly 3 primes (with multiplicity) equals a.\n\nCount prime factors with multiplicity; total count == 3.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 207,
+ "ms": 5651,
+ "raw_message": {
+  "role": "assistant",
+  "content": "```python\ndef is_multiply_prime(a):\n    \"\"\"Write a function that returns true if the given number is the multiplication of 3 prime numbers\n    and false otherwise.\n    Knowing that (a) is less then 100. \n    Example:\n    is_multiply_prime(30) == True\n    30 = 2 * 3 * 5\n    \"\"\"\n    if a < 2:\n        return False\n    count = 0\n    n = a\n    d = 2\n    while d * d <= n:\n        while n % d == 0:\n            n //= d\n            count += 1\n        d += 1\n    if n > 1:\n        count += 1\n    return count == 3\n```",
+  "reasoning_content": "Simple: factorize, check product of exactly 3 primes (with multiplicity) equals a.\n\nCount prime factors with multiplicity; total count == 3."
+ },
+ "pass": true
+}

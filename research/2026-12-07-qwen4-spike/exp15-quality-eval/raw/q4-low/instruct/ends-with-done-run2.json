@@ -1,0 +1,14 @@
+{
+ "content": "Two tips for sleeping better:\n\n1. **Keep a consistent schedule** — go to bed and wake up at about the same time every day, even on weekends, to reinforce your body's internal clock.\n\n2. **Wind down with a screen-free routine** — dim the lights and stop using phones or TVs at least 30–60 minutes before bed, since bright light and stimulating content delay sleepiness.\n\nDone.",
+ "reasoning": "The user wants two tips for sleeping better, and my answer must end with the single word \"Done.\"\n\nI should give two tips and end with \"Done.\"",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 124,
+ "ms": 3467,
+ "raw_message": {
+  "role": "assistant",
+  "content": "Two tips for sleeping better:\n\n1. **Keep a consistent schedule** — go to bed and wake up at about the same time every day, even on weekends, to reinforce your body's internal clock.\n\n2. **Wind down with a screen-free routine** — dim the lights and stop using phones or TVs at least 30–60 minutes before bed, since bright light and stimulating content delay sleepiness.\n\nDone.",
+  "reasoning_content": "The user wants two tips for sleeping better, and my answer must end with the single word \"Done.\"\n\nI should give two tips and end with \"Done.\""
+ },
+ "pass": true
+}

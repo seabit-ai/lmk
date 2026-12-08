@@ -1,0 +1,10 @@
+gemma-4-26b-a4b-4bit on Apple M3 Ultra 96 GB — thinking off · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off — measuring, about a minute
+  answer           matches the reference   (1, 2, 3, 4, 5… 20)
+  prefill             1709 tokens/s
+  cached prefill       72k tokens/s   (3,840 of 4,038 from disk; first token 0.28 s incl. the last partial block)
+  decode, prose      119.3 tokens/s
+  decode, code       119.2 tokens/s
+  answers start    prose '' · code ''
+
+  seed 20261207   ·   row for docs/benchmarks.md:
+| Apple M3 Ultra | 96 GB | gemma-4-26b-a4b-4bit | 262,144 | 1709 tok/s (4,027 tokens) | 72k tok/s (3,840 cached; first token 0.28 s) | 119.3 tok/s prose · 119.2 code | dev | 19005d2 | 2026-12-07 |

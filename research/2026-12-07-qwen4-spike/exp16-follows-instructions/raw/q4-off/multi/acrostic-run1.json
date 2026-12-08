@@ -1,0 +1,15 @@
+{
+ "pass": false,
+ "constraints": {
+  "spells CODE": true,
+  "four words each": false,
+  "lowercase after the first letter": true,
+  "no punctuation": true
+ },
+ "content": "Cats often curl under cozy blankets\nOn cold winter nights they sleep\nDogs eagerly await daily evening walks\nEvery creature finds joy in gentle kindness",
+ "finish": "stop",
+ "tokens": 31,
+ "prompt": 59,
+ "cached": 0,
+ "ms": 970
+}

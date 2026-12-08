@@ -1,0 +1,14 @@
+{
+ "content": "```python\ndef largest_divisor(n: int) -> int:\n    \"\"\" For a given number n, find the largest number that divides n evenly, smaller than n\n    >>> largest_divisor(15)\n    5\n    \"\"\"\n    if n <= 1:\n        return 0\n    # The largest proper divisor is n divided by its smallest prime factor\n    smallest = None\n    for i in range(2, int(n ** 0.5) + 1):\n        if n % i == 0:\n            smallest = i\n            break\n    if smallest is None:\n        # n is prime (or 1 handled above), so largest proper divisor is 1\n        return 1\n    return n // smallest\n\n```",
+ "reasoning": "Simple: largest proper divisor. For n=15, 5. Use smallest prime factor: n // min_factor.\n\nWrite generic loop.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 196,
+ "ms": 5786,
+ "raw_message": {
+  "role": "assistant",
+  "content": "```python\ndef largest_divisor(n: int) -> int:\n    \"\"\" For a given number n, find the largest number that divides n evenly, smaller than n\n    >>> largest_divisor(15)\n    5\n    \"\"\"\n    if n <= 1:\n        return 0\n    # The largest proper divisor is n divided by its smallest prime factor\n    smallest = None\n    for i in range(2, int(n ** 0.5) + 1):\n        if n % i == 0:\n            smallest = i\n            break\n    if smallest is None:\n        # n is prime (or 1 handled above), so largest proper divisor is 1\n        return 1\n    return n // smallest\n\n```",
+  "reasoning_content": "Simple: largest proper divisor. For n=15, 5. Use smallest prime factor: n // min_factor.\n\nWrite generic loop."
+ },
+ "pass": true
+}

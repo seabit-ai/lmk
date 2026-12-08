@@ -1,0 +1,46 @@
+{
+ "pass": true,
+ "steps": [
+  {
+   "content": "",
+   "reasoning": "",
+   "tool_calls": [
+    {
+     "id": "call_c0c7ad2a18484407",
+     "type": "function",
+     "function": {
+      "name": "file_read",
+      "arguments": "{\"path\": \"x.txt\"}"
+     }
+    },
+    {
+     "id": "call_ccb5d2c0fac44c96",
+     "type": "function",
+     "function": {
+      "name": "file_read",
+      "arguments": "{\"path\": \"y.txt\"}"
+     }
+    }
+   ],
+   "finish": "tool_calls",
+   "tokens": 52,
+   "ms": 2067
+  },
+  {
+   "content": "7",
+   "reasoning": "3+4=7",
+   "tool_calls": [],
+   "finish": "stop",
+   "tokens": 8,
+   "ms": 537
+  }
+ ],
+ "tokens": 60,
+ "ms": 2604,
+ "finish": "stop",
+ "final_files": {
+  "x.txt": "one\ntwo\nthree\n",
+  "y.txt": "four\nfive\nsix\nseven\n"
+ },
+ "content": "7"
+}

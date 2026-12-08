@@ -1,0 +1,14 @@
+{
+ "content": "{\"name\":\"Mirela Apostolu\",\"age\":34,\"city\":\"Trieste\"}",
+ "reasoning": "Simple JSON output.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 25,
+ "ms": 904,
+ "raw_message": {
+  "role": "assistant",
+  "content": "{\"name\":\"Mirela Apostolu\",\"age\":34,\"city\":\"Trieste\"}",
+  "reasoning_content": "Simple JSON output."
+ },
+ "pass": true
+}

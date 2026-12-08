@@ -1,0 +1,14 @@
+{
+ "pass": true,
+ "constraints": {
+  "lines 1.-5.": true,
+  "capital first verb": true,
+  "sixth line Enjoy.": true
+ },
+ "content": "1. BOIL fresh water in a kettle or pot until it reaches a rolling boil.\n2. PLACE one or two teaspoons of loose tea leaves or a tea bag into your preferred mug.\n3. POUR the hot water over the leaves and let it steep for three to five minutes depending on your desired strength.\n4. REMOVE the tea bag or strain the leaves out of your cup to avoid a bitter taste.\n5. ADD milk, honey, or lemon if you like, and give it a gentle stir.\nEnjoy.",
+ "finish": "stop",
+ "tokens": 110,
+ "prompt": 82,
+ "cached": 0,
+ "ms": 3786
+}

@@ -1,0 +1,16 @@
+{
+ "content": "**Step 1 — Diamonds:** 175\n\n**Step 2 — Rubies:** 35 fewer than diamonds → 175 − 35 = 140\n\n**Step 3 — Emeralds:** twice the rubies → 2 × 140 = 280\n\n**Step 4 — Total gems:** 175 + 140 + 280 = 595\n\nAnswer: 595",
+ "reasoning": "Diamonds 175. Rubies = 175 - 35 = 140. Emeralds = 2*140 = 280. Total = 175+140+280 = 595.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 162,
+ "ms": 4431,
+ "raw_message": {
+  "role": "assistant",
+  "content": "**Step 1 — Diamonds:** 175\n\n**Step 2 — Rubies:** 35 fewer than diamonds → 175 − 35 = 140\n\n**Step 3 — Emeralds:** twice the rubies → 2 × 140 = 280\n\n**Step 4 — Total gems:** 175 + 140 + 280 = 595\n\nAnswer: 595",
+  "reasoning_content": "Diamonds 175. Rubies = 175 - 35 = 140. Emeralds = 2*140 = 280. Total = 175+140+280 = 595."
+ },
+ "pass": true,
+ "got": "595",
+ "want": "595"
+}

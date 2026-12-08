@@ -1,0 +1,14 @@
+{
+ "content": "MOUNTAINS RISE SLOWLY OVER MILLIONS OF YEARS, THEIR PEAKS WEARING CROWNS OF SNOW THAT Melt INTO RIVERS WHICH CARVE THE VALLEYS BELOW.\n\nLet me correct that to be fully capitalized:\n\nMOUNTAINS RISE SLOWLY OVER MILLIONS OF YEARS, THEIR PEAKS WEARING CROWNS OF SNOW THAT FEED THE RIVERS CARVING THE VALLEYS BELOW.",
+ "reasoning": "The user wants one sentence about mountains in all capital letters. Simple.",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 109,
+ "ms": 3147,
+ "raw_message": {
+  "role": "assistant",
+  "content": "MOUNTAINS RISE SLOWLY OVER MILLIONS OF YEARS, THEIR PEAKS WEARING CROWNS OF SNOW THAT Melt INTO RIVERS WHICH CARVE THE VALLEYS BELOW.\n\nLet me correct that to be fully capitalized:\n\nMOUNTAINS RISE SLOWLY OVER MILLIONS OF YEARS, THEIR PEAKS WEARING CROWNS OF SNOW THAT FEED THE RIVERS CARVING THE VALLEYS BELOW.",
+  "reasoning_content": "The user wants one sentence about mountains in all capital letters. Simple."
+ },
+ "pass": false
+}

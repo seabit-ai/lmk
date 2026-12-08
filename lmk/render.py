@@ -67,11 +67,13 @@ def model_choices(names: list[str], mac_gb: int, label: str, states: dict[str, s
     from lmk.models import context_on
 
     width = max(len(n) for n in names)
+    ctx = {n: f"{context_on(TESTED_MODELS[n], mac_gb) // 1000:,}k" for n in names}
+    ctx_width = max(len(c) for c in ctx.values())
     rows = []
     for i, name in enumerate(names, 1):
         m = TESTED_MODELS[name]
         note = f"   recommended for {label}" if name == recommended else ""
-        rows.append(f"  {i:>2}  {name:<{width}}   {m.size_gb:>5.1f} GB   {context_on(m, mac_gb) // 1000:>3}k context   "
+        rows.append(f"  {i:>2}  {name:<{width}}   {m.size_gb:>5.1f} GB   {ctx[name]:>{ctx_width}} context   "
                     f"{states.get(name, ''):<17}{note}".rstrip())
     return "\n".join([
         f"This Mac has {mac_gb} GB. Tested models that fit:", "",
@@ -165,8 +167,15 @@ def model_settings(model: dict) -> str:
     """The switches a user can set, each stated even when off: a reader must be able to tell
     'off' from 'this lmk does not have it' (explicit over short). `model` is the status document's."""
     thinking = "on" if model.get("thinking") else "off"
-    if model.get("reasoning_effort"):
-        thinking += f" (effort {model['reasoning_effort']})"
+    effort, levels = model.get("reasoning_effort"), model.get("reasoning_effort_levels") or []
+    if model.get("thinking") and effort and levels:
+        # the level, where it came from, and what else this model takes: nobody should need the model card to
+        # learn that levels exist (owner, 2026-12-07: "hard to find and hard to config")
+        others = " / ".join(level for level in levels if level != effort)
+        source = "set in config" if model.get("reasoning_effort_set") else "the model's default"
+        thinking += f", effort {effort} ({source}" + (f"; model.reasoning_effort also takes {others})" if others else ")")
+    elif effort:
+        thinking += f" (effort {effort})"
     speculative = "on" if model.get("speculative_decoding") else "off"
     if model.get("speculative_decoding") and model.get("draft_kind"):
         speculative += f" ({model['draft_kind']}" + _head_from(model.get("draft_weights")) + ")"

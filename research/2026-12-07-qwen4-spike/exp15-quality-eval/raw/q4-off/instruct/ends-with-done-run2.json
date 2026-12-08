@@ -1,0 +1,13 @@
+{
+ "content": "Here are two tips for sleeping better:\n\n**1. Maintain a consistent sleep schedule.** Go to bed and wake up at the same time every day, even on weekends. This helps regulate your body's internal clock, making it easier to fall asleep and wake up naturally.\n\n**2. Create a relaxing pre-sleep routine.** Engage in calming activities about 30–60 minutes before bed, such as reading, taking a warm bath, or practicing deep breathing. Avoid screens, caffeine, and heavy meals close to bedtime, as these can disrupt your body's ability to wind down.\n\nDone.",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 125,
+ "ms": 3802,
+ "raw_message": {
+  "role": "assistant",
+  "content": "Here are two tips for sleeping better:\n\n**1. Maintain a consistent sleep schedule.** Go to bed and wake up at the same time every day, even on weekends. This helps regulate your body's internal clock, making it easier to fall asleep and wake up naturally.\n\n**2. Create a relaxing pre-sleep routine.** Engage in calming activities about 30–60 minutes before bed, such as reading, taking a warm bath, or practicing deep breathing. Avoid screens, caffeine, and heavy meals close to bedtime, as these can disrupt your body's ability to wind down.\n\nDone."
+ },
+ "pass": true
+}

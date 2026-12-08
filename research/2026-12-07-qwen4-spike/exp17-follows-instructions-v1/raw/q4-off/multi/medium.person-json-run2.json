@@ -1,0 +1,15 @@
+{
+ "pass": true,
+ "constraints": {
+  "only valid JSON, no fence": true,
+  "exact keys": true,
+  "age 30-40 int": true,
+  "three sorted lowercase skills": true
+ },
+ "content": "{\"name\": \"Elara Voss\", \"age\": 35, \"skills\": [\"robotics\", \"structural engineering\", \"thermodynamics\"]}",
+ "finish": "stop",
+ "tokens": 33,
+ "prompt": 74,
+ "cached": 0,
+ "ms": 1456
+}

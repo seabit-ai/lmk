@@ -1,0 +1,15 @@
+{
+ "pass": true,
+ "constraints": {
+  "first is a question": true,
+  "'amber' and ends with '!'": true,
+  "no 'leaves'": true,
+  "under 40 words": true
+ },
+ "content": "Do golden birches whisper as they dance? Their amber canopies paint the October sky with burning brilliance!",
+ "finish": "stop",
+ "tokens": 22,
+ "prompt": 71,
+ "cached": 0,
+ "ms": 1164
+}

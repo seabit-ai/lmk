@@ -5,7 +5,7 @@ answer, the last events and the last traceback. Nothing is sent anywhere — the
 """
 from typing import Optional
 
-from lmk.bench import CANARY_EXPECTED, Probe, canary_matches
+from lmk.bench import CANARY_EXPECTED, CANARY_TOKENS, Probe, canary_matches
 from lmk.render import status_block
 
 ISSUES_URL = "https://github.com/seabit-ai/lmk/issues/new"
@@ -22,7 +22,10 @@ def markdown(*, machine: dict, build: str, engine: str, config_text: str, config
            "", f"## Configuration (`{config_path}`)", "```yaml", config_text.rstrip("\n"), "```", ""]
     out.append("## Canary (a fixed prompt, temperature 0; the answer must contain 1, 2, … 20)")
     if canary is not None:
-        verdict = "matches the reference" if canary_matches(canary.text) else "**DIFFERS from the reference — this Mac may be producing wrong text**"
+        if not canary.text.strip() and canary.completion_tokens >= CANARY_TOKENS:
+            verdict = f"not checked — the model was still thinking after {CANARY_TOKENS:,} tokens"
+        else:
+            verdict = "matches the reference" if canary_matches(canary.text) else "**DIFFERS from the reference — this Mac may be producing wrong text**"
         out += [f"- {verdict}", f"- answer ({canary.completion_tokens} tokens, first token {canary.first_token_ms / 1000:.2f} s):",
                 "```", canary.text.strip()[:600], "```"]
     else:

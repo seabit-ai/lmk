@@ -1,0 +1,15 @@
+{
+ "pass": true,
+ "constraints": {
+  "starts and ends with table rows": true,
+  "header Aspect/Python/Go": true,
+  "four data rows": true,
+  "cells <= 5 words": true
+ },
+ "content": "| Aspect | Python | Go |\n|--------|--------|-----|\n| Typing system | Dynamically typed | Statically typed |\n| Speed | Slower, interpreted | Fast, compiled |\n| Syntax style | Concise, indentation-based | Verbose, brace-based |\n| Concurrency | Limited by GIL | Goroutines built-in |",
+ "finish": "stop",
+ "tokens": 75,
+ "prompt": 64,
+ "cached": 0,
+ "ms": 2225
+}
