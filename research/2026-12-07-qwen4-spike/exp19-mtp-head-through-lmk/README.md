@@ -43,4 +43,23 @@ request). The 27B with its MTP head: 39.7 → 45 prose / 55 code tok/s, 62% of d
 `./run.sh split` then `./run.sh nodraft mtp-bf16 mtp-4bit`.
 
 ## 结果
-(not run yet)
+2026-12-08. Stopped before the first token; steps 3–4 of the method did not run.
+
+- **The head**: 31 `mtp.*` tensors, 1,717,249,536 bytes in bf16 (0.86B weights; the card's "2B" is not what is in the
+  files). `fetch_mtp.py` takes only those byte ranges from shards 31–33 (84 s instead of 9.75 GB at ~2 MB/s).
+  `split_mtp` without `--model-type` fails ("No native MTP tensors / registered splitter"), with
+  `--model-type qwen4_exp` it writes the drafter: 1.6 GB as released, 461 MB at 4 bits (`raw/split-*.txt`).
+- **Try 1** (`raw/serve-mtp-bf16-try1-refused-by-name.log`): mlx-vlm's `validate_target_compatibility` refuses the
+  released model — "requires a Qwen4-Exp target model, got model_type='qwen4_moe_text'". Same check on mlx-vlm
+  main (0.8.4) today. Replaced in the engine worktree by its substance (the hyper-connection stream count).
+- **Try 2** (`raw/serve-mtp-bf16.log`): the model loads, the first request fails in the engine's round:
+  `AutoregressiveMTPDraftModel.reset() got an unexpected keyword argument 'left_padding'`. Not a one-line fix: this
+  head keeps its own sparse-attention cache, is prefilled from the target's hidden states for the whole prompt
+  (`prefill_from_target_hidden`) and demands equal acceptance across a batch; the engine's round code speaks the
+  Qwen3.5 head's interface (shared KV, no prefill).
+
+### Against the expectations
+1. Auto-detection fails, `--model-type qwen4_exp` works — yes.
+2. 1–2 GB in bf16 — yes, 1.72.
+3. Refused by name after adding the type — yes. What I did not foresee is the second wall behind it.
+4–7. Not reached. exp20 measures the head in mlx-vlm's own loop instead.
