@@ -30,4 +30,25 @@ engine hands that error to the one request.
 `./run.sh`
 
 ## 结果
-(not run yet)
+Run 2026-12-08, lmk 90bf9b7, engine 8f1aeee. The engine fitted **4,352 tokens** (`working_set=18.50GiB
+baseline=14.95GiB`); lmk logged `LmkContextLowered` (requested 262,144, in use 4,352).
+
+| case | prompt tokens | not streaming | streaming |
+|---|---|---|---|
+| `fits` | 1,887 | 200, `MAGPIE-2000` | 200, `MAGPIE-2000` |
+| `prompt-over` | 5,836 | **HTTP 500**, `{"error": {"type": "internal_error", "message": "lmk failed on this request: Prepared prompt has 5,836 tokens, exceeding the fitted 4,352-token context"}}` | **HTTP 200 and an empty stream**: no content, no finish reason, no usage, no error chunk — the connection just ends |
+| `answer-over` | 3,790 + `max_tokens` 1,000 | 200, 1,000 tokens written, `finish_reason: length` (at `max_tokens`); total 4,790 | the same |
+
+Against the expectations:
+1. Context in use between 4,096 and 8,192: yes, 4,352.
+2. `prompt-over` is an error, not an answer: yes. "The wording does not tell the client": **half wrong** — not
+   streaming, the engine's sentence comes through and names both numbers; but it is a 500 `internal_error` (the
+   server's fault, by its own account) and nothing a client can match on. Streaming is worse than I expected: I
+   wrote "an HTTP 200 that ends with an error chunk"; there is no chunk at all. `server._route_post` sends the
+   error body only if no response byte has gone out, and a stream has already started when the engine refuses.
+3. `answer-over`: generation ran past the fitted context (4,790 tokens against 4,352) and ended at `max_tokens`.
+   Nothing stops an answer at the context.
+4. The server stayed up; the next requests answered.
+
+Not measured: what the memory does when an answer runs far past the fit (here 438 tokens past); a prompt with
+images; the same on a Mac where the fit is small for real.
