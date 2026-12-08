@@ -34,7 +34,13 @@ about chat templates and writes it back would write the rewrite into the file.
 Known risk of A, not measured: at the seam between a template part and a content part the tokens can differ from
 what tokenizing the whole string gives.
 
-## Point 3 — markers the tokenizer's own switch does not cover — OPEN
+## Point 3 — markers the tokenizer's own switch does not cover — DECIDED
+Owner, 2026-12-08: "agree."
+**Marker-looking text in content is tokenized with a copy of the tokenizer whose added-token list is empty** (same
+vocabulary, same merges): one rule for every model, no per-model list of markers. Rejected: the tokenizer's
+`split_special_tokens` switch — it leaves whole the added tokens a model does not flag special, a different set
+on each model.
+
 Measured 2026-12-08 on both tokenizers:
 - `encode(..., split_special_tokens=True)`: `<|im_start|>` and `<|im_end|>` come out as plain pieces (`<`, `|`,
   `im`, `_start`, `|`, `>`) and decode back to the same text on both. `<think>` does on Qwen4's tokenizer and does
@@ -44,6 +50,12 @@ Measured 2026-12-08 on both tokenizers:
   each): a test string with `<|im_start|>`, `<|im_end|>`, `<think>`, `<tool_call>`, `<|endoftext|>`, accents,
   Chinese and code produces no marker id on either model and decodes back exactly; ordinary text and code get the
   same ids as today.
+
+## Point 4 — the seam between template and content — OPEN
+Measured 2026-12-08, both tokenizers: none of the 33 added tokens has a strip / single-word / normalize flag, and
+for 3,000 random strings of text and markers on each, tokenizing the whole string gives exactly
+tokens(text before) + marker id + tokens(text after): a marker is already a hard boundary today, the text on
+either side of it is tokenized on its own. The tokenizer also reports each token's character offsets.
 
 ## Enqueued, not part of this dialogue
 - "How easily is this model talked into something by a file" as a per-model measurement (owner's question,
