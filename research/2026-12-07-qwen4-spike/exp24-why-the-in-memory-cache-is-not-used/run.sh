@@ -11,6 +11,9 @@ for arm in ${@:-q4-off q4-low 27b-low 27b-off}; do
     q4-low)  M="name: qwen4-35b-a3b-4bit, reasoning_effort: low" ;;
     27b-low) M="name: qwen3.8-27b-4bit, reasoning_effort: low" ;;
     27b-off) M="name: qwen3.8-27b-4bit, thinking: false" ;;
+    q4-low-content-only)  M="name: qwen4-35b-a3b-4bit, reasoning_effort: low"; export CONTENT_ONLY=1 ;;
+    q4-off-content-only)  M="name: qwen4-35b-a3b-4bit, thinking: false"; export CONTENT_ONLY=1 ;;
+    27b-low-content-only) M="name: qwen3.8-27b-4bit, reasoning_effort: low"; export CONTENT_ONLY=1 ;;
     *) echo "unknown arm $arm"; continue ;;
   esac
   HOME_T=$(mktemp -d /tmp/lmk-exp24-XXXX); mkdir -p "$HOME_T/cache" "$HOME_T/logs"

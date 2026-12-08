@@ -36,4 +36,38 @@ long conversations — only which path is taken.
 `./run.sh` (after exp23 has finished: one GPU, one port).
 
 ## 结果
-(not run yet)
+2026-12-08, lmk eaa5db4, engine 19005d2. `raw/serve-<arm>.log` (the `hotPlan` / `hotLoad` lines are the
+instrument's), `raw/probe-<arm>.jsonl`. Follow-up steps served from memory, of 4 per arm:
+
+| arm | client sends back | from memory | the others |
+|---|---|---|---|
+| `q4-off`, `q4-low`, `27b-low`, `27b-off` | the whole assistant message, `reasoning_content` included | 4 of 4 each (trim 0, `restoreMs` 0–2) | — |
+| `q4-off-content-only` | role, content, tool calls | 4 of 4 | — |
+| `q4-low-content-only` | role, content, tool calls | 2 of 4 | trim 145 and 116 refused → one step read cold, one from disk |
+| `27b-low-content-only` | role, content, tool calls | 0 of 4 | trim 103 / 98 / 50 / 40 refused → disk, 256–512 of 399–600 tokens |
+
+The three `…-content-only` arms were added after the first four came back all "hot": my probe appended the
+assistant message as lmk returned it, thinking included, so the case the hypothesis is about never occurred.
+
+- **The mechanism is as read from the code, and it has one trigger: thinking on, and a client that does not send
+  the thinking back.** Then the next prompt leaves the held tokens where the thinking began, the held state must
+  be trimmed by the length of thinking + answer, `ArraysCache` (the recurrent layers) refuses in every arm, and
+  the whole entry is dropped.
+- With thinking off, or with the thinking sent back, the next prompt extends the held tokens exactly (trim 0)
+  and the step is served from memory in a millisecond — tool calls and tool results included.
+- The two `q4-low-content-only` steps that were served from memory are the ones where the model did not think.
+
+### Against the expectations
+1. Thinking on → disk every time — wrong as written: 4 of 4 from memory when the client returns the thinking.
+   Right for a client that does not (0 of 4 on the 27B, 2 of 4 on Qwen4), which is what I had in mind and did
+   not write.
+2. Thinking off, plain text → from memory — yes.
+3. The turn after a tool call → disk — wrong, from memory in every arm.
+4. `restoreMs` under 20 ms from memory — yes (0–12).
+
+### What follows
+- exp13 / exp14 (107k → 1.5 s, 324k → 7.4 s for the next step) ran with thinking on and a probe that sent back
+  the answer only: they measured the fallback, not what the recommended `thinking: false` gives. exp25 checks.
+- exp17 ran two conversations at once: one slot, so neither was served from memory (16 of 3,561).
+- The fix for the thinking-on case is small on paper: keep a copy of the recurrent state as it was at the end of
+  the prompt (62 MiB on Qwen4, exp22), trim the attention cache back to there, swap the copy in. Not built.

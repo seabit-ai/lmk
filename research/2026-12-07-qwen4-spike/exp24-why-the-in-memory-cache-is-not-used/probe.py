@@ -1,5 +1,6 @@
 """exp24: one five-turn conversation against a running lmk, one request after another. usage: probe.py <url>"""
 import json
+import os
 import sys
 import urllib.request
 
@@ -17,6 +18,8 @@ def chat(messages):
     print(json.dumps({"turn": len([m for m in messages if m["role"] in ("user", "tool")]), "usage": reply["usage"],
                       "finish": reply["choices"][0]["finish_reason"], "toolCalls": bool(msg.get("tool_calls")),
                       "content": (msg.get("content") or "")[:120]}, ensure_ascii=False), flush=True)
+    if os.environ.get("CONTENT_ONLY"):   # what a client does that sends back only what the API standard names
+        msg = {k: v for k, v in msg.items() if k in ("role", "content", "tool_calls")}
     return msg
 
 
