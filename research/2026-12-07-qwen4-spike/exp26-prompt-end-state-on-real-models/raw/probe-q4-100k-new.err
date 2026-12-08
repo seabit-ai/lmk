@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "$HOME/src/lmk/research/2026-12-07-qwen4-spike/exp26-prompt-end-state-on-real-models/probe.py", line 53, in <module>
+    row, (answer, why) = stream(msgs)
+                         ^^^^^^^^^^^^
+  File "$HOME/src/lmk/research/2026-12-07-qwen4-spike/exp26-prompt-end-state-on-real-models/probe.py", line 30, in stream
+    return {"first_s": round(first or -1, 2), "total_s": round(time.time() - t0, 2), "prompt": usage["prompt_tokens"],
+                                                                                               ~~~~~^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable

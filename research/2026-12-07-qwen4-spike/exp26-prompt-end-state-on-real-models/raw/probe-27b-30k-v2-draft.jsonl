@@ -1,0 +1,3 @@
+{"size": 30000, "step": 1, "first_s": 105.8, "total_s": 107.71, "prompt": 31488, "cached": 0, "completion": 97, "tok_s": 298, "answer": "MAGPIE-30000", "right": true}
+{"size": 30000, "step": 2, "first_s": 0.5, "total_s": 1.92, "prompt": 31525, "cached": 31487, "completion": 71, "answer": "back office", "right": true}
+{"size": 30000, "step": 3, "first_s": 0.45, "total_s": 1.87, "prompt": 31558, "cached": 31524, "completion": 71, "answer": "cork sheets", "right": true}

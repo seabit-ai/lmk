@@ -1,0 +1,25 @@
+lmk 1943cb5 old engine 19005d2 new engine 19005d2+working-tree Tue Dec  8 12:36:11 PST 2026
+27b-30k-old probe exit 0 12:38:25
+27b-30k-new probe exit 0 12:40:41
+27b-30k-new-draft probe exit 0 12:42:55
+q4-100k-new probe exit 1 12:44:46
+done Tue Dec  8 12:44:53 PST 2026
+lmk 1943cb5 old engine 19005d2 new engine 24b9292 Tue Dec  8 12:50:01 PST 2026
+27b-30k-v2 probe exit 0 12:52:11
+27b-30k-v2-draft probe exit 0 12:54:23
+q4-100k-v2 probe exit 0 12:56:22
+done Tue Dec  8 12:56:25 PST 2026
+lmk 1943cb5 old engine 19005d2 new engine 8f1aeee Tue Dec  8 12:58:29 PST 2026
+27b-30k-v3 probe exit 0 13:00:41
+27b-30k-v3-draft probe exit 0 13:02:53
+q4-100k-v3 probe exit 0 13:04:49
+done Tue Dec  8 13:04:53 PST 2026
+lmk 1943cb5 old engine 19005d2 new engine 8f1aeee Tue Dec  8 13:05:14 PST 2026
+q4-100k-v3-off probe exit 0 13:07:02
+done Tue Dec  8 13:07:06 PST 2026
+lmk 1943cb5 old engine 19005d2 new engine 8f1aeee Tue Dec  8 13:07:14 PST 2026
+q4-100k-old-off probe exit 0 13:09:03
+q4-100k-v3-off-b probe exit 0 13:10:54
+q4-100k-old-off-b probe exit 0 13:12:47
+q4-100k-v3-off-c probe exit 0 13:14:38
+done Tue Dec  8 13:14:42 PST 2026

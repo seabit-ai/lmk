@@ -14,6 +14,17 @@ for arm in ${@:-27b-30k-old 27b-30k-new 27b-30k-new-draft q4-100k-new}; do
     27b-30k-new-draft) ENGINE=mlx-engine;       M="name: qwen3.8-27b-4bit, reasoning_effort: low, speculative_decoding: true, draft: mtp"; SIZE=30000 ;;
     q4-100k-old)       ENGINE=mlx-engine-qwen4; M="name: qwen4-35b-a3b-4bit"; SIZE=100000 ;;
     q4-100k-new)       ENGINE=mlx-engine;       M="name: qwen4-35b-a3b-4bit"; SIZE=100000 ;;
+    # v2 = engine with the state taken one token before the prompt's end, evaluated after the trim (see README)
+    27b-30k-v2)        ENGINE=mlx-engine;       M="name: qwen3.8-27b-4bit, reasoning_effort: low"; SIZE=30000 ;;
+    27b-30k-v2-draft)  ENGINE=mlx-engine;       M="name: qwen3.8-27b-4bit, reasoning_effort: low, speculative_decoding: true, draft: mtp"; SIZE=30000 ;;
+    q4-100k-v2)        ENGINE=mlx-engine;       M="name: qwen4-35b-a3b-4bit"; SIZE=100000 ;;
+    # v3 = v2 with the going-back done on the generation thread (see README)
+    27b-30k-v3)        ENGINE=mlx-engine;       M="name: qwen3.8-27b-4bit, reasoning_effort: low"; SIZE=30000 ;;
+    27b-30k-v3-draft)  ENGINE=mlx-engine;       M="name: qwen3.8-27b-4bit, reasoning_effort: low, speculative_decoding: true, draft: mtp"; SIZE=30000 ;;
+    q4-100k-v3)        ENGINE=mlx-engine;       M="name: qwen4-35b-a3b-4bit"; SIZE=100000 ;;
+    q4-100k-v3-off)    ENGINE=mlx-engine;       M="name: qwen4-35b-a3b-4bit, thinking: false"; SIZE=100000 ;;  # exp25's `off` on the new engine: what the one-token final call costs
+    q4-100k-old-off|q4-100k-old-off-b)  ENGINE=mlx-engine-qwen4; M="name: qwen4-35b-a3b-4bit, thinking: false"; SIZE=100000 ;;  # same-day baseline and repeats, to see the run-to-run spread
+    q4-100k-v3-off-b|q4-100k-v3-off-c)  ENGINE=mlx-engine;       M="name: qwen4-35b-a3b-4bit, thinking: false"; SIZE=100000 ;;
     *) echo "unknown arm $arm"; continue ;;
   esac
   export PYTHONPATH="$L/.engine/$ENGINE:$L"
