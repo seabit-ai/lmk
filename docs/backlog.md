@@ -57,7 +57,7 @@
   **Qwen4 快一倍、不更聪明**；推荐配置改为 `thinking: false`。`high`/`xhigh` 按 owner 的意见没跑。评测自己的毛病：4 道数学题参考答案有争议、代码判分不认没闭合的代码块（9 月的 27B/122B 成绩带着同样的问题，旧 harness 没改）。
 - "听指令"题库（exp16）：v0 试跑中；owner 要求分难度档、迭代几轮，题库稳定前数字不上模型页。
 - **owner 已裁（2026-12-07）**：窗口写 1,033k 不加"实测到 324k"；推荐 `thinking: false`；字面标记与末位不稳定列 Known issues 不拦上架；
-  无草稿、16-bit KV 作为 Known issue 上架。**下一版做：Qwen4 的草稿模型（投机解码）与 8-bit KV。** 待 owner 授权合并 → v0.8.0。
+  无草稿、16-bit KV 作为 Known issue 上架。（“下一版做草稿与 8-bit KV”已撤，见下 2026-12-08。） 待 owner 授权合并 → v0.8.0。
 - **合并前的验证做完了（2026-12-07，f1e5084）**：`make test` 273 过、`make lint` 过、`make itest`（27B）10 过 3 跳过；`make install` 到 owner 机器，
   带 tools 的两步对话第二步 1.2 秒（392 token 里 366 命中）、`lmk bench` 校验通过。全部上架模型在新引擎上重测（exp18），表与模型页已更新；
   `lmk bench` 的校验题预算 512 → 2,048，思考没完不再报 wrong output。
@@ -67,7 +67,7 @@
   ① 自带 MTP 头（1.72 GB，可按字节范围单独取）：mlx-vlm 自己的循环里，缺省采样下代码 +13–22%、带工具结果的改写 +2–8%、散文 −18–21%；
   接进引擎要给这种“自带注意力 cache、要整段 prompt 隐状态”的草稿器写一套新轮次（几百行），还带着“恢复的 cache 没有隐状态”的限制。
   ② 第三方 DFlash 2（RadixArk，0.79 GB）：mlx-vlm 0.8.3 与 main 都不支持它的因果块，要从 SGLang 移植。
-  ③ 8-bit KV：cache 省 40%，125k 处读速 1,464 → 635 tok/s，原因在 mlx-vlm 的稀疏核只吃浮点 key。**做不做、做哪条，等 owner 裁。**
+  ③ 8-bit KV：cache 省 40%，125k 处读速 1,464 → 635 tok/s，原因在 mlx-vlm 的稀疏核只吃浮点 key。**owner 裁（2026-12-08）：三条都不做，写给用户看——`docs/design/2026-12-08-qwen4-no-draft-no-kv8.md`，模型页 Known issues 已改。** 重开条件：mlx-vlm 支持因果 DFlash 2 块 / 给量化 key 做稀疏核。
 - 欠：324k 之后第一次读回慢一倍的原因（exp14，Q4-024）；Qwen4 的 high/xhigh 质量；更难的题（多文件 agent 任务）；kv8 / 草稿 / 并发；`presence_penalty`。
 - **TODO（owner 2026-12-07 要求记入）：Qwen4 把 ~1e-6 的扰动放大约 10^5 倍，是不是 bug、在哪**（Q4-019）。已排除分块代码与我们的合并；
   没分开的三种可能：mlx-vlm 的 Qwen4 实现、4-bit 量化、模型本性。区分实验：exp09 的加噪声探针换到 8-bit 或未量化权重（下载约 40 / 70 GB）；

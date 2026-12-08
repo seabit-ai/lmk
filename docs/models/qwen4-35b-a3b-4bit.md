@@ -96,8 +96,17 @@ makes every cached conversation cold once.
   pieces of a different size changed the most likely first token at temperature 0. Whether that is
   the model, the 4-bit quantization or the runtime is open. Do not expect two temperature-0 runs to
   match unless everything about them is the same.
-- **No speculative decoding and no 8-bit KV cache yet** — neither has been run on this model.
-  lmk keeps the KV cache at 16 bits for it on every Mac.
+- **No speculative decoding.** We measured both draft models that exist for it and ship neither
+  (M3 Ultra, one request, thinking off, in mlx-vlm's own loop):
+  - *The model's own draft head* makes code faster and prose slower: 66 → 80 tok/s on code, 66 → 71
+    on rewriting a file a tool returned, 66 → 53 on prose. A server cannot know which is coming. On
+    the 27B the same kind of head is faster on both, which is why that model has it.
+  - *The DFlash 2 drafter published for this model* (`RadixArk/Qwen4-35B-A3B-Dflash2`) is a variant
+    the MLX runtime does not load.
+- **No 8-bit KV cache**; lmk keeps it at 16 bits for this model on every Mac. At 8 bits the cache
+  is 40% smaller, and reading slows with the prompt's length: the same at 4k tokens, 11% slower at
+  31k, 1,464 → 635 tok/s at 125k. Reading fast is what this model is for, so we left it out. On a
+  48 GB Mac that means the 129k-token window above is what you get.
 - **Past 100k tokens the next step is no longer instant**: 1.5 s at 107k, 7.4 s at 324k.
 - **No presence penalty.** Qwen's card recommends `presence_penalty: 1.5` with thinking off; lmk
   does not have that sampling parameter.
@@ -121,7 +130,10 @@ makes every cached conversation cold once.
 
 - Thinking at `high` (the model's default) and `xhigh` on the evaluation; anything harder than a
   single function or a grade-school problem; long, multi-file agent work.
-- Speculative decoding, an 8-bit KV cache, more than one request at a time.
+- More than one request at a time.
+- Speculative decoding and an 8-bit KV cache through lmk itself: both were measured in the MLX
+  runtime's own loop (Known issues) and not built into lmk; `kv_cache_bits: 8` in the config has
+  not been run on this model.
 - Any prompt longer than 324k tokens; a conversation that grows that long step by step.
 - Any Mac other than the M3 Ultra 96 GB; the 48 GB and 64 GB figures are computed.
 - The model's other quantizations.
