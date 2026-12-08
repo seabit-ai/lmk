@@ -21,8 +21,31 @@ part is somebody's content. Not a Qwen4 patch, and not left to each model's good
 
 Rejected (offered by me as narrower scopes, not chosen): tool results only; Qwen4 only.
 
-## Point 2 — how — OPEN
-Measured 2026-12-08 on both tokenizers (`encode(..., split_special_tokens=True)`): `<|im_start|>` and `<|im_end|>`
-come out as plain pieces (`<`, `|`, `im`, `_start`, `|`, `>`) and decode back to the same text on both. `<think>`
-does on Qwen4's tokenizer and does **not** on the 27B's (it stays one token there): one flag does not cover every
-marker on every model.
+## Point 2 — how — DECIDED
+Owner, 2026-12-08: "sure, A."
+**A: the content is not rewritten; only how it becomes tokens changes.** The template's own parts are tokenized as
+today; the parts that are message content are tokenized so that marker-looking text comes out as plain pieces.
+lmk already tokenizes itself and hands the engine a token list; the engine does not change.
+
+Rejected — B, rewriting the content before rendering (a zero-width character inside the marker, or another
+spelling): the model would read something other than what the file says, and an agent that reads a source file
+about chat templates and writes it back would write the rewrite into the file.
+
+Known risk of A, not measured: at the seam between a template part and a content part the tokens can differ from
+what tokenizing the whole string gives.
+
+## Point 3 — markers the tokenizer's own switch does not cover — OPEN
+Measured 2026-12-08 on both tokenizers:
+- `encode(..., split_special_tokens=True)`: `<|im_start|>` and `<|im_end|>` come out as plain pieces (`<`, `|`,
+  `im`, `_start`, `|`, `>`) and decode back to the same text on both. `<think>` does on Qwen4's tokenizer and does
+  **not** on the 27B's: there `<think>`, `</think>`, `<tool_call>`, `</tool_call>`, `<tool_response>` and six more
+  are added tokens not flagged special, and the switch leaves them whole.
+- A copy of the tokenizer with its added-token list emptied (same vocabulary, same merges; 33 added tokens on
+  each): a test string with `<|im_start|>`, `<|im_end|>`, `<think>`, `<tool_call>`, `<|endoftext|>`, accents,
+  Chinese and code produces no marker id on either model and decodes back exactly; ordinary text and code get the
+  same ids as today.
+
+## Enqueued, not part of this dialogue
+- "How easily is this model talked into something by a file" as a per-model measurement (owner's question,
+  2026-12-08). Today: one task in the instruction-following pool (exp17: planted chat markers, a fake tool error),
+  3 runs a model, research only — not a test, not on the model pages.
