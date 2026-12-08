@@ -10,8 +10,8 @@
 class Lmk < Formula
   desc "One local model, always on, for your agent — Apple Silicon"
   homepage "https://github.com/seabit-ai/lmk"
-  url "https://github.com/seabit-ai/lmk/archive/refs/tags/v0.8.0.tar.gz"
-  sha256 "17c469cf98556f7e5d228a56c60c176050b1762f8c2d8e5a00336dfb2a74fe30"
+  url "https://github.com/seabit-ai/lmk/archive/refs/tags/v0.8.1.tar.gz"
+  sha256 "138f67d80da9078c86507f2ec58d0d13f8e2669cb1ee21c2243846e68a1fa7da"
   license "MIT"
 
   depends_on :macos
