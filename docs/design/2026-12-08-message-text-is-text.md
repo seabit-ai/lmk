@@ -70,6 +70,36 @@ for 3,000 random strings of text and markers on each, tokenizing the whole strin
 tokens(text before) + marker id + tokens(text after): a marker is already a hard boundary today, the text on
 either side of it is tokenized on its own. The tokenizer also reports each token's character offsets.
 
+## Point 5 — telling content from template — DECIDED
+Owner, 2026-12-09: "agree" — after asking "can you go to do some research on how other product solve this
+problem?" (`research/2026-12-09-marker-text-in-content/`, STI-001..006).
+**Use transformers' own `apply_chat_template(..., tokenize=True, sanitize_control_tokens=True)`**, which lmk's
+pinned transformers (5.26.0) already carries: marker spellings in the input are wrapped in two private-use
+characters before rendering, and those spans are encoded without added tokens. It is points 2–4 as somebody
+else's maintained code. Measured on the 27B, Qwen4 and Gemma 4 26B tokenizers (exp01 there): a conversation
+without marker text gets exactly today's tokens; every marker the chat templates use, planted in a tool result,
+comes out as text.
+
+To settle next: six added tokens on the Qwen tokenizers that the option leaves as tokens (`<|fim_prefix|>`,
+`<|fim_middle|>`, `<|fim_suffix|>`, `<|fim_pad|>`, `<|repo_name|>`, `<|file_sep|>`: not flagged special, not in
+the template); and where the call goes — today lmk renders a string and the engine's tokenizer turns it into
+tokens.
+
+A correction to what I told the owner: I said Gemma's removal of inline thinking from assistant content would
+stop. Measured, it does not; on the Qwen templates inline `<think>` in assistant content does become text.
+
+Rejected:
+- **Our own placeholder scheme** (mine, one turn earlier: replace each marker spelling in content with a one-time
+  word, render, split there, encode the pieces): the same idea, and a second copy of code that already exists.
+- **Find the content in the rendered string by searching for it**: a tool result that spells the template's own
+  separator matches the real separator first.
+- **Render each message on its own in code, no template string** (mistral-common, OpenAI harmony): the cleanest
+  guarantee, at the price of rewriting every family's template as code and keeping it in step.
+- **Track the origin of each character through the template** (llama.cpp): needs our own template engine;
+  llama.cpp has it built and not connected (STI-002).
+- **Refuse a request whose content spells a marker** (tiktoken's default): an agent could not read a file about
+  chat templates at all.
+
 ## Enqueued, not part of this dialogue
 - "How easily is this model talked into something by a file" as a per-model measurement (owner's question,
   2026-12-08). Today: one task in the instruction-following pool (exp17: planted chat markers, a fake tool error),
