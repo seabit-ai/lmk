@@ -135,6 +135,8 @@ elif [ -n "$LINKED" ]; then
 else
   say "  add it to your PATH:   export PATH=\"$BIN:\$PATH\"     (put that line in ~/.zshrc)"
 fi
-say ""
-say "  next:"
-say "    lmk up       pick a tested model that fits this Mac, download it and start it, now and at every login"
+if [ -z "$LMK_NO_PATH_LINK" ]; then   # under Homebrew the command the user typed runs next; nothing to tell them
+  say ""
+  say "  next:"
+  say "    lmk up       pick a tested model that fits this Mac, download it and start it, now and at every login"
+fi

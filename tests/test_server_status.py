@@ -50,6 +50,12 @@ def test_openai_models_lists_exactly_the_resident_model(server):
     assert [m["id"] for m in body["data"]] == ["kitten-27b"]
 
 
+def test_openai_models_carries_the_context_in_use_under_the_names_agents_read(server):
+    _, body = get(server, "/v1/models")
+    model = body["data"][0]   # in use 200,000, not the 262,144 that was asked for
+    assert model["context_length"] == 200000 and model["max_model_len"] == 200000
+
+
 def test_unknown_route_is_a_json_404(server):
     with pytest.raises(urllib.error.HTTPError) as e:
         get(server, "/nope")

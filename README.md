@@ -97,20 +97,20 @@ recommended one.
 ```
 This Mac has 96 GB. Tested models that fit:
 
-   1  qwen3.8-27b-4bit          16.1 GB   262k context   not downloaded      recommended for M3 Ultra 96 GB
-   2  gemma-4-e4b-4bit           6.8 GB   131k context   not downloaded
-   3  gemma-4-26b-a4b-4bit      15.6 GB   262k context   not downloaded
-   4  gemma-4-31b-4bit          18.4 GB   262k context   not downloaded
-   5  qwen3.8-27b-5bit          19.4 GB   262k context   not downloaded
-   6  qwen3.8-27b-6bit          22.8 GB   262k context   not downloaded
-   7  qwen3.8-27b-8bit          29.5 GB   262k context   not downloaded
-   8  qwen3.5-122b-a10b-48gb    47.2 GB   262k context   not downloaded
-   9  qwen3.5-122b-a10b-4bit    69.6 GB   165k context   not downloaded
+   1  qwen4-35b-a3b-4bit       32 of 96 GB   1,033k context   the new Qwen4: reads 4x faster than the 27B, less tested
+   2  qwen3.8-27b-4bit         16 of 96 GB     262k context   the one we tested most · recommended for M3 Ultra 96 GB
+   3  qwen3.5-122b-a10b-4bit   70 of 96 GB     165k context   the biggest here
+   4  qwen3.5-122b-a10b-48gb   47 of 96 GB     262k context   the 122B for 64 GB Macs (2–3 bit experts, community quant)
+   5  gemma-4-26b-a4b-4bit     16 of 96 GB     262k context   fastest here by far
+   6  gemma-4-31b-4bit         18 of 96 GB     262k context   Gemma at the 27B's size
+   7  gemma-4-e4b-4bit          7 of 96 GB     131k context   the small one
+      also: qwen3.8-27b-5bit (19 GB), qwen3.8-27b-6bit (23 GB), qwen3.8-27b-8bit (30 GB) — qwen3.8-27b in heavier files; type a name to pick one
 
+  The size is the download, and about what the model holds in memory while it runs.
   The context is how long a conversation can get on this Mac, worked out from its memory — we measured
   on one Mac, an M3 Ultra with 96 GB. What each model is like: https://github.com/seabit-ai/lmk#models
 
-Which one? [1]
+Which one? [2, the recommended one]
 ```
 
 It writes your pick to `~/.lmk/config.yaml` and downloads the model if it is not on this Mac yet (once, into the
@@ -239,7 +239,7 @@ recommends wherever it fits.
 |---|---|---|---|---|
 | [`qwen3.8-27b-8bit`](docs/models/qwen3.8-27b-8bit.md) | the 27B with less quantization loss, 40% slower decode | 89k / 228k / 262k / 262k tokens | yes | 56k / 326 / 23 |
 | [`qwen3.8-27b-6bit`](docs/models/qwen3.8-27b-6bit.md) | the 27B at 6-bit: 23 GB, 30% slower decode than 4-bit | 156k / 262k / 262k / 262k tokens | yes | 55k / 323 / 28 |
-| [`qwen4-35b-a3b-4bit`](docs/models/qwen4-35b-a3b-4bit.md) | fastest reader, longest ctx; MoE, 3B active; not smarter than the 27B on our tests | 129k / 430k / 1033k / 1048k tokens | yes | 98k / 1,424 / 70 |
+| [`qwen4-35b-a3b-4bit`](docs/models/qwen4-35b-a3b-4bit.md) | the new Qwen4: reads 4x faster than the 27B, less tested; 1M-token ctx; MoE, 3B active; not smarter than the 27B on our tests | 129k / 430k / 1033k / 1048k tokens | yes | 98k / 1,424 / 70 |
 
 ### Needs at least 64 GB
 
@@ -302,8 +302,9 @@ model:
   # draft_weights: model      # model.repo / model.path only: whose MTP head drafts. model (default) = the head in the
                              # model's own files — lmk refuses to start if it has none; official = lmk's copy of the
                              # original Qwen3.8-27B head; or another draft's HuggingFace repo, or a folder (./ or / or ~)
-  # context_length: 65536     # default: the model's maximum; lmk lowers it if memory is short, and `lmk status`
-                             # shows the value in use
+  # context_length: 65536     # the longest prompt lmk accepts, in tokens. Default: the model's maximum; lmk lowers
+                             # it if memory is short, and `lmk status` shows the value in use. A smaller value
+                             # does not save memory
 listen: {host: 127.0.0.1, port: 1235}
 cache:  {dir: ~/.lmk/cache, max_size: 200G}     # all models' caches together; when full, what was used longest ago goes first
 requests:
@@ -376,6 +377,12 @@ keep working and yours can do better:
   `lmk status` and in the logs, next to the request they belong to.
 - **Warm a prompt ahead of time**: `POST /lmk/v1/warmup` takes a chat request body, reads the
   prompt into the cache and generates nothing.
+- **The context size is on `GET /v1/models`**, as `context_length` and `max_model_len` (the same number under
+  the two names agents read): the context in use on this Mac, the one `lmk status` shows.
+- **A conversation longer than the context** is refused before anything is sent, streaming or not: HTTP 400
+  with `error.code: "context_length_exceeded"` and both numbers in the message — the error agents watch for
+  to compact the conversation and try again.
+  An answer stops at the context too, with `finish_reason: "length"`.
 - **Sampling**: `temperature`, `top_p`, `top_k`, `min_p`, `repetition_penalty` and `stop` are honoured;
   a value out of range is a 400 naming the field. A request that sets none of them runs with the
   model's own `generation_config.json` (`lmk status` shows those values). `stop` strings match the

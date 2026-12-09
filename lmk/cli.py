@@ -19,7 +19,7 @@ from lmk.config import ConfigError, LmkConfig, app_dir, config_path, fingerprint
 from lmk.configfiles import CannotEditConfig, refresh_example, seed_config, set_model_name
 from lmk.report import ISSUES_URL
 from lmk.models import (TESTED_MODELS, ModelNotDownloaded, download_state, mac_memory_gb, missing_weight_files,
-                        model_page_url, models_that_fit, recommended_model, resolve_model)
+                        model_page_url, models_that_fit, other_bit_widths_that_fit, recommended_model, resolve_model)
 
 READY_TIMEOUT_S = 600  # a cold load of a large model from a slow disk; normally ~10s
 
@@ -85,24 +85,28 @@ def _choose_model(ask: bool) -> str:
              f"{render.short_path(str(config_path()))}.")
         return smallest
     label = render.mac_label(bench.machine()["chip"], mac_gb)
+    recommended = recommended_model(mac_gb)   # one of names: every recommended model is a row of the list
     if not ask:
-        _say(f"  {names[0]}: the tested model lmk recommends for {label}. To pick another:  lmk up --choose")
-        return names[0]
+        _say(f"  {recommended}: the tested model lmk recommends for {label}. To pick another:  lmk up --choose")
+        return recommended
+    others = other_bit_widths_that_fit(mac_gb)
+    by_name = names + [o for group in others.values() for o in group]
     states = {n: download_state(TESTED_MODELS[n].repo) for n in names}
-    _say(render.model_choices(names, mac_gb, label, states, recommended_model(mac_gb)))
+    _say(render.model_choices(names, mac_gb, label, states, recommended, others))
+    default = names.index(recommended) + 1
     while True:
         try:
-            answer = input("\nWhich one? [1] ").strip()
+            answer = input(f"\nWhich one? [{default}, the recommended one] ").strip()
         except (EOFError, KeyboardInterrupt):
             _say("\nnothing chosen, nothing changed.")
             raise _StopWithCode(130) from None
         if not answer:
-            return names[0]
+            return recommended
         if answer.isdigit() and 1 <= int(answer) <= len(names):
             return names[int(answer) - 1]
-        if answer in names:
+        if answer in by_name:
             return answer
-        _say(f"  a number from 1 to {len(names)}, or Enter for 1")
+        _say(f"  a number from 1 to {len(names)}, a model's name, or Enter for {default}")
 
 
 def _get_status(cfg: LmkConfig, timeout: float = 2.0) -> Optional[dict]:

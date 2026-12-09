@@ -38,6 +38,12 @@ class Preflight:
     tokens: Optional[list] = None    # handed back to generate() so the prompt is tokenized once
 
 
+def context_in_use(fitted: Optional[int], requested: int) -> int:
+    """The engine reports what fits in memory and takes the requested number only as a cache-budget target: a
+    smaller model.context_length did not limit anything (research 2026-12-08-context-limit-in-api, exp01)."""
+    return min(fitted or requested, requested)
+
+
 # on_prefill(processed, total, cached) -> keep going?  False cancels during prefill.
 PrefillCallback = Callable[[int, int, int], bool]
 
@@ -139,7 +145,7 @@ class MlxEngine:
         self._draft_tokens = draft_tokens
         if draft_path is not None:
             load_draft_model(self._kit, str(draft_path))
-        in_use = get_runtime_load_info(self._kit).get("context_length") or requested
+        in_use = context_in_use(get_runtime_load_info(self._kit).get("context_length"), requested)
         self._model = LoadedModel(id=model_id, path=model_path, context_length=in_use,
                                   requested_context_length=requested, kv_cache_bits=kv_cache_bits,
                                   speculative_decoding=draft_path is not None,

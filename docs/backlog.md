@@ -24,6 +24,16 @@
 
 
 
+## 2026-12-08 上下文上限怎么告诉客户端（已合 main `c71fb5b`；未 push，未发版，未部署到常驻服务）
+- 设计 `docs/design/2026-12-08-context-limit.md`，依据 `research/2026-12-08-context-limit-in-api/`。
+- 第 1 点已做：超长 prompt 在发出任何字节前拒绝，HTTP 400 + `error.code: context_length_exceeded`（exp03 真机验过，流式与非流式）。
+- 第 2 点已做：`/v1/models` 带 `context_length` 与 `max_model_len`，值是本机实际在用的窗口（单测；没拿真实 agent 客户端读过）。
+- 第 3 点已做：`model.context_length` 起限制作用，在用的窗口 = min(配置值, 内存装得下的值)（exp04、exp05 真机验过）。只限 prompt，不省内存。
+- 第 4 点已做：回答写到窗口为止，`finish_reason: length`（exp06 真机：306 token，总数正好 4,096）。没量：思考把余量用光时客户端只拿到 `length` 没有回答；被截断的工具调用。
+- 已知缺口：带图片的超长 prompt（准入前只数了文字 token）仍会走到引擎、按旧样子失败；引擎在流开始后出的任何错，流式客户端拿到的仍是空的 200。
+- 没量：真实 agent 客户端收到这个 400 之后的反应；64 GB 机器上 Qwen4 显示 1M 的原因（等 owner 的日志行）。
+- 编号撞名：这次调研的 `CTX-` 与 `research/2026-09-26-context-check` 的 `CTX-` 重了，引用时带目录名。
+
 ## 2026-12-07 首次使用（已合 main，09fc0ec；未 push，未发版）
 - 设计与实现记录 `docs/design/2026-12-07-first-run.md`（A–D 四条裁决 + 文末"实现"）。首次 `lmk up` 出按内存筛过的实测模型表
   （`--choose` 重选）；模型第一次启动接着测一遍，Ctrl-C 跳过；装不下的检查在下载前；README 第一屏改成承诺 / 哪些 Mac / 两条命令。
@@ -75,6 +85,9 @@
   回退在生成线程做。思考开、只回答案：27B 31k 1.91 → 0.47 秒，Qwen4 107k 1.4 → 0.29 秒。代价：这类模型最后一次 prefill 前向固定 1 个 token，
   原本就走内存的路径 Qwen4 107k 0.23 → 0.27–0.34 秒（owner 裁：不为这点时间加请求参数）。
   仍欠：一个位装不下两段交替的对话；内存里那份状态（324k 约 8 GB）护栏算没算进去没查；324k 第一次读回慢仍无解释（不是等写盘）。
+- **2026-12-08 `lmk up` 的模型列表改版（分支 `model-list`，未合）**：owner 在 64 GB 机器上 brew 首装后提的——Qwen4 排第 8 只因为按下载大小排。现在手排（Qwen4、27B、122B、Gemma 26B / 31B / E4B），每行一句定位，大小写成 `32 of 64 GB`，推荐是独立标记（规则不变），27B 其它位宽收成一行、敲名字可选。设计 `docs/design/2026-12-08-model-list.md`。README 的 Models 表顺序没动（未裁）。
+- **2026-12-08 brew 首次运行的提示（分支 `brew-first-run`，未合）**：装 1 GB 运行环境之前先说在装什么、装完接着跑用户敲的命令；brew 下不再印 `next: lmk up`。用 `packaging/homebrew/try.sh` 的步骤在临时目录验过（脚本本身被本机 brew 的一个无关清理错误打断，后半段手跑）。
+- **2026-12-08 消息内容里的标记当普通文字（分支 `message-text`，只有设计文档，裁到第四点）**：`docs/design/2026-12-08-message-text-is-text.md`。下一点：怎么知道渲染结果里哪段是消息内容。
 - 欠：324k 之后第一次读回慢一倍的原因（exp14，Q4-024）；Qwen4 的 high/xhigh 质量；更难的题（多文件 agent 任务）；kv8 / 草稿 / 并发；`presence_penalty`。
 - **TODO（owner 2026-12-07 要求记入）：Qwen4 把 ~1e-6 的扰动放大约 10^5 倍，是不是 bug、在哪**（Q4-019）。已排除分块代码与我们的合并；
   没分开的三种可能：mlx-vlm 的 Qwen4 实现、4-bit 量化、模型本性。区分实验：exp09 的加噪声探针换到 8-bit 或未量化权重（下载约 40 / 70 GB）；

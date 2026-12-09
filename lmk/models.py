@@ -45,7 +45,7 @@ class TestedModel:
     max_context: int
     images: bool
     thinking: str        # one line: what the switch does on this model
-    good_for: str        # one line: why someone would pick it
+    good_for: str        # one line: why someone would pick it. Up to the first ";" is the short form `lmk up` lists
     fit: MemoryFit
     speed: Speed
     drafts: dict = field(default_factory=dict)  # kind -> repo of a draft model for speculative decoding (mtp / dflash2)
@@ -118,7 +118,7 @@ TESTED_MODELS: dict[str, TestedModel] = {
     "qwen4-35b-a3b-4bit": TestedModel(
         repo="lmstudio-community/Qwen4-35B-A3B-MLX-4bit", size_gb=32.2, max_context=1_048_576, images=True,
         thinking="on by default at effort `high`; **use `thinking: false`** — it tested no worse than `low` and twice as fast as the 27B",
-        good_for="fastest reader, longest ctx; MoE, 3B active; not smarter than the 27B on our tests",
+        good_for="the new Qwen4: reads 4x faster than the 27B, less tested; 1M-token ctx; MoE, 3B active; not smarter than the 27B on our tests",
         fit=MemoryFit(30.33, 25640, 4096, 32, measured_context_on_96gb=1_033_216), speed=Speed(1_424, 98_000, 69.7)),
 }
 DEFAULT_MODEL_NAME = "qwen3.8-27b-4bit"   # what config.yaml.example shows, and the model when no config says otherwise
@@ -126,6 +126,12 @@ DEFAULT_MODEL_NAME = "qwen3.8-27b-4bit"   # what config.yaml.example shows, and 
 # one we tested most and the 122B scored no better; below it, the larger Gemma before the smaller. Decided by
 # memory alone — nothing here was measured on a Mac below 96 GB.
 RECOMMENDED_ORDER = ("qwen3.8-27b-4bit", "gemma-4-26b-a4b-4bit", "gemma-4-e4b-4bit")
+# The order `lmk up` lists them in: what is new and people come looking for on top — not a ranking and not the
+# recommendation, which is marked on its own row (owner, design 2026-12-08-model-list).
+LIST_ORDER = ("qwen4-35b-a3b-4bit", "qwen3.8-27b-4bit", "qwen3.5-122b-a10b-4bit", "qwen3.5-122b-a10b-48gb",
+              "gemma-4-26b-a4b-4bit", "gemma-4-31b-4bit", "gemma-4-e4b-4bit")
+# The same model in heavier files is not a row of its own: one line under the list names them.
+OTHER_BIT_WIDTHS = {"qwen3.8-27b-4bit": ("qwen3.8-27b-5bit", "qwen3.8-27b-6bit", "qwen3.8-27b-8bit")}
 
 
 def model_page_url(name: str) -> str:
@@ -208,11 +214,15 @@ def recommended_model(mac_gb: int) -> Optional[str]:
 
 
 def models_that_fit(mac_gb: int) -> list[str]:
-    """The tested models this Mac can run: the recommended one first, then by download size."""
-    first = recommended_model(mac_gb)
-    rest = sorted((n for n, m in TESTED_MODELS.items() if n != first and fits(m, mac_gb)),
-                  key=lambda n: TESTED_MODELS[n].size_gb)
-    return ([first] if first else []) + rest
+    """The rows `lmk up` lists on this Mac, in LIST_ORDER."""
+    return [n for n in LIST_ORDER if fits(TESTED_MODELS[n], mac_gb)]
+
+
+def other_bit_widths_that_fit(mac_gb: int) -> dict[str, list[str]]:
+    """Listed model -> its other bit widths this Mac can run (they can be picked by name)."""
+    found = {n: [o for o in others if fits(TESTED_MODELS[o], mac_gb)] for n, others in OTHER_BIT_WIDTHS.items()
+             if fits(TESTED_MODELS[n], mac_gb)}
+    return {n: others for n, others in found.items() if others}
 
 
 def recommended_on(name: str) -> str:

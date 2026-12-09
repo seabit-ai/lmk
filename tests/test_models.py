@@ -211,9 +211,6 @@ def test_lmk_up_recommends_by_memory_alone_the_27b_from_32_gb_and_a_gemma_below(
         "qwen3.8-27b-4bit", "qwen3.8-27b-4bit", "qwen3.8-27b-4bit", "qwen3.8-27b-4bit"]
     assert models_that_fit(8) == [] and models_that_fit(16) == ["gemma-4-e4b-4bit"]
     assert models_that_fit(24) == ["gemma-4-26b-a4b-4bit", "gemma-4-e4b-4bit"]
-    on_32 = models_that_fit(32)
-    assert on_32[0] == "qwen3.8-27b-4bit" and "qwen3.8-27b-8bit" not in on_32          # the recommended one leads
-    assert on_32[1:] == sorted(on_32[1:], key=lambda n: __import__("lmk.models").models.TESTED_MODELS[n].size_gb)
     assert (recommended_on("gemma-4-e4b-4bit"), recommended_on("gemma-4-26b-a4b-4bit"), recommended_on("qwen3.8-27b-4bit"),
             recommended_on("qwen3.8-27b-8bit")) == ("16 GB", "24 GB", "32 GB and up", "")
 
@@ -231,3 +228,20 @@ def test_the_list_says_whether_a_model_is_on_this_mac_already(tmp_path, monkeypa
     assert download_state("org/m") == "partly downloaded"
     (snapshot / "model-1.safetensors").write_text("x")
     assert download_state("org/m") == "downloaded"
+
+
+def test_the_list_is_in_the_order_we_wrote_not_a_ranking_and_the_recommended_model_is_always_a_row():
+    """Design 2026-12-08-model-list: what is new on top (owner's order); the recommendation is a mark of its own;
+    the 27B's other bit widths are one line under the list, still pickable by name."""
+    from lmk.models import (LIST_ORDER, MAC_MEMORY_SIZES_GB, OTHER_BIT_WIDTHS, TESTED_MODELS, models_that_fit,
+                            other_bit_widths_that_fit, recommended_model)
+
+    folded = [o for others in OTHER_BIT_WIDTHS.values() for o in others]
+    assert sorted(list(LIST_ORDER) + folded) == sorted(TESTED_MODELS), "every tested model is a row or a folded bit width"
+    assert models_that_fit(96)[:2] == ["qwen4-35b-a3b-4bit", "qwen3.8-27b-4bit"]
+    assert models_that_fit(32)[0] == "qwen3.8-27b-4bit" and "qwen4-35b-a3b-4bit" not in models_that_fit(32)
+    for gb in MAC_MEMORY_SIZES_GB:
+        assert recommended_model(gb) is None or recommended_model(gb) in models_that_fit(gb)
+    assert other_bit_widths_that_fit(32) == {"qwen3.8-27b-4bit": ["qwen3.8-27b-5bit"]}
+    assert other_bit_widths_that_fit(24) == {}
+
