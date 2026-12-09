@@ -94,6 +94,20 @@ class LmkServer:
             return
         identity = CallerIdentity(purpose=h.headers.get("X-Lmk-Purpose"), ref_id=h.headers.get("X-Lmk-Ref-Id"),
                                   traceparent=h.headers.get("traceparent"))
+        context = self._engine.loaded_model().context_length
+        if prepared.preflight.prompt_tokens > context:
+            # The engine refuses the same prompt (context_fit.make_request_prefill_plan), but only after a stream
+            # has started: the client then got an empty 200 (research 2026-12-08-context-limit-in-api, CTX-003).
+            # Code and wording are the ones agents match to compact and retry (CTX-007).
+            log.warn("LmkPromptTooLong", "request refused: the prompt is longer than the context",
+                     purpose=identity.purpose, refId=identity.ref_id,
+                     promptTokens=prepared.preflight.prompt_tokens, contextLength=context)
+            _send_json(h, 400, {"error": {
+                "type": "invalid_request", "code": "context_length_exceeded", "param": "messages",
+                "message": f"This model's maximum context length is {context} tokens on this Mac. However, your "
+                           f"messages resulted in {prepared.preflight.prompt_tokens} tokens. Please reduce the "
+                           "length of the messages."}})
+            return
         ticket = Ticket(purpose=identity.purpose, ref_id=identity.ref_id,
                         tokens=prepared.tokens_needed(self._engine.loaded_model().context_length),
                         uncached_tokens=prepared.preflight.uncached_tokens, background=warmup)

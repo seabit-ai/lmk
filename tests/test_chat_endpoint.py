@@ -237,6 +237,29 @@ def test_bad_image_requests_are_a_400_before_any_stream_starts(modalities, messa
     assert engine.requests == []
 
 
+@pytest.mark.parametrize("stream", [False, True])
+def test_a_prompt_longer_than_the_context_is_a_400_agents_can_match(stream):
+    srv, engine, _ = serve(["x"], stats=GenerationStats(prompt_tokens=200001, cached_tokens=0, completion_tokens=1))
+    try:
+        with pytest.raises(urllib.error.HTTPError) as e:
+            post(srv, {"model": "kitten-27b", "stream": stream, "messages": [{"role": "user", "content": "hi"}]})
+    finally:
+        srv.shutdown()
+    err = json.loads(e.value.read())["error"]
+    assert e.value.code == 400 and err["code"] == "context_length_exceeded"
+    assert "maximum context length is 200000 tokens" in err["message"] and "200001 tokens" in err["message"]
+    assert engine.requests == []
+
+
+def test_a_prompt_that_exactly_fills_the_context_is_let_in():
+    srv, engine, _ = serve(TEXT_TURN, stats=GenerationStats(prompt_tokens=200000, cached_tokens=0, completion_tokens=1))
+    try:
+        resp = post(srv, {"model": "kitten-27b", "messages": [{"role": "user", "content": "hi"}]})
+    finally:
+        srv.shutdown()
+    assert resp.status == 200 and len(engine.requests) == 1
+
+
 def serve_with_defaults(script, defaults):
     engine = FakeEngine(MODEL, chat_format=FakeChatFormat(), script=script,
                         stats=GenerationStats(prompt_tokens=441, cached_tokens=256, completion_tokens=88),
