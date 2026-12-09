@@ -89,7 +89,7 @@
 - **2026-12-08 brew 首次运行的提示（分支 `brew-first-run`，未合）**：装 1 GB 运行环境之前先说在装什么、装完接着跑用户敲的命令；brew 下不再印 `next: lmk up`。用 `packaging/homebrew/try.sh` 的步骤在临时目录验过（脚本本身被本机 brew 的一个无关清理错误打断，后半段手跑）。
 - **四个问题的名字（owner 2026-12-09，表在 `docs/design/2026-12-08-message-text-is-text.md` 开头）**：STI（special token injection，已修，图片请求除外）· template reads content（模板渲染时拿内容里的标记做判断；已知存在，影响没查——27B 的 `<tool_response>` 检查在 STI 修复后会不会被用户内容触发，没构造过用例）· prompt injection（纯文字诱导，lmk 修不了）· flat provenance（协议里标不出内容的来源，没动）。
 - **2026-12-09 消息内容里的标记当普通文字（已合 main `d57dad7`；未 push，未发版，未部署到常驻服务）**：设计 `docs/design/2026-12-08-message-text-is-text.md`（六点全裁），依据 `research/2026-12-09-marker-text-in-content/`（STI-001..008）。用 transformers 自带的 `sanitize_control_tokens`，全部 added token 算控制标记，只改 lmk。验收 exp04：埋的假 system 段 Qwen4 改前 10/10 照做、改后 0/10；27B 改前 1/10、改后 0/10。普通对话 token 不变（约 13.5 万 token，三个 tokenizer），开销至多 0.06 秒。
-  欠：**带图片的请求没覆盖**（引擎把 token 还原成文字交给图像处理器整段切，要动引擎）；Gemma 上没跑验收任务（ChatML 字串不是它的标记，要另写一份埋它自己标记的文件）；纯文字的诱导（假工具报错）这次不管，Qwen4 仍 3/3 照做。
+  欠：**带图片的请求没覆盖——已实测（exp06，STI-010）**：对话里有一张图，Qwen4 对埋的假 system 段 10/10 照做（同一对话不带图 0/10）。原因在引擎 fork 的 `prompt_inputs.prepare_prompt_inputs`：有图时把 token 解码回文字交给模型的图像处理器重切（mlx-vlm 只是转交给 HF processor，问题不在它）。修法设想（没验证）：不解码内容，只让 processor 处理占位符，在 token 列表里原地展开；Gemma 上没跑验收任务（ChatML 字串不是它的标记，要另写一份埋它自己标记的文件）；纯文字的诱导（假工具报错）这次不管，Qwen4 仍 3/3 照做。
 - 欠：324k 之后第一次读回慢一倍的原因（exp14，Q4-024）；Qwen4 的 high/xhigh 质量；更难的题（多文件 agent 任务）；kv8 / 草稿 / 并发；`presence_penalty`。
 - **TODO（owner 2026-12-07 要求记入）：Qwen4 把 ~1e-6 的扰动放大约 10^5 倍，是不是 bug、在哪**（Q4-019）。已排除分块代码与我们的合并；
   没分开的三种可能：mlx-vlm 的 Qwen4 实现、4-bit 量化、模型本性。区分实验：exp09 的加噪声探针换到 8-bit 或未量化权重（下载约 40 / 70 GB）；
