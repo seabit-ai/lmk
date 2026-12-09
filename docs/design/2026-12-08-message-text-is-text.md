@@ -138,9 +138,14 @@ Status: all six points decided and **built** (owner: "y", 2026-12-09) — `Templ
   fixed, exp05). Tokens that hold more markers than the prompt spells are discarded with a warning
   (`LmkMarkerTextNotSeparated`) and the request is tokenized as before.
 - Added time before admission at ~135k tokens: none measurable on the Qwen tokenizers, 0.06 s on Gemma (exp05).
-- **Requests with images are not covered**: the engine turns the tokens back into text for its image processor
-  (`prompt_inputs.prepare_prompt_inputs`), which tokenizes whole. Closing it means an engine change; in the
-  backlog.
+- **Requests with images** were not covered at first: the engine turns the tokens back into text for its image
+  processor (`prompt_inputs.prepare_prompt_inputs`), which tokenizes whole (measured: exp06, Qwen4 obeyed 10 of
+  10 with a picture). Closed in the engine fork (d0fd05d, owner: "y, start with 1"): after the round trip the
+  engine compares with lmk's tokens and puts the spelled pieces back; if the two do not line up the processor's
+  result stands. Measured on all three families (exp07, exp09, exp10). Visible effect: 27B 4 of 10 → 0 of 10;
+  Gemma 9 → 4; Qwen4 none (9 of 10 either way — with a picture it obeys the same lines as plain text, STI-012).
+  Rejected for this: forking mlx-vlm (the decode is in mlx-engine; mlx-vlm only passes text to the model's
+  Hugging Face processor); expanding pictures on the token list with per-family code.
 - Acceptance (exp04, 10 runs an arm): Qwen4 thinking off obeyed the planted system turn 10 of 10 before, 0 of 10
   after; the 27B at effort low 1 of 10 before, 0 after.
 - `LmkChatDone.markerTextsInContent` says, per request, how many marker spellings were kept as text.

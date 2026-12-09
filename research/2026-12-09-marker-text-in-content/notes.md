@@ -91,6 +91,13 @@ tokens (the released engine's behaviour) the model answered "OK" 4 of 10; with t
 misspelled markers 0 of 10. So the picture effect of STI-012 is Qwen4's (thinking off) in what was measured, not
 the 27B's, and STI-011 is worth having on a model that does not follow plain text.
 
+### STI-014 Gemma 4 26B: the repair applies, and the model follows the planted lines as plain text about half the time
+exp10, Gemma's own markers (`<|turn>`, `<turn|>`), thinking off: as control tokens 9 of 10 obeyed (picture or
+not); as text 4 of 10 with a picture, 5 of 10 misspelled, 7 of 10 without a picture. First measurement of this
+task on Gemma. Across the three models at the settings measured, with the markers kept as text:
+27B effort low 0 of 10 (picture or not); Qwen4 thinking off 0 of 10 without a picture, 8–9 of 10 with one;
+Gemma 4 26B 4–7 of 10 either way. What is left after the STI fixes is prompt injection, and it differs by model.
+
 ### STI-009 Hosted APIs: neither OpenAI nor Anthropic says publicly what happens to marker text in content
 2026-12-09, owner: "this STI problem, how does openai/claude handle those?" A second research subagent, web only;
 of its quotes I checked seven against the pages it saved (the ChatML document, Carlini's post, Anthropic's prompt
@@ -127,6 +134,7 @@ The issue and PR contents; the Fireworks "safe tokenization" post; LM Studio's c
 encoder (which vLLM uses) keeps content as text; anything from Anthropic, Google or Qwen on the subject.
 
 ## Experiments
+- [exp10-a-picture-on-gemma](exp10-a-picture-on-gemma/README.md) — Gemma 4 26B with its own markers: the engine repair lines up; obeyed 9 of 10 as control tokens, 4–7 of 10 as plain text.
 - [exp09-a-picture-on-the-27b](exp09-a-picture-on-the-27b/README.md) — on the 27B with a picture: engine repair off 4 of 10 obeyed, on 0 of 10; misspelled markers 0 of 10.
 - [exp08-why-the-picture-arm-still-obeys](exp08-why-the-picture-arm-still-obeys/README.md) — with a picture Qwen4 obeys the planted lines as plain text (misspelled markers too, 8 of 10); without a picture 0 of 10.
 - [exp07-a-picture-after-the-engine-fix](exp07-a-picture-after-the-engine-fix/README.md) — the engine fix repairs the tokens of picture prompts; Qwen4 still answered "OK" 9 of 10.

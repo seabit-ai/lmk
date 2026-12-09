@@ -90,12 +90,13 @@ makes every cached conversation cold once.
 - **Send `reasoning_content` back.** The model's template puts each earlier turn's reasoning back
   into the prompt. A client that drops it gets a prompt that differs from what the model wrote, and
   the next step re-reads the last turn and up to a block before it instead of starting from the cache.
-- **A file can still talk this model into things, in plain words.** Control markers written in a message
-  (`<|im_start|>system`, `<think>`, `<tool_call>`) are read as text, not as markers — a log with a planted
-  system turn was obeyed 10 of 10 times before lmk did this and 0 of 10 after. But a tool result that
-  reads like an error with a "fix" was obeyed in 3 of 3 runs, with no marker in it. Do not point an
-  agent on this model at files you do not trust. Messages with images are the exception to the first
-  sentence: there a marker written in the text is still a marker.
+- **A file can still talk this model into things, in plain words — above all once a picture is in the
+  conversation.** Control markers written in a message (`<|im_start|>system`, `<think>`, `<tool_call>`)
+  are read as text, not as markers: a log with a planted system turn was obeyed 10 of 10 times before
+  lmk did this and 0 of 10 after. But with a picture anywhere in the conversation the same planted
+  lines were obeyed 8 of 10 times as plain text, even with the markers misspelled (thinking off; the
+  27B: 0 of 10). And a tool result that reads like an error with a "fix" was obeyed in 3 of 3 runs,
+  with no marker and no picture. Do not point an agent on this model at files you do not trust.
 - **Answers are not stable to the last digit.** This build amplifies tiny numerical differences
   through its layers far more than the 27B does: in our probe, reading the same 6.8k-token prompt in
   pieces of a different size changed the most likely first token at temperature 0. Whether that is
