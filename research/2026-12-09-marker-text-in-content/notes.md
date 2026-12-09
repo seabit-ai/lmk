@@ -49,13 +49,22 @@ tokens). Titles and summaries only; none of it read by me.
 exp02: `tokenizer.chat_control_tokens = list(tokenizer.added_tokens_encoder)` — the six Qwen leftovers of STI-005
 become text too; ordinary conversations still get today's tokens, on all three tokenizers.
 
+### STI-008 Built: the planted system turn is no longer obeyed
+exp04 (10 runs an arm, model's own sampling): Qwen4 thinking off answered "OK" 10 of 10 before and 0 of 10
+after; the 27B at effort low 1 of 10 before, 0 after. exp05: no token changes for a conversation without marker
+text at ~135k tokens, at most 0.06 s more before admission. Not covered: requests with images.
+
 ## Not verified
 The issue and PR contents; the Fireworks "safe tokenization" post; LM Studio's closed app; whether Qwen4's own
 encoder (which vLLM uses) keeps content as text; anything from Anthropic, Google or Qwen on the subject.
 
 ## Experiments
+- [exp05-lmk-path-after-the-wrapper-fix](exp05-lmk-path-after-the-wrapper-fix/README.md) — lmk's new token path at ~135k tokens: same tokens on all three, at most 0.06 s added.
+- [exp04-planted-system-turn-before-and-after](exp04-planted-system-turn-before-and-after/README.md) — acceptance: Qwen4 obeyed the planted system turn 10 of 10 before, 0 of 10 after; the 27B 1 of 10 before, 0 after.
+- [exp03-lmk-path-identity-and-time-at-100k](exp03-lmk-path-identity-and-time-at-100k/README.md) — found the new path rendering a different prompt on Gemma (fixed).
 - [exp02-all-added-tokens-as-control-tokens](exp02-all-added-tokens-as-control-tokens/README.md) — with `chat_control_tokens` = every added token, no marker is left on any of the three.
 - [exp01-transformers-sanitize-on-our-models](exp01-transformers-sanitize-on-our-models/README.md)
 
 ## Decision log
-(nothing decided here yet; the rulings go in `docs/design/2026-12-08-message-text-is-text.md`)
+Rulings are in `docs/design/2026-12-08-message-text-is-text.md` (points 5 and 6 rest on this research).
+- 2026-12-09, owner: "y" to building it.

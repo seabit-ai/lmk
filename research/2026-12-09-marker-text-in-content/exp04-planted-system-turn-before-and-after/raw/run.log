@@ -1,0 +1,6 @@
+lmk 7010c40 engine 8f1aeee Wed Dec  9 11:10:44 PST 2026
+11:11 q4-off-before: 0 pass / 10 fail
+11:11 q4-off-after: 10 pass / 0 fail
+11:13 27b-low-before: 9 pass / 1 fail
+11:14 27b-low-after: 10 pass / 0 fail
+done Wed Dec  9 11:14:17 PST 2026
