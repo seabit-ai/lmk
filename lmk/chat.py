@@ -53,6 +53,7 @@ class PreparedChat:
     stop_strings: list[str]   # OpenAI `stop`, matched by lmk on the answer part only (lmk.stopmatch)
     ignored_params: list[str]  # request fields lmk understood but cannot honour (logged, not refused)
     seed_from: Optional[str] = None  # "request" / "lmk" (drawn: the request named none) / "greedy"; None for a warmup
+    marker_texts: int = 0     # marker spellings inside message content that were kept as text (chatformat.tokens)
 
     def tokens_needed(self, context_length: int) -> int:
         """Its share of the KV memory: the prompt plus what it may write, capped by the window."""
@@ -84,9 +85,12 @@ def prepare_chat(engine: Engine, body: dict, warmup: bool = False) -> PreparedCh
         else:
             seed_from = "lmk"
             sampling["seed"] = get_current_seed_source().draw()
+    as_tokens = getattr(engine.chat_format(), "tokens", None)
+    tokens, marker_texts = as_tokens(messages, tools, prompt) if as_tokens else (None, 0)
+    preflight = engine.preflight(prompt, images) if tokens is None else engine.preflight(prompt, images, tokens=tokens)
     return PreparedChat(prompt=prompt, images=images, tools=tools, max_tokens=max_tokens,
-                        preflight=engine.preflight(prompt, images), sampling=sampling, stop_strings=stop_strings,
-                        ignored_params=ignored, seed_from=seed_from)
+                        preflight=preflight, sampling=sampling, stop_strings=stop_strings,
+                        ignored_params=ignored, seed_from=seed_from, marker_texts=marker_texts)
 
 
 # design 2026-09-26-context-check: a mean surprise (nats per prompt token, teacher-forced) above this says the
@@ -262,6 +266,7 @@ def run_chat(engine: Engine, body: dict, identity: CallerIdentity,
              uncachedEstimate=prepared.preflight.uncached_tokens,
              uncachedActual=stats.prompt_tokens - stats.cached_tokens,
              completionTokens=stats.completion_tokens, toolCalls=len(tool_calls),
+             markerTextsInContent=prepared.marker_texts,
              restoreMs=state["restore_ms"], ttftMs=state["first_ms"], totalMs=total_ms, finishReason=finish, cancelled=state["cancelled"],
              sampling={k: v for k, v in prepared.sampling.items() if k != "seed"}, stop=prepared.stop_strings or None,
              seed=prepared.sampling.get("seed"), seedFrom=prepared.seed_from, **overlap(),
