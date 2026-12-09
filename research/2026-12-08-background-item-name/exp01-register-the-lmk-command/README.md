@@ -24,4 +24,11 @@ python process (the script `exec`s, so launchd's restart-after-crash still watch
 `make install`, then look.
 
 ## 结果
-(not run yet)
+Owner's screenshot of System Settings → General → Login Items & Extensions on the M3 Ultra, 2026-12-08, with
+build v0.8.2-3-g682a2a8 deployed:
+
+- **The row reads "lmk"** ("Running in background", generic exec icon). Expectation 1 (70%) held.
+- No "python" row in the part of the list the screenshot shows (LM Studio, lmk, node). The screenshot is a crop,
+  so "the old row is gone" (expectation 2) is likely, not confirmed.
+- Whether macOS showed a new notification (expectation 3): not reported.
+- The service kept answering after the change (expectation 4), checked from the shell at deploy time.
