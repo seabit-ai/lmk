@@ -80,10 +80,9 @@ else's maintained code. Measured on the 27B, Qwen4 and Gemma 4 26B tokenizers (e
 without marker text gets exactly today's tokens; every marker the chat templates use, planted in a tool result,
 comes out as text.
 
-To settle next: six added tokens on the Qwen tokenizers that the option leaves as tokens (`<|fim_prefix|>`,
+By itself the option leaves six added tokens on the Qwen tokenizers as tokens (`<|fim_prefix|>`,
 `<|fim_middle|>`, `<|fim_suffix|>`, `<|fim_pad|>`, `<|repo_name|>`, `<|file_sep|>`: not flagged special, not in
-the template); and where the call goes — today lmk renders a string and the engine's tokenizer turns it into
-tokens.
+the template) — point 6.
 
 A correction to what I told the owner: I said Gemma's removal of inline thinking from assistant content would
 stop. Measured, it does not; on the Qwen templates inline `<think>` in assistant content does become text.
@@ -99,6 +98,24 @@ Rejected:
   llama.cpp has it built and not connected (STI-002).
 - **Refuse a request whose content spells a marker** (tiktoken's default): an agent could not read a file about
   chat templates at all.
+
+## Point 6 — where it goes, and the whole marker set — DECIDED
+Owner, 2026-12-09: "agree."
+- **In lmk only.** lmk already turns the rendered prompt into tokens before admission and hands the engine the
+  list (`engine.preflight` → `generate(tokens=…)`); that one step gets its tokens from
+  `apply_chat_template(tokenize=True, sanitize_control_tokens=True)` instead. No engine change.
+- **Every added token of the tokenizer is a control token** (`tokenizer.chat_control_tokens`, the library's public
+  setting): one rule for every model, point 3's principle. exp02: none of the 33 (Qwen) / 24 (Gemma) marker
+  spellings in a tool result becomes a token, ordinary conversations keep today's tokens.
+- **Every model, every request, no configuration key**: there is nothing for a user to decide.
+
+Owed by the implementation: say whether requests with images are covered (their token count comes from the
+engine); the added time on a 100k-token prompt, measured; acceptance on the planted-marker task (Qwen4 obeyed 3
+of 3 before) — expected better, not promised 0 of 3, a model can also be talked into it by plain text.
+
+Rejected: a per-model list of markers (point 3 again); a config switch.
+
+Status: all six points decided; **not built** — building waits for the owner's go.
 
 ## Enqueued, not part of this dialogue
 - "How easily is this model talked into something by a file" as a per-model measurement (owner's question,
