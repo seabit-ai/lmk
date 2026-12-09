@@ -30,4 +30,28 @@ does; (sanitized) `apply_chat_template(tokenize=True, sanitize_control_tokens=Tr
 `../../../.venv/bin/python -I probe.py > raw/result.txt 2>&1`
 
 ## 结果
-(not run yet)
+Run 2026-12-09, transformers 5.26.0 (lmk's pin), tokenizers only. `raw/result.txt`; follow-up `survivors.py` →
+`raw/survivors.txt` (it imports `probe.py`, so its output starts with the same table again).
+
+| | 27B | Qwen4 | Gemma 4 26B |
+|---|---|---|---|
+| `ordinary`: tokens identical to today's | yes (392) | yes (251) | yes (138) |
+| `planted`: added-token ids, today → sanitized (same conversation with "x" as the tool result) | 57 → 28 (22) | 55 → 26 (20) | 53 → 29 (29) |
+| `planted`: decodes to today's text | yes | yes | yes |
+| raised | no | no | no |
+| `assistant-think`: inline thinking markers in assistant content | become text | become text | unchanged: the template still removes the thinking, as today |
+
+Against the expectations:
+1. Held on all three.
+2. **Half wrong.** Decoding held. "Nothing in the content became a marker" held on Gemma only. On both Qwen
+   tokenizers six marker texts written in a tool result are still tokens: `<|fim_prefix|>`, `<|fim_middle|>`,
+   `<|fim_suffix|>`, `<|fim_pad|>`, `<|repo_name|>`, `<|file_sep|>` — added tokens that are not flagged special and
+   do not occur in the chat template, which is the set the library leaves alone by its own rule (STI-004). Every
+   marker the chat template uses (`<|im_start|>`, `<|im_end|>`, `<think>`, `<tool_call>`, `<tool_response>`, …)
+   came out as text.
+3. It did not raise (I gave that 35%).
+4. Held on the two Qwen models; on Gemma the template's own removal of thinking from assistant content still
+   works with the option on — I expected it to stop. Why was not looked into.
+
+Not measured: a prompt with images; the token ids at a seam where content directly follows a marker without the
+newline these templates put there; speed on a 100k-token prompt; any effect on a model's answers.
