@@ -1,6 +1,6 @@
 # Text in a message is text: content cannot become a control marker
 
-2026-12-08, design dialogue with the owner. Status per point below. Nothing here is built.
+2026-12-08 / 12-09, design dialogue with the owner. Status per point below; built 2026-12-09 (see the end of point 6).
 Evidence: `research/2026-12-07-qwen4-spike/` Q4-006, Q4-027, Q4-028, Q4-029 (exp16, exp17).
 
 ## The problem
@@ -115,7 +115,19 @@ of 3 before) — expected better, not promised 0 of 3, a model can also be talke
 
 Rejected: a per-model list of markers (point 3 again); a config switch.
 
-Status: all six points decided; **not built** — building waits for the owner's go.
+Status: all six points decided and **built** (owner: "y", 2026-12-09) — `TemplateChatFormat.tokens`,
+`chat.prepare_chat`. What the building found:
+- The call has to go through mlx-lm's tokenizer wrapper, the object `render` uses: the wrapper adds a template
+  argument of its own, and calling transformers directly rendered a different prompt on Gemma (exp03 there;
+  fixed, exp05). Tokens that hold more markers than the prompt spells are discarded with a warning
+  (`LmkMarkerTextNotSeparated`) and the request is tokenized as before.
+- Added time before admission at ~135k tokens: none measurable on the Qwen tokenizers, 0.06 s on Gemma (exp05).
+- **Requests with images are not covered**: the engine turns the tokens back into text for its image processor
+  (`prompt_inputs.prepare_prompt_inputs`), which tokenizes whole. Closing it means an engine change; in the
+  backlog.
+- Acceptance (exp04, 10 runs an arm): Qwen4 thinking off obeyed the planted system turn 10 of 10 before, 0 of 10
+  after; the 27B at effort low 1 of 10 before, 0 after.
+- `LmkChatDone.markerTextsInContent` says, per request, how many marker spellings were kept as text.
 
 ## Enqueued, not part of this dialogue
 - "How easily is this model talked into something by a file" as a per-model measurement (owner's question,
