@@ -24,7 +24,7 @@
 
 
 
-## 2026-12-08 上下文上限怎么告诉客户端（分支 `context-limit-api`，未合）
+## 2026-12-08 上下文上限怎么告诉客户端（已合 main `c71fb5b`；未 push，未发版，未部署到常驻服务）
 - 设计 `docs/design/2026-12-08-context-limit.md`，依据 `research/2026-12-08-context-limit-in-api/`。
 - 第 1 点已做：超长 prompt 在发出任何字节前拒绝，HTTP 400 + `error.code: context_length_exceeded`（exp03 真机验过，流式与非流式）。
 - 第 2 点已做：`/v1/models` 带 `context_length` 与 `max_model_len`，值是本机实际在用的窗口（单测；没拿真实 agent 客户端读过）。
