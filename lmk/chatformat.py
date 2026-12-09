@@ -8,6 +8,7 @@ knows a format.
 """
 import importlib
 import json
+import re
 from dataclasses import dataclass
 from typing import Any, Callable, Optional, Protocol
 
@@ -139,6 +140,16 @@ class TemplateChatFormat:
         self.parser_type = parser_type
         self.dialect = dialect_for_template(template)
         self.think_open, self.think_close = self.dialect.think_open, self.dialect.think_close
+        # every added token is a control token, not only those the library finds in the template: one rule for
+        # every model (design 2026-12-08-message-text-is-text, points 3 and 6)
+        inner = getattr(tokenizer, "_tokenizer", None)   # mlx-lm wraps the transformers tokenizer
+        self._hf = inner if hasattr(inner, "apply_chat_template") else tokenizer
+        added = getattr(self._hf, "added_tokens_encoder", None)
+        self._marker_ids: Optional[frozenset] = None
+        if added and hasattr(self._hf, "chat_control_tokens"):
+            self._hf.chat_control_tokens = list(added)
+            self._marker_ids = frozenset(added.values())
+            self._marker_pattern = re.compile("|".join(re.escape(t) for t in sorted(added, key=len, reverse=True)))
         if self.dialect is PLAIN:
             log.warn("LmkTemplateDialectUnknown", "this chat template is not one lmk knows: no thinking will be "
                      "split out of the answer; tool calls follow mlx-lm's parser if any", toolParser=parser_type)
@@ -147,6 +158,33 @@ class TemplateChatFormat:
         return self._tokenizer.apply_chat_template(
             self.dialect.for_template(messages), tools=tools or None,
             tokenize=False, add_generation_prompt=True, **self._template_kwargs)
+
+    def tokens(self, messages, tools, prompt_text: str) -> tuple[Optional[list[int]], int]:
+        """(the prompt as tokens — None: let the engine tokenize the text —, how many marker spellings in message
+        content were kept as text).
+        A marker the template writes is a control token; the same characters inside a message — a file about chat
+        templates, a log — are text, on every model (design 2026-12-08-message-text-is-text). transformers does
+        the separating; a conversation with no marker text in it gets the tokens it always got (research
+        2026-12-09-marker-text-in-content, exp01 / exp02)."""
+        if self._marker_ids is None:
+            return None, 0   # not a transformers tokenizer with added tokens: the engine tokenizes, as before
+        try:
+            # through the same object as render(): mlx-lm's wrapper adds its own template arguments (thinking on
+            # unless told), and a prompt rendered without them is a different prompt (same research, exp03: Gemma)
+            out = self._tokenizer.apply_chat_template(
+                self.dialect.for_template(messages), tools=tools or None, tokenize=True,
+                add_generation_prompt=True, sanitize_control_tokens=True, **self._template_kwargs)
+        except Exception as e:  # noqa: BLE001 - e.g. the library's "Can't sanitize": answer as before, and say so
+            log.warn("LmkMarkerTextNotSeparated", "could not keep marker-looking text in messages apart from the "
+                     "template's markers for this request; it is tokenized as before", error=repr(e))
+            return None, 0
+        ids = list(out["input_ids"] if hasattr(out, "keys") else out)
+        spelled, as_tokens = len(self._marker_pattern.findall(prompt_text)), sum(1 for t in ids if t in self._marker_ids)
+        if as_tokens > spelled:   # more markers than the prompt spells: these tokens are not this prompt's
+            log.warn("LmkMarkerTextNotSeparated", "the tokens made for this request do not match its prompt; it is "
+                     "tokenized as before", markersInTokens=as_tokens, markersInPrompt=spelled)
+            return None, 0
+        return ids, spelled - as_tokens
 
     def starts_in_reasoning(self, prompt_text):
         return self.dialect.starts_in_reasoning(prompt_text)

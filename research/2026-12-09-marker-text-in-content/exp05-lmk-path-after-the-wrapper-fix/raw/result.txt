@@ -1,0 +1,6 @@
+== qwen3.8-27b-4bit: 137,440 tokens · identical True · kept as text 0 · render 0.004s · tokenize (before) 0.101s · tokens (now) 0.091s · added -0.010s
+   planted: kept as text 4 · <|im_start|> ids before 307 now 305 ordinary 305 · identical to before False · decodes to the prompt True
+== qwen4-35b-a3b-4bit: 136,552 tokens · identical True · kept as text 0 · render 0.009s · tokenize (before) 0.089s · tokens (now) 0.087s · added -0.002s
+   planted: kept as text 4 · <|im_start|> ids before 308 now 306 ordinary 306 · identical to before False · decodes to the prompt True
+== gemma-4-26b-a4b-4bit: 135,238 tokens · identical True · kept as text 0 · render 0.083s · tokenize (before) 0.069s · tokens (now) 0.130s · added +0.061s
+   planted: kept as text 0 · <|im_start|> ids before 0 now 0 ordinary 0 · identical to before True · decodes to the prompt True

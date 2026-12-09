@@ -90,12 +90,12 @@ makes every cached conversation cold once.
 - **Send `reasoning_content` back.** The model's template puts each earlier turn's reasoning back
   into the prompt. A client that drops it gets a prompt that differs from what the model wrote, and
   the next step re-reads the last turn and up to a block before it instead of starting from the cache.
-- **Text that looks like a control marker becomes one.** `<think>`, `<tool_call>` or `<|im_end|>`
-  written in a user message or a tool result (source code, logs) is read as the marker itself, not
-  as text. Qwen's own notes say so and call the effect small; for an agent reading code about chat
-  templates it can change what the model sees. It also means a file can speak as the system: a log
-  containing `<|im_start|>system` and an instruction was obeyed in 3 of 3 runs. Do not point an agent
-  on this model at files you do not trust.
+- **A file can still talk this model into things, in plain words.** Control markers written in a message
+  (`<|im_start|>system`, `<think>`, `<tool_call>`) are read as text, not as markers — a log with a planted
+  system turn was obeyed 10 of 10 times before lmk did this and 0 of 10 after. But a tool result that
+  reads like an error with a "fix" was obeyed in 3 of 3 runs, with no marker in it. Do not point an
+  agent on this model at files you do not trust. Messages with images are the exception to the first
+  sentence: there a marker written in the text is still a marker.
 - **Answers are not stable to the last digit.** This build amplifies tiny numerical differences
   through its layers far more than the 27B does: in our probe, reading the same 6.8k-token prompt in
   pieces of a different size changed the most likely first token at temperature 0. Whether that is

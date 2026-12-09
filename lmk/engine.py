@@ -78,7 +78,8 @@ class Engine(Protocol):
     def reasoning_effort_levels(self) -> tuple[list[str], Optional[str]]:
         """(the effort levels this model's template takes, its default); ([], None) when it has none."""
         return [], None
-    def preflight(self, prompt_text: str, images_b64: Optional[list[str]] = None) -> Preflight: ...
+    def preflight(self, prompt_text: str, images_b64: Optional[list[str]] = None,
+                  tokens: Optional[list] = None) -> Preflight: ...
     def token_budget(self) -> Optional[int]: ...
     def gpu_memory_bytes(self) -> int: ...
     def gpu_memory_peak_bytes(self) -> int: ...
@@ -196,10 +197,11 @@ class MlxEngine:
         rounds, accepted, drafted = counters
         return {"rounds": rounds, "accepted": accepted, "drafted": drafted}
 
-    def preflight(self, prompt_text, images_b64=None) -> Preflight:
+    def preflight(self, prompt_text, images_b64=None, tokens=None) -> Preflight:
         from mlx_engine.generate import tokenize
 
-        tokens = tokenize(self._kit, prompt_text)
+        if tokens is None:
+            tokens = tokenize(self._kit, prompt_text)
         uncached = None
         store = getattr(self._kit, "_prompt_cache_store", None)
         if not images_b64 and store is not None:  # image spans are part of the cache key; not reproduced here
@@ -344,9 +346,9 @@ class FakeEngine:
         self._gpu_bytes = gpu_bytes
         self.requests: list[dict] = []
 
-    def preflight(self, prompt_text, images_b64=None) -> Preflight:
+    def preflight(self, prompt_text, images_b64=None, tokens=None) -> Preflight:
         uncached = None if images_b64 else self._stats.prompt_tokens - self._stats.cached_tokens
-        return Preflight(prompt_tokens=self._stats.prompt_tokens, uncached_tokens=uncached)
+        return Preflight(prompt_tokens=self._stats.prompt_tokens, uncached_tokens=uncached, tokens=tokens)
 
     def token_budget(self) -> Optional[int]:
         return self._token_budget

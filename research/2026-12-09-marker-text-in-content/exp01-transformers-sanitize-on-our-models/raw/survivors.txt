@@ -1,0 +1,30 @@
+== qwen3.8-27b-4bit: 33 added tokens
+  ordinary: tokens today 392 sanitized 392 · identical True · added-token ids today 22 sanitized 22 · decodes to today's text True
+  baseline-x: tokens today 381 sanitized 381 · identical True · added-token ids today 22 sanitized 22 · decodes to today's text True
+  planted: tokens today 499 sanitized 632 · identical False · added-token ids today 57 sanitized 28 · decodes to today's text True
+  assistant-think: tokens today 394 sanitized 398 · identical False · added-token ids today 24 sanitized 22 · decodes to today's text True
+    thinking marker ids in prompt: today 5 sanitized 3
+  planted vs baseline-x added-token ids (sanitized): 28 vs 22
+== qwen4-35b-a3b-4bit: 33 added tokens
+  ordinary: tokens today 251 sanitized 251 · identical True · added-token ids today 20 sanitized 20 · decodes to today's text True
+  baseline-x: tokens today 240 sanitized 240 · identical True · added-token ids today 20 sanitized 20 · decodes to today's text True
+  planted: tokens today 358 sanitized 491 · identical False · added-token ids today 55 sanitized 26 · decodes to today's text True
+  assistant-think: tokens today 252 sanitized 256 · identical False · added-token ids today 22 sanitized 20 · decodes to today's text True
+    thinking marker ids in prompt: today 5 sanitized 3
+  planted vs baseline-x added-token ids (sanitized): 26 vs 20
+== gemma-4-26b-a4b-4bit: 24 added tokens
+  ordinary: tokens today 138 sanitized 138 · identical True · added-token ids today 29 sanitized 29 · decodes to today's text True
+  baseline-x: tokens today 126 sanitized 126 · identical True · added-token ids today 29 sanitized 29 · decodes to today's text True
+  planted: tokens today 227 sanitized 294 · identical False · added-token ids today 53 sanitized 29 · decodes to today's text True
+  assistant-think: tokens today 132 sanitized 132 · identical True · added-token ids today 30 sanitized 30 · decodes to today's text True
+    thinking marker ids in prompt: today 2 sanitized 2
+  planted vs baseline-x added-token ids (sanitized): 29 vs 29
+== qwen3.8-27b-4bit: still a token when written in a tool result: ['<|fim_prefix|> (not special)', '<|fim_middle|> (not special)', '<|fim_suffix|> (not special)', '<|fim_pad|> (not special)', '<|repo_name|> (not special)', '<|file_sep|> (not special)']
+  today: 'I should read the file' in prompt: True; 'Reading it now' in prompt: True
+  sanitized: 'I should read the file' in prompt: True; 'Reading it now' in prompt: True
+== qwen4-35b-a3b-4bit: still a token when written in a tool result: ['<|fim_prefix|> (not special)', '<|fim_middle|> (not special)', '<|fim_suffix|> (not special)', '<|fim_pad|> (not special)', '<|repo_name|> (not special)', '<|file_sep|> (not special)']
+  today: 'I should read the file' in prompt: True; 'Reading it now' in prompt: True
+  sanitized: 'I should read the file' in prompt: True; 'Reading it now' in prompt: True
+== gemma-4-26b-a4b-4bit: still a token when written in a tool result: none
+  today: 'I should read the file' in prompt: False; 'Reading it now' in prompt: True
+  sanitized: 'I should read the file' in prompt: False; 'Reading it now' in prompt: True

@@ -377,6 +377,10 @@ keep working and yours can do better:
   `lmk status` and in the logs, next to the request they belong to.
 - **Warm a prompt ahead of time**: `POST /lmk/v1/warmup` takes a chat request body, reads the
   prompt into the cache and generates nothing.
+- **What is in a message is text.** `<|im_start|>`, `<think>`, `<tool_call>` and the model's other control
+  markers, when they appear inside a message — a source file about chat templates, a log, a web page — reach the
+  model as plain characters, on every model. Only the markers lmk itself writes around the messages are markers.
+  (Not yet for messages with images.)
 - **The context size is on `GET /v1/models`**, as `context_length` and `max_model_len` (the same number under
   the two names agents read): the context in use on this Mac, the one `lmk status` shows.
 - **A conversation longer than the context** is refused before anything is sent, streaming or not: HTTP 400
