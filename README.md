@@ -302,8 +302,9 @@ model:
   # draft_weights: model      # model.repo / model.path only: whose MTP head drafts. model (default) = the head in the
                              # model's own files — lmk refuses to start if it has none; official = lmk's copy of the
                              # original Qwen3.8-27B head; or another draft's HuggingFace repo, or a folder (./ or / or ~)
-  # context_length: 65536     # default: the model's maximum; lmk lowers it if memory is short, and `lmk status`
-                             # shows the value in use
+  # context_length: 65536     # the longest prompt lmk accepts, in tokens. Default: the model's maximum; lmk lowers
+                             # it if memory is short, and `lmk status` shows the value in use. A smaller value
+                             # does not save memory
 listen: {host: 127.0.0.1, port: 1235}
 cache:  {dir: ~/.lmk/cache, max_size: 200G}     # all models' caches together; when full, what was used longest ago goes first
 requests:
