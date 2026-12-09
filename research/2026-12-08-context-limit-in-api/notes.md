@@ -54,9 +54,12 @@ Not verified by anyone here: OpenAI's own documentation of the code (the evidenc
 error.
 
 ## Experiments
+- [exp03-prompt-over-is-a-400](exp03-prompt-over-is-a-400/README.md) — with the refusal in lmk: HTTP 400 `context_length_exceeded`, streaming and not.
 - [exp02-prompt-longer-than-the-fitted-context](exp02-prompt-longer-than-the-fitted-context/README.md) — 500 not streaming, an empty 200 streaming; an answer runs past the context.
 - [exp01-prompt-longer-than-the-context](exp01-prompt-longer-than-the-context/README.md) — the configured 4,096 was not the limit; nothing tested past a limit.
 
 ## Decision log
 - 2026-12-08, owner: "agree" to looking into it — which field agents read from `/v1/models`, and what lmk does
   today with a prompt longer than the context — before deciding anything.
+- 2026-12-08, owner: "Yes, let's fix them" to refusing an over-long prompt before any byte is sent (HTTP 400,
+  `context_length_exceeded`). Ruling and rejected options: `docs/design/2026-12-08-context-limit.md`.

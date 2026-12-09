@@ -24,6 +24,14 @@
 
 
 
+## 2026-12-08 上下文上限怎么告诉客户端（分支 `context-limit-api`，未合）
+- 设计 `docs/design/2026-12-08-context-limit.md`，依据 `research/2026-12-08-context-limit-in-api/`。
+- 第 1 点已做：超长 prompt 在发出任何字节前拒绝，HTTP 400 + `error.code: context_length_exceeded`（exp03 真机验过，流式与非流式）。
+- 未裁：第 2 点 `/v1/models` 带哪些字段；第 3 点 `model.context_length` 不起限制作用而 README 说它是上下文；第 4 点回答越过窗口。
+- 已知缺口：带图片的超长 prompt（准入前只数了文字 token）仍会走到引擎、按旧样子失败；引擎在流开始后出的任何错，流式客户端拿到的仍是空的 200。
+- 没量：真实 agent 客户端收到这个 400 之后的反应；64 GB 机器上 Qwen4 显示 1M 的原因（等 owner 的日志行）。
+- 编号撞名：这次调研的 `CTX-` 与 `research/2026-09-26-context-check` 的 `CTX-` 重了，引用时带目录名。
+
 ## 2026-12-07 首次使用（已合 main，09fc0ec；未 push，未发版）
 - 设计与实现记录 `docs/design/2026-12-07-first-run.md`（A–D 四条裁决 + 文末"实现"）。首次 `lmk up` 出按内存筛过的实测模型表
   （`--choose` 重选）；模型第一次启动接着测一遍，Ctrl-C 跳过；装不下的检查在下载前；README 第一屏改成承诺 / 哪些 Mac / 两条命令。

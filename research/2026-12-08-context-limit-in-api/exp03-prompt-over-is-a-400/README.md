@@ -26,4 +26,16 @@ The one thing that differs is the lmk code under test.
 `./run.sh`
 
 ## 结果
-(not run yet)
+Run 2026-12-08, lmk e5bf7e1, engine 8f1aeee. The engine fitted **4,352 tokens** again.
+
+| case | prompt tokens | not streaming | streaming |
+|---|---|---|---|
+| `fits` | 1,887 | 200, `MAGPIE-2000` | 200, `MAGPIE-2000` |
+| `prompt-over` | 5,836 | **HTTP 400**, `code: context_length_exceeded`, "This model's maximum context length is 4352 tokens on this Mac. However, your messages resulted in 5836 tokens. Please reduce the length of the messages." | **the same HTTP 400** |
+| `answer-over` | 3,790 + `max_tokens` 1,000 | 200, 1,000 tokens, `finish_reason: length`; total 4,790 | the same |
+
+All four expectations held. lmk's count and the engine's agree (5,836 in both exp02's engine error and this
+refusal). `raw/serve.log` has one `LmkPromptTooLong` line per refusal with `promptTokens` and `contextLength`.
+
+Not measured: a prompt with images (lmk's count before admission covers the text only, so an over-long prompt
+with images can still reach the engine and fail the old way); a real agent client reacting to the 400.
