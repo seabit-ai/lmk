@@ -64,7 +64,11 @@ class LmkServer:
             _send_json(h, 200, self.status())
         elif h.path == "/v1/models":
             m = self._engine.loaded_model()
-            _send_json(h, 200, {"object": "list", "data": [{"id": m.id, "object": "model", "owned_by": "lmk"}]})
+            # No standard field carries the context; these two names are the ones agents read (design
+            # 2026-12-08-context-limit, point 2). Both are the context in use on this Mac, not the model's maximum.
+            _send_json(h, 200, {"object": "list", "data": [{"id": m.id, "object": "model", "owned_by": "lmk",
+                                                            "context_length": m.context_length,
+                                                            "max_model_len": m.context_length}]})
         else:
             _send_json(h, 404, {"error": {"type": "not_found", "message": f"no route for GET {h.path}"}})
 

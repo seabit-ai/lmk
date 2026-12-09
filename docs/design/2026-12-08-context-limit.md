@@ -36,7 +36,18 @@ Rejected:
 - **Change the engine to raise a typed error.** The count is already in lmk before any byte goes out; no engine
   change is needed.
 
+## Point 2 — `/v1/models` carries the context under two names. DECIDED (owner: "agree, add both")
+`context_length` and `max_model_len`, both the context **in use on this Mac** (the number `lmk status` shows),
+not the model's maximum. `max_model_len` is what OpenCode and Continue read under their `vllm` provider and what
+vLLM and oMLX send; `context_length` is the plainest name and one of those OpenClaw looks for (CTX-006).
+
+Rejected:
+- **`meta.n_ctx_train`** (the first field OpenClaw looks at): in llama.cpp it means the context the model was
+  trained with; filling it with the context in use would make the name untrue. OpenClaw finds `context_length`
+  without it.
+- **The model's maximum as the value.** On a Mac where memory fits less, an agent that trusted it would run into
+  the refusal of point 1.
+
 ## Open
-- Point 2 — which fields `/v1/models` carries.
 - Point 3 — `model.context_length` does not limit; the README says it is the context.
 - Point 4 — an answer that runs past the context.
