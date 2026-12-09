@@ -87,7 +87,7 @@
   仍欠：一个位装不下两段交替的对话；内存里那份状态（324k 约 8 GB）护栏算没算进去没查；324k 第一次读回慢仍无解释（不是等写盘）。
 - **2026-12-08 `lmk up` 的模型列表改版（分支 `model-list`，未合）**：owner 在 64 GB 机器上 brew 首装后提的——Qwen4 排第 8 只因为按下载大小排。现在手排（Qwen4、27B、122B、Gemma 26B / 31B / E4B），每行一句定位，大小写成 `32 of 64 GB`，推荐是独立标记（规则不变），27B 其它位宽收成一行、敲名字可选。设计 `docs/design/2026-12-08-model-list.md`。README 的 Models 表顺序没动（未裁）。
 - **2026-12-08 brew 首次运行的提示（分支 `brew-first-run`，未合）**：装 1 GB 运行环境之前先说在装什么、装完接着跑用户敲的命令；brew 下不再印 `next: lmk up`。用 `packaging/homebrew/try.sh` 的步骤在临时目录验过（脚本本身被本机 brew 的一个无关清理错误打断，后半段手跑）。
-- **2026-12-09 消息内容里的标记当普通文字（分支 `message-text`，已做，未合）**：设计 `docs/design/2026-12-08-message-text-is-text.md`（六点全裁），依据 `research/2026-12-09-marker-text-in-content/`（STI-001..008）。用 transformers 自带的 `sanitize_control_tokens`，全部 added token 算控制标记，只改 lmk。验收 exp04：埋的假 system 段 Qwen4 改前 10/10 照做、改后 0/10；27B 改前 1/10、改后 0/10。普通对话 token 不变（约 13.5 万 token，三个 tokenizer），开销至多 0.06 秒。
+- **2026-12-09 消息内容里的标记当普通文字（已合 main `d57dad7`；未 push，未发版，未部署到常驻服务）**：设计 `docs/design/2026-12-08-message-text-is-text.md`（六点全裁），依据 `research/2026-12-09-marker-text-in-content/`（STI-001..008）。用 transformers 自带的 `sanitize_control_tokens`，全部 added token 算控制标记，只改 lmk。验收 exp04：埋的假 system 段 Qwen4 改前 10/10 照做、改后 0/10；27B 改前 1/10、改后 0/10。普通对话 token 不变（约 13.5 万 token，三个 tokenizer），开销至多 0.06 秒。
   欠：**带图片的请求没覆盖**（引擎把 token 还原成文字交给图像处理器整段切，要动引擎）；Gemma 上没跑验收任务（ChatML 字串不是它的标记，要另写一份埋它自己标记的文件）；纯文字的诱导（假工具报错）这次不管，Qwen4 仍 3/3 照做。
 - 欠：324k 之后第一次读回慢一倍的原因（exp14，Q4-024）；Qwen4 的 high/xhigh 质量；更难的题（多文件 agent 任务）；kv8 / 草稿 / 并发；`presence_penalty`。
 - **TODO（owner 2026-12-07 要求记入）：Qwen4 把 ~1e-6 的扰动放大约 10^5 倍，是不是 bug、在哪**（Q4-019）。已排除分块代码与我们的合并；
