@@ -3,6 +3,22 @@
 2026-12-08 / 12-09, design dialogue with the owner. Status per point below; built 2026-12-09 (see the end of point 6).
 Evidence: `research/2026-12-07-qwen4-spike/` Q4-006, Q4-027, Q4-028, Q4-029 (exp16, exp17).
 
+## Names (owner, 2026-12-09)
+Four different problems met in this dialogue; this document solves the first.
+
+| name | what it is | where it happens | state |
+|---|---|---|---|
+| **STI — special token injection** (the literature's name; owner: "STI sounds good. let's follow that") | text in a message that spells a control marker is tokenized as the control token itself and passes for a message boundary or a role | rendered text → tokens, in lmk | fixed here for text requests; requests with images are not covered |
+| **template reads content** | the model's own chat template looks inside message content for a marker and builds the prompt differently (27B: is a user message wrapped in `<tool_response>`; Gemma: removes thinking from assistant content) | messages → rendered text, in the model's template | known to exist; its effects were not looked into |
+| **prompt injection** | no marker at all: plain words in a file talk the model into doing something | the model | not fixable in lmk; Qwen4 obeyed a fake tool error 3 of 3 |
+| **flat provenance** | a message's content is one string: which part is the tool's own words, which a file's text, which a web page, cannot be said in the protocol | the OpenAI message protocol | not addressed; a model has no input for "this part is not to be trusted" either |
+
+STI and "template reads content" are one disease in two places — structure recognised from text — and the complete
+cure for both is to never build the string (rejected under point 5 for its cost). The other two are the model
+having no hard line between instruction and material.
+Names considered: "marker injection" (mine), "control token injection (CTI)" (owner's first suggestion; dropped
+for the name the papers and this repo's research prefix `STI` already use).
+
 ## The problem
 lmk renders the whole conversation into one string and tokenizes it in one go. `<|im_start|>`, `<|im_end|>`,
 `<think>`, `<tool_call>` written inside a user message or a tool result (source code, a log) come out as the same
