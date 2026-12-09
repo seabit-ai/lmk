@@ -20,4 +20,16 @@ neighbour `raw/run.log`).
 `PYTHONPATH=../../.. ../../../.venv/bin/python -P probe.py > raw/result.txt 2>&1`
 
 ## 结果
-(not run yet)
+Run 2026-12-09, tokenizers only, M3 Ultra (`raw/result.txt`, commit in `raw/run.log`).
+
+| | tokens | identical to before | tokenize (before) | tokens (now) | added |
+|---|---|---|---|---|---|
+| 27B | 137,440 | yes | 0.101 s | 0.091 s | none measurable |
+| Qwen4 | 136,552 | yes | 0.089 s | 0.087 s | none measurable |
+| Gemma 4 26B | 135,238 | yes | 0.069 s | 0.130 s | +0.06 s |
+
+Planted: 27B and Qwen4 keep 4 as text, `<|im_start|>` count back to the ordinary conversation's, decodes to the
+prompt; Gemma 0 kept as text, tokens identical to before. All three expectations held.
+
+Not measured: a prompt with images (the engine turns the tokens back into text for its image processor, so such a
+request is tokenized as before — read in `prompt_inputs.prepare_prompt_inputs`, not run).
