@@ -54,7 +54,38 @@ exp04 (10 runs an arm, model's own sampling): Qwen4 thinking off answered "OK" 1
 after; the 27B at effort low 1 of 10 before, 0 after. exp05: no token changes for a conversation without marker
 text at ~135k tokens, at most 0.06 s more before admission. Not covered: requests with images.
 
+### STI-009 Hosted APIs: neither OpenAI nor Anthropic says publicly what happens to marker text in content
+2026-12-09, owner: "this STI problem, how does openai/claude handle those?" A second research subagent, web only;
+of its quotes I checked seven against the pages it saved (the ChatML document, Carlini's post, Anthropic's prompt
+validation page, the Human:/Assistant: formatting page, the jailbreak-mitigation guide twice, the Azure document)
+and all were exact. The Hacker News quote below I did not find among the saved pages: as reported.
+- **OpenAI, own words (2023)**: the ChatML document (openai-python v0.28.1, "not currently maintained") calls the
+  raw-string form "unsafe": it "inherently allows injections from user input containing special-token syntax,
+  similar to SQL injections", and the structured API "gives an opportunity to mitigate and eventually solve
+  injections". A co-founder on Hacker News, 2023-03-02 (as reported): "you cannot inject a valid-looking system
+  message from user text." Intent, not a description of a mechanism. No current document says whether
+  `<|im_start|>` or `<|endoftext|>` in content is escaped, stripped or refused.
+- **OpenAI, what others saw (2023–2024, the ChatGPT app)**: `<|…|>` strings in user input behave as if removed
+  before the model sees them — Carlini 2023-08-03 ("the model just ignores it and pretends it's not there"), a
+  developer-forum thread 2023-11-14 (any `<|x|>`, not only real tokens), Karpathy 2024-08-13. Nobody at OpenAI
+  confirmed a mechanism; no dated test of the current API was found.
+- **Microsoft's Azure document for the raw-ChatML endpoint (2023)**: "We recommend that you prevent end-users from
+  being able to include special tokens in their input" — on that endpoint, the developer's job.
+- **Anthropic, legacy Text Completions**: a raw string with `\n\nHuman:` / `\n\nAssistant:` as turn markers; the
+  API did "basic prompt sanitization and validation" of the turn structure only; the old formatting guide told
+  developers never to put `Human:` / `Assistant:` dialogue inside a human message. In-band, and known to be.
+- **Anthropic, Messages API**: no public statement on how the message list is serialized, what the control
+  markers are, or whether marker-like text in content is neutralized. Current guidance is one level up: "Put
+  untrusted content only in tool results" and "JSON-encode untrusted content".
+- **Papers that tested closed models** did not inject marker text through these APIs: ChatBug says the APIs do not
+  allow it; MetaBreak used role-tagged JSON messages; ChatInject put other models' template strings in tool
+  results and found GPT-4o reacting to them — as text, which is prompt injection, not STI.
+- Both vendors' structured APIs remove the developer-side string concatenation. Whether their servers then build
+  a string, and what they do at that step, is not public for either.
+
 ## Not verified
+For STI-009: the Hacker News quote; Anthropic's system cards and published system prompts (not looked at); any
+test of the current OpenAI or Anthropic API; Google's Gemini API.
 The issue and PR contents; the Fireworks "safe tokenization" post; LM Studio's closed app; whether Qwen4's own
 encoder (which vLLM uses) keeps content as text; anything from Anthropic, Google or Qwen on the subject.
 
