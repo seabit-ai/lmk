@@ -45,11 +45,16 @@ Papers: "Virtual Context" (arXiv 2406.19845), "ChatBug" (2406.12935), "ChatInjec
 (2510.10271). vLLM advisory GHSA-hpv8-x276-m59f / CVE-2026-44222 (a denial of service by text that spells special
 tokens). Titles and summaries only; none of it read by me.
 
+### STI-007 Naming every added token a control token closes the gap
+exp02: `tokenizer.chat_control_tokens = list(tokenizer.added_tokens_encoder)` — the six Qwen leftovers of STI-005
+become text too; ordinary conversations still get today's tokens, on all three tokenizers.
+
 ## Not verified
 The issue and PR contents; the Fireworks "safe tokenization" post; LM Studio's closed app; whether Qwen4's own
 encoder (which vLLM uses) keeps content as text; anything from Anthropic, Google or Qwen on the subject.
 
 ## Experiments
+- [exp02-all-added-tokens-as-control-tokens](exp02-all-added-tokens-as-control-tokens/README.md) — with `chat_control_tokens` = every added token, no marker is left on any of the three.
 - [exp01-transformers-sanitize-on-our-models](exp01-transformers-sanitize-on-our-models/README.md)
 
 ## Decision log

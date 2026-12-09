@@ -23,4 +23,15 @@ against the same conversation with "x" as the tool result; does it decode to tod
 `../../../.venv/bin/python -I probe.py > raw/result.txt 2>&1`
 
 ## 结果
-(not run yet)
+Run 2026-12-09, transformers 5.26.0, tokenizers only (`raw/result.txt`).
+
+| | 27B | Qwen4 | Gemma 4 26B |
+|---|---|---|---|
+| `ordinary` identical to today's tokens | yes | yes | yes |
+| `planted` added-token ids (with "x" as the tool result) | 22 (22) | 20 (20) | 29 (29) |
+| `planted` decodes to today's text | yes | yes | yes |
+
+All three expectations held: with every added token named a control token, none of the 33 (Qwen) / 24 (Gemma)
+marker spellings in a tool result becomes a token, and ordinary conversations are untouched.
+
+Not measured: as exp01.
