@@ -24,4 +24,15 @@ exp01's `run.sh` and `probe.py` unchanged: `qwen3.8-27b-4bit`, `thinking: false`
 `./run.sh`
 
 ## 结果
-(not run yet)
+Run 2026-12-08, lmk 9c37f14, engine 8f1aeee. Context in use **4,096**, requested 4,096.
+
+| case | prompt tokens | not streaming | streaming |
+|---|---|---|---|
+| `fits` | 2,496 | 200, `MAGPIE-2000` | 200, `MAGPIE-2000` |
+| `prompt-over` | 7,671 | HTTP 400 `context_length_exceeded`, "…4096 tokens on this Mac… 7671 tokens" | the same |
+| `answer-over` | 4,984 | HTTP 400 `context_length_exceeded` (4096 / 4984) | the same |
+
+Against the expectations: 1, 2 and 4 held (no `LmkContextLowered` line). **3 was not tested, and that is my
+mistake**: I quoted exp02's token counts, but this is exp01's `probe.py`, whose sentences-per-token estimate makes
+every prompt about 30% longer — so `answer-over` was itself a prompt over the limit (4,984) and was refused, as it
+should be. Whether an answer runs past a *configured* context: exp05, with exp02's probe.
