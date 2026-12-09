@@ -258,3 +258,10 @@ def test_a_tokenizer_without_added_tokens_is_left_to_the_engine():
             return "P"
 
     assert _TCF(Tok()).tokens([], None, "P") == (None, 0)
+
+
+def test_tokens_that_hold_more_markers_than_the_prompt_spells_are_not_used():
+    tok = _chatml_tokenizer()
+    fmt = _TCF(tok)
+    messages = [{"role": "user", "content": "hi"}]
+    assert fmt.tokens(messages, None, "a prompt that was rendered some other way") == (None, 0)

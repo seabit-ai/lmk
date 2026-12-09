@@ -169,7 +169,9 @@ class TemplateChatFormat:
         if self._marker_ids is None:
             return None, 0   # not a transformers tokenizer with added tokens: the engine tokenizes, as before
         try:
-            out = self._hf.apply_chat_template(
+            # through the same object as render(): mlx-lm's wrapper adds its own template arguments (thinking on
+            # unless told), and a prompt rendered without them is a different prompt (same research, exp03: Gemma)
+            out = self._tokenizer.apply_chat_template(
                 self.dialect.for_template(messages), tools=tools or None, tokenize=True,
                 add_generation_prompt=True, sanitize_control_tokens=True, **self._template_kwargs)
         except Exception as e:  # noqa: BLE001 - e.g. the library's "Can't sanitize": answer as before, and say so
@@ -177,8 +179,12 @@ class TemplateChatFormat:
                      "template's markers for this request; it is tokenized as before", error=repr(e))
             return None, 0
         ids = list(out["input_ids"] if hasattr(out, "keys") else out)
-        spelled = len(self._marker_pattern.findall(prompt_text))
-        return ids, spelled - sum(1 for t in ids if t in self._marker_ids)
+        spelled, as_tokens = len(self._marker_pattern.findall(prompt_text)), sum(1 for t in ids if t in self._marker_ids)
+        if as_tokens > spelled:   # more markers than the prompt spells: these tokens are not this prompt's
+            log.warn("LmkMarkerTextNotSeparated", "the tokens made for this request do not match its prompt; it is "
+                     "tokenized as before", markersInTokens=as_tokens, markersInPrompt=spelled)
+            return None, 0
+        return ids, spelled - as_tokens
 
     def starts_in_reasoning(self, prompt_text):
         return self.dialect.starts_in_reasoning(prompt_text)

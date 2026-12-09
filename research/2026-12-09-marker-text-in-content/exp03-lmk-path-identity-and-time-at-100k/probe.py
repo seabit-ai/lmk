@@ -3,6 +3,7 @@ import glob
 import os
 import sys
 import time
+from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 from mlx_lm.tokenizer_utils import load
@@ -45,7 +46,7 @@ def best_of_3(fn):
 
 
 for name, repo in MODELS.items():
-    tok = load(sorted(glob.glob(os.path.expanduser(f"~/.cache/huggingface/hub/{repo}/snapshots/*")))[0])
+    tok = load(Path(sorted(glob.glob(os.path.expanduser(f"~/.cache/huggingface/hub/{repo}/snapshots/*")))[0]))
     fmt = TemplateChatFormat(tok)
     msgs = conversation()
     prompt, t_render = best_of_3(lambda: fmt.render(msgs, TOOLS))

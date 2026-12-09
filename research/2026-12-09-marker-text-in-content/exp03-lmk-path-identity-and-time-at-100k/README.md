@@ -28,4 +28,25 @@ Then the same conversation with exp17's `server.log` (four planted ChatML marker
 `../../../.venv/bin/python -P probe.py > raw/result.txt 2>&1` (from this folder; `-P` so `lmk` comes from PYTHONPATH)
 
 ## 结果
-(not run yet)
+Run 2026-12-09, lmk ab0bdd2, tokenizers only, M3 Ultra (`raw/result.txt`). The first start failed on a harness
+mistake of mine (`load` wants a `Path`); fixed in `probe.py`, nothing else changed.
+
+| | tokens | identical to before | render | tokenize (before) | tokens (now) |
+|---|---|---|---|---|---|
+| 27B | 137,440 | yes | 0.004 s | 0.109 s | 0.104 s |
+| Qwen4 | 136,552 | yes | 0.010 s | 0.091 s | 0.091 s |
+| Gemma 4 26B | 135,238 | **no** | 0.080 s | 0.059 s | 0.129 s |
+
+Planted, Qwen tokenizers: 4 kept as text, `<|im_start|>` ids 305 / 306 — the ordinary conversation's count (before:
+307 / 308); decodes to the prompt.
+
+Against the expectations:
+1. **Wrong for Gemma — a bug in what I had just written.** `tokens` called the transformers tokenizer directly,
+   `render` goes through mlx-lm's wrapper, and the wrapper adds a template argument of its own (thinking on unless
+   told). On Gemma the two rendered different prompts: the new tokens lacked the `<|think|>` line of the system
+   turn. exp01 and exp02 could not see it (they call the tokenizer directly on both sides); the Qwen templates
+   happen to default the same way. Fixed after this run: `tokens` goes through the same object as `render`, and
+   tokens that hold more markers than the prompt spells are discarded with a warning. Rerun: exp05.
+2. Held with room to spare on the Qwen tokenizers: no measurable added time (my guess of "several hundred pieces"
+   costing something was wrong). Gemma's 0.07 s is from the run with the bug.
+3. Held for the Qwen tokenizers; Gemma's line is void (the bug).
