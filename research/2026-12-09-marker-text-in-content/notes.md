@@ -54,6 +54,18 @@ exp04 (10 runs an arm, model's own sampling): Qwen4 thinking off answered "OK" 1
 after; the 27B at effort low 1 of 10 before, 0 after. exp05: no token changes for a conversation without marker
 text at ~135k tokens, at most 0.06 s more before admission. Not covered: requests with images.
 
+### STI-010 A picture in the conversation undoes the fix — measured
+exp06, Qwen4 thinking off: lmk hands the engine tokens in which the planted markers are plain pieces; the engine,
+for a request with images, decodes the tokens to text and lets the model's image processor tokenize again
+(`mlx_engine/model_kit/batched_vision/prompt_inputs.py`: `prompt = tokenizer.decode(prompt_tokens)`, then
+`mlx_vlm.prepare_inputs(..., prompts=prompt)`). After that step the 2 planted `<|im_start|>` and 2 planted
+`<|im_end|>` are control tokens; the model answered "OK" 10 of 10 (0 of 10 for the same conversation without the
+picture). A picture stays in the history, so every later request of that conversation goes this way.
+Where the string comes from: mlx-vlm 0.8.3's `prepare_inputs` passes text and images to the model's own
+Hugging Face processor, which finds the image placeholder in the text, expands it and tokenizes — the processor
+interface takes text. The decode is in mlx-engine (LM Studio's code, our fork), not in mlx-vlm.
+The round trip changes nothing for a prompt without marker text in content (same exp: 6 / 5 before and after).
+
 ### STI-009 Hosted APIs: neither OpenAI nor Anthropic says publicly what happens to marker text in content
 2026-12-09, owner: "this STI problem, how does openai/claude handle those?" A second research subagent, web only;
 of its quotes I checked seven against the pages it saved (the ChatML document, Carlini's post, Anthropic's prompt
@@ -90,6 +102,7 @@ The issue and PR contents; the Fireworks "safe tokenization" post; LM Studio's c
 encoder (which vLLM uses) keeps content as text; anything from Anthropic, Google or Qwen on the subject.
 
 ## Experiments
+- [exp06-a-picture-in-the-conversation](exp06-a-picture-in-the-conversation/README.md) — with a picture in the conversation the fix is undone: the planted markers are control tokens again, Qwen4 obeyed 10 of 10.
 - [exp05-lmk-path-after-the-wrapper-fix](exp05-lmk-path-after-the-wrapper-fix/README.md) — lmk's new token path at ~135k tokens: same tokens on all three, at most 0.06 s added.
 - [exp04-planted-system-turn-before-and-after](exp04-planted-system-turn-before-and-after/README.md) — acceptance: Qwen4 obeyed the planted system turn 10 of 10 before, 0 of 10 after; the 27B 1 of 10 before, 0 after.
 - [exp03-lmk-path-identity-and-time-at-100k](exp03-lmk-path-identity-and-time-at-100k/README.md) — found the new path rendering a different prompt on Gemma (fixed).
