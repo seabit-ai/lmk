@@ -49,3 +49,10 @@ def test_the_same_check_works_from_a_download_size_before_anything_is_downloaded
 
     assert why_bytes_do_not_fit(7 * GB, device=lambda: (int(12.9 * GB), 16 * GB)) is None
     assert "needs about 16.1 GB" in why_bytes_do_not_fit(int(16.1 * GB), device=lambda: (int(12.9 * GB), 16 * GB))
+
+
+def test_the_context_in_use_is_the_smaller_of_the_configured_and_what_fits():
+    from lmk.engine import context_in_use
+    assert context_in_use(262144, 4096) == 4096        # configured below what fits: the configured one limits
+    assert context_in_use(129024, 262144) == 129024    # memory fits less: the fit limits
+    assert context_in_use(None, 262144) == 262144      # the engine made no fit

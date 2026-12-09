@@ -24,6 +24,16 @@
 
 
 
+## 2026-12-08 上下文上限怎么告诉客户端（分支 `context-limit-api`，未合）
+- 设计 `docs/design/2026-12-08-context-limit.md`，依据 `research/2026-12-08-context-limit-in-api/`。
+- 第 1 点已做：超长 prompt 在发出任何字节前拒绝，HTTP 400 + `error.code: context_length_exceeded`（exp03 真机验过，流式与非流式）。
+- 第 2 点已做：`/v1/models` 带 `context_length` 与 `max_model_len`，值是本机实际在用的窗口（单测；没拿真实 agent 客户端读过）。
+- 第 3 点已做：`model.context_length` 起限制作用，在用的窗口 = min(配置值, 内存装得下的值)（exp04、exp05 真机验过）。只限 prompt，不省内存。
+- 第 4 点已做：回答写到窗口为止，`finish_reason: length`（exp06 真机：306 token，总数正好 4,096）。没量：思考把余量用光时客户端只拿到 `length` 没有回答；被截断的工具调用。
+- 已知缺口：带图片的超长 prompt（准入前只数了文字 token）仍会走到引擎、按旧样子失败；引擎在流开始后出的任何错，流式客户端拿到的仍是空的 200。
+- 没量：真实 agent 客户端收到这个 400 之后的反应；64 GB 机器上 Qwen4 显示 1M 的原因（等 owner 的日志行）。
+- 编号撞名：这次调研的 `CTX-` 与 `research/2026-09-26-context-check` 的 `CTX-` 重了，引用时带目录名。
+
 ## 2026-12-07 首次使用（已合 main，09fc0ec；未 push，未发版）
 - 设计与实现记录 `docs/design/2026-12-07-first-run.md`（A–D 四条裁决 + 文末"实现"）。首次 `lmk up` 出按内存筛过的实测模型表
   （`--choose` 重选）；模型第一次启动接着测一遍，Ctrl-C 跳过；装不下的检查在下载前；README 第一屏改成承诺 / 哪些 Mac / 两条命令。

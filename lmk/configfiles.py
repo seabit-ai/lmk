@@ -27,7 +27,7 @@ _WHAT = {
                       "refused if it has none; official = lmk's copy of the original Qwen3.8-27B head; or another draft's "
                       "HuggingFace repo, or a folder starting with ./ or / or ~"),
     "thinking": "false = answer without thinking — not for agents on Qwen3.8 (it invents facts instead of using tools; see its model page); default: the template's own (on for Qwen, off for Gemma)",
-    "context_length": "default: the model's maximum, lowered if memory is short; `lmk status` shows the value in use",
+    "context_length": "the longest prompt lmk accepts, in tokens. Default: the model's maximum, lowered if memory is short; `lmk status` shows the value in use. A smaller value does not save memory",
     "draft_tokens": "advanced: tokens the draft guesses per round (default: the draft's own)",
     "cache_dir": "processed prompts kept on disk: a conversation continues in about a second, also after a reboot",
     "max_size": "all models' caches together; when full, what was used longest ago is dropped first",

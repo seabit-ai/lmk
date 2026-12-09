@@ -302,8 +302,9 @@ model:
   # draft_weights: model      # model.repo / model.path only: whose MTP head drafts. model (default) = the head in the
                              # model's own files — lmk refuses to start if it has none; official = lmk's copy of the
                              # original Qwen3.8-27B head; or another draft's HuggingFace repo, or a folder (./ or / or ~)
-  # context_length: 65536     # default: the model's maximum; lmk lowers it if memory is short, and `lmk status`
-                             # shows the value in use
+  # context_length: 65536     # the longest prompt lmk accepts, in tokens. Default: the model's maximum; lmk lowers
+                             # it if memory is short, and `lmk status` shows the value in use. A smaller value
+                             # does not save memory
 listen: {host: 127.0.0.1, port: 1235}
 cache:  {dir: ~/.lmk/cache, max_size: 200G}     # all models' caches together; when full, what was used longest ago goes first
 requests:
@@ -376,6 +377,12 @@ keep working and yours can do better:
   `lmk status` and in the logs, next to the request they belong to.
 - **Warm a prompt ahead of time**: `POST /lmk/v1/warmup` takes a chat request body, reads the
   prompt into the cache and generates nothing.
+- **The context size is on `GET /v1/models`**, as `context_length` and `max_model_len` (the same number under
+  the two names agents read): the context in use on this Mac, the one `lmk status` shows.
+- **A conversation longer than the context** is refused before anything is sent, streaming or not: HTTP 400
+  with `error.code: "context_length_exceeded"` and both numbers in the message — the error agents watch for
+  to compact the conversation and try again.
+  An answer stops at the context too, with `finish_reason: "length"`.
 - **Sampling**: `temperature`, `top_p`, `top_k`, `min_p`, `repetition_penalty` and `stop` are honoured;
   a value out of range is a 400 naming the field. A request that sets none of them runs with the
   model's own `generation_config.json` (`lmk status` shows those values). `stop` strings match the
