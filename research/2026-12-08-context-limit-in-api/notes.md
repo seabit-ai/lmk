@@ -54,6 +54,7 @@ Not verified by anyone here: OpenAI's own documentation of the code (the evidenc
 error.
 
 ## Experiments
+- [exp06-answer-stops-at-the-context](exp06-answer-stops-at-the-context/README.md) — with the cap: 306 tokens, `length`, total exactly 4,096.
 - [exp05-configured-context-answer-over](exp05-configured-context-answer-over/README.md) — configured 4,096: an answer still runs past it (4,790).
 - [exp04-configured-context-limits](exp04-configured-context-limits/README.md) — configured 4,096 is now the context in use; prompts over it are the 400.
 - [exp03-prompt-over-is-a-400](exp03-prompt-over-is-a-400/README.md) — with the refusal in lmk: HTTP 400 `context_length_exceeded`, streaming and not.
@@ -67,3 +68,4 @@ error.
   `context_length_exceeded`). Ruling and rejected options: `docs/design/2026-12-08-context-limit.md`.
 - 2026-12-08, owner: "agree, add both" (`context_length` and `max_model_len` on `/v1/models`); "agree" to making
   `model.context_length` a real limit (the smaller of it and what fits).
+- 2026-12-08, owner: "agree" to stopping an answer at the context (`finish_reason: length`).

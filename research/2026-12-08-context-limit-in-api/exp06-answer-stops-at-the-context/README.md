@@ -20,4 +20,15 @@ exp05's `run.sh` and `probe.py` unchanged: `qwen3.8-27b-4bit`, `thinking: false`
 `./run.sh`
 
 ## 结果
-(not run yet)
+Run 2026-12-08, lmk dc506d7, engine 8f1aeee. Context in use 4,096.
+
+| case | prompt tokens | not streaming | streaming |
+|---|---|---|---|
+| `fits` | 1,887 | 200, `MAGPIE-2000`, `stop` | the same |
+| `prompt-over` | 5,836 | HTTP 400 `context_length_exceeded` | the same |
+| `answer-over` | 3,790 + `max_tokens` 1,000 | 200, **306** tokens written, `finish_reason: length`; total **4,096** | the same |
+
+Both expectations held; the engine counts `max_tokens` exactly.
+
+Not measured: a thinking model whose thinking alone uses up the room (the client then gets `length` with no
+answer text, as with a small `max_tokens`); a tool call cut off by the cap.

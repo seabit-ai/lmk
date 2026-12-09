@@ -382,6 +382,7 @@ keep working and yours can do better:
 - **A conversation longer than the context** is refused before anything is sent, streaming or not: HTTP 400
   with `error.code: "context_length_exceeded"` and both numbers in the message — the error agents watch for
   to compact the conversation and try again.
+  An answer stops at the context too, with `finish_reason: "length"`.
 - **Sampling**: `temperature`, `top_p`, `top_k`, `min_p`, `repetition_penalty` and `stop` are honoured;
   a value out of range is a 400 naming the field. A request that sets none of them runs with the
   model's own `generation_config.json` (`lmk status` shows those values). `stop` strings match the

@@ -59,5 +59,15 @@ Rejected:
   quickly, has a use for it, and making it work was one line once lmk had its own check.
 - **Leave it and fix the README only.** A key that is read, validated and does nothing.
 
-## Open
-- Point 4 — an answer that runs past the context.
+## Point 4 — an answer stops at the context. DECIDED (owner: "agree")
+Each request may write at most `context − prompt` tokens (or its own `max_tokens`, if smaller); at that point it
+ends with `finish_reason: "length"`, the same as reaching `max_tokens` (`server._route_post`; exp06: 306 tokens,
+total exactly 4,096). The admission queue's count of a request's share of memory (prompt + what it may write,
+capped at the context) now matches what the request can really use.
+A prompt that exactly fills the context still gets one token, so the total can be one over.
+
+Rejected:
+- **Leave it.** A limit worked out from memory that only the prompt respects is half a limit, and what happens to
+  memory far past it was never measured.
+- **Refuse up front when `prompt + max_tokens` is over the context** (vLLM does this). Agents send a large fixed
+  `max_tokens` on every call; they would be refused long before the conversation is really full.
