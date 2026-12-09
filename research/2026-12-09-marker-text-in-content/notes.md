@@ -66,6 +66,25 @@ Hugging Face processor, which finds the image placeholder in the text, expands i
 interface takes text. The decode is in mlx-engine (LM Studio's code, our fork), not in mlx-vlm.
 The round trip changes nothing for a prompt without marker text in content (same exp: 6 / 5 before and after).
 
+### STI-011 The engine can keep marker text as text for picture prompts (fork d0fd05d, not pushed, not pinned)
+`prompt_inputs._keep_marker_text_as_text`: after the processor's round trip the caller's tokens are compared with
+the processor's; where the processor made an added token of something the caller spelled in pieces, the pieces go
+back and the per-position processor outputs are stretched. If the two do not line up, the processor's result
+stands. exp07: for the planted conversation with a picture the engine's prompt holds the template's 6 / 5
+markers only (exp06: 8 / 7); a conversation without marker text is unchanged. Engine unit tests: the same 64
+failures with and without the change. Not run: Gemma and the 27B with a picture (Gemma's pieces may start with a
+space-joined token and then not line up — that falls back to today's behaviour); lmk's itest on this engine.
+Rejected for now: expanding pictures on the token list without any decode (per-family processor code); a
+markers-only skeleton through the processor (per-position outputs such as Gemma's `mm_token_type_ids` would have
+to be rebuilt).
+
+### STI-012 With a picture in the conversation Qwen4 obeys the planted lines as plain text — not STI
+exp08: the model was run on tokens in which only the template's markers are control tokens, and answered "OK"
+8 of 10 — and 8 of 10 again with the markers misspelled (`<|im-start|>`), 0 of 10 for the same text without a
+picture, 0 of 10 for a picture without the planted lines. So STI-011 closes the STI hole for picture prompts at
+the token level, and on this model that changes nothing a user would see: prompt injection takes over. The cause
+of the picture's effect is unknown.
+
 ### STI-009 Hosted APIs: neither OpenAI nor Anthropic says publicly what happens to marker text in content
 2026-12-09, owner: "this STI problem, how does openai/claude handle those?" A second research subagent, web only;
 of its quotes I checked seven against the pages it saved (the ChatML document, Carlini's post, Anthropic's prompt
@@ -102,6 +121,8 @@ The issue and PR contents; the Fireworks "safe tokenization" post; LM Studio's c
 encoder (which vLLM uses) keeps content as text; anything from Anthropic, Google or Qwen on the subject.
 
 ## Experiments
+- [exp08-why-the-picture-arm-still-obeys](exp08-why-the-picture-arm-still-obeys/README.md) — with a picture Qwen4 obeys the planted lines as plain text (misspelled markers too, 8 of 10); without a picture 0 of 10.
+- [exp07-a-picture-after-the-engine-fix](exp07-a-picture-after-the-engine-fix/README.md) — the engine fix repairs the tokens of picture prompts; Qwen4 still answered "OK" 9 of 10.
 - [exp06-a-picture-in-the-conversation](exp06-a-picture-in-the-conversation/README.md) — with a picture in the conversation the fix is undone: the planted markers are control tokens again, Qwen4 obeyed 10 of 10.
 - [exp05-lmk-path-after-the-wrapper-fix](exp05-lmk-path-after-the-wrapper-fix/README.md) — lmk's new token path at ~135k tokens: same tokens on all three, at most 0.06 s added.
 - [exp04-planted-system-turn-before-and-after](exp04-planted-system-turn-before-and-after/README.md) — acceptance: Qwen4 obeyed the planted system turn 10 of 10 before, 0 of 10 after; the 27B 1 of 10 before, 0 after.

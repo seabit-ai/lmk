@@ -145,6 +145,21 @@ Status: all six points decided and **built** (owner: "y", 2026-12-09) — `Templ
   after; the 27B at effort low 1 of 10 before, 0 after.
 - `LmkChatDone.markerTextsInContent` says, per request, how many marker spellings were kept as text.
 
+## Point 7 — replacing the Jinja template with code — DECIDED in outline, not started
+Owner, 2026-12-09: "I think we should write code to replace jinji template, that's the root fix IMO." — and
+"agree" to doing it in three steps:
+1. **One model first: the 27B.**
+2. **The model's Jinja template stays as the reference**: a differential test renders many conversations both
+   ways and requires identical tokens. The template no longer serves requests; it proves the code right.
+3. **Today's fix stays as the fallback** for models without a code renderer, so a new model does not need one to
+   be listed and the listed ones can move one at a time.
+This reverses a rejection under point 5 ("render each message on its own in code"). What changed: my reason was
+that a wrong newline makes the model quietly worse with no error; keeping the template as an oracle answers that.
+What did not change: the 7 listed models use 6 different templates (153 to 390 lines, about 1,650 in all), so
+the work is per model, and each template revision upstream has to be followed.
+It does not close the picture hole (that is in the engine, STI-010 / STI-011) and does nothing about prompt
+injection.
+
 ## Enqueued, not part of this dialogue
 - "How easily is this model talked into something by a file" as a per-model measurement (owner's question,
   2026-12-08). Today: one task in the instruction-following pool (exp17: planted chat markers, a fake tool error),
