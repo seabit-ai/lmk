@@ -112,6 +112,10 @@ class LmkServer:
                            f"messages resulted in {prepared.preflight.prompt_tokens} tokens. Please reduce the "
                            "length of the messages."}})
             return
+        # An answer stops at the context too (finish_reason "length"), as it does at max_tokens: without this it ran
+        # past it (same research, exp03 / exp05). A prompt that exactly fills the context still gets one token.
+        room = max(1, context - prepared.preflight.prompt_tokens)
+        prepared.max_tokens = min(prepared.max_tokens or room, room)
         ticket = Ticket(purpose=identity.purpose, ref_id=identity.ref_id,
                         tokens=prepared.tokens_needed(self._engine.loaded_model().context_length),
                         uncached_tokens=prepared.preflight.uncached_tokens, background=warmup)

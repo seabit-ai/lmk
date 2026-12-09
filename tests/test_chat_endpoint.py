@@ -260,6 +260,19 @@ def test_a_prompt_that_exactly_fills_the_context_is_let_in():
     assert resp.status == 200 and len(engine.requests) == 1
 
 
+@pytest.mark.parametrize("asked,given", [(None, 1000), (5000, 1000), (300, 300)])
+def test_an_answer_may_write_up_to_the_context_and_no_further(asked, given):
+    srv, engine, _ = serve(TEXT_TURN, stats=GenerationStats(prompt_tokens=199000, cached_tokens=0, completion_tokens=5))
+    body = {"model": "kitten-27b", "messages": [{"role": "user", "content": "hi"}]}
+    if asked:
+        body["max_tokens"] = asked
+    try:
+        post(srv, body)
+    finally:
+        srv.shutdown()
+    assert engine.requests[0]["max_tokens"] == given
+
+
 def serve_with_defaults(script, defaults):
     engine = FakeEngine(MODEL, chat_format=FakeChatFormat(), script=script,
                         stats=GenerationStats(prompt_tokens=441, cached_tokens=256, completion_tokens=88),
