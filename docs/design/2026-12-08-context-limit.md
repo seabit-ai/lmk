@@ -48,6 +48,16 @@ Rejected:
 - **The model's maximum as the value.** On a Mac where memory fits less, an agent that trusted it would run into
   the refusal of point 1.
 
+## Point 3 — `model.context_length` limits. DECIDED (owner: "agree")
+The context in use is the smaller of the configured value and what the engine fits in memory
+(`engine.context_in_use`). Points 1 and 2 follow it: with `context_length: 4096` a 5,836-token prompt is the 400
+and `/v1/models` says 4,096 (exp04, exp05). It limits the prompt only: it does not make lmk hold less memory (the
+engine's reservation is unchanged), and the config comment says so.
+
+Rejected:
+- **Remove the key.** Someone who wants the agent to compact earlier, or conversations short enough to re-read
+  quickly, has a use for it, and making it work was one line once lmk had its own check.
+- **Leave it and fix the README only.** A key that is read, validated and does nothing.
+
 ## Open
-- Point 3 — `model.context_length` does not limit; the README says it is the context.
 - Point 4 — an answer that runs past the context.

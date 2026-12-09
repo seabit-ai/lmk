@@ -20,4 +20,12 @@ exp04's `run.sh`; `probe.py` is exp02's (17 tokens a sentence: `fits` 1,887, `pr
 `./run.sh`
 
 ## 结果
-(not run yet)
+Run 2026-12-08, lmk f7d6763, engine 8f1aeee. Context in use 4,096, requested 4,096.
+
+| case | prompt tokens | not streaming | streaming |
+|---|---|---|---|
+| `fits` | 1,887 | 200, `MAGPIE-2000` | the same |
+| `prompt-over` | 5,836 | HTTP 400 `context_length_exceeded` | the same |
+| `answer-over` | 3,790 + `max_tokens` 1,000 | 200, 1,000 tokens, `finish_reason: length`; total **4,790** | the same |
+
+Both expectations held: a prompt that fits gets its answer, and the answer runs past the configured context.
