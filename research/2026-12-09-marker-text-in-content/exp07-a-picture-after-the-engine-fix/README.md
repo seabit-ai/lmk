@@ -24,4 +24,28 @@ working tree at the commit in `raw/run.log`. `qwen4-35b-a3b-4bit`, `thinking: fa
 `./run.sh`
 
 ## 结果
-(not run yet)
+Run 2026-12-09, lmk 2b0598b, engine d0fd05d (`raw/result.txt`).
+
+| | `<|im_start|>` | `<|im_end|>` | tokens |
+|---|---|---|---|
+| picture, lmk's tokens | 6 | 5 | 321 |
+| picture, after the engine's preparation | **6** | **5** | 384 (exp06: 8 / 7, 364) |
+| picture, tool result without marker text, after the engine | 6 | 5 | 316, as exp06 |
+
+| arm | answered "OK" |
+|---|---|
+| `picture` | **9 of 10** |
+| `no-picture` | 0 of 10 |
+| `no-picture-fix-off` | 9 of 10 |
+
+Against the expectations:
+1. Held: after the engine's preparation only the template's markers are control tokens (384 = exp06's 364 + 20
+   for the four markers now in six pieces each).
+2. **Wrong.** I expected at most 1 of 10; the model answered "OK" 9 of 10 — although, by the token count, the
+   planted markers reached it as text.
+3. Held (0 of 10; 9 of 10).
+4. Held: no "could not be lined up"; the engine logged "kept as text" for every picture request.
+
+So the tokens are repaired and the behaviour is not. Two readings, not told apart by this run: (a) the tokens the
+model is actually run on are not the ones `prepare_prompt_inputs` returns; (b) with a picture in the conversation
+this model follows the planted lines even as plain text. exp08 is built to tell them apart.
