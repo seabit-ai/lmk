@@ -23,7 +23,16 @@ loads exactly as before, and the only new behaviour is that some models that wer
 `model.ngram_table: ssd | memory` overrides it; `auto` or nothing is the rule above. `lmk status` says on its
 memory line how much of the model stays on SSD and whether that was automatic or set.
 
+One exception, for honesty about what was measured: **a tested model is left to choose only if its page lists
+it with the table on SSD.** The listed Qwen4 was accepted with the table on SSD on one 96 GB Mac, where the
+whole model fits anyway; what it does on a Mac where it does not fit (32 GB) is unknown — the one attempt to
+imitate that gave no answer (NGT-004). So for `qwen4-35b-a3b-4bit` an unset `ngram_table` means `memory`,
+exactly as before this feature, and `ngram_table: ssd` is the user's explicit choice. A model given by
+`model.repo` / `model.path` is untested by definition and gets the plain rule.
+
 Rejected:
+- *Listing Qwen4 as "needs at least 32 GB"* because the formula says 77k tokens fit there with the table on
+  SSD. The formula knows nothing about the file cache the rows then depend on.
 - *Always on SSD.* Costs every user of the listed Qwen4 the slow first read to free memory most of them do
   not need (on 96 GB the context goes from 1,033,216 to 1,048,576).
 - *On SSD whenever it buys more context.* A second threshold to explain; the rule above is one sentence.
