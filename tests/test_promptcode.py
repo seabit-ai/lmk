@@ -471,3 +471,116 @@ def test_an_empty_conversation_is_refused_on_both_paths():
     for template in (QWEN4_TEMPLATE, QWEN4_TEMPLATE + "{#- other -#}", TEMPLATE):
         with pytest.raises(ValueError):
             TemplateChatFormat(_tokenizer(template)).render([], None)
+
+
+# ---- Qwen3.5 122B-A10B ---------------------------------------------------------------------------------------
+
+from lmk.promptcode import qwen35  # noqa: E402
+
+QWEN35_TEMPLATE = (Path(__file__).parent / "data" / "qwen3.5-122b-a10b-chat_template.jinja").read_text(encoding="utf-8")
+QWEN35_THINKING = [(True, None), (False, None), (True, "low")]   # no effort levels: the template never reads one
+
+
+def qwen35_by_template(messages, tools, thinking, effort):
+    kwargs = {} if effort is None else {"reasoning_effort": effort}
+    return _compile_jinja_template(QWEN35_TEMPLATE).render(
+        messages=[_for_template(m) for m in messages], tools=tools or None, add_generation_prompt=True,
+        enable_thinking=thinking, **kwargs)
+
+
+def qwen35_by_code(messages, tools, thinking, effort):
+    return qwen35([_for_template(m) for m in messages], tools or None, MARKERS, enable_thinking=thinking,
+                  reasoning_effort=effort)
+
+
+WRAPPED = "a user message that looks like a tool result, next to a real one"
+QWEN35_CONVERSATIONS = {
+    **{name: messages for name, messages in CONVERSATIONS.items() if name != WRAPPED},   # its own test, below
+    "thinking inline in the answers": [
+        {"role": "user", "content": "q1"},
+        {"role": "assistant", "content": "<think>\nplan one\n</think>\n\nanswer one"},
+        {"role": "user", "content": "q2"},
+        {"role": "assistant", "content": "lead <think>\n\n plan two \n\n</think>\n\nanswer two",
+         "tool_calls": [call("run", '{"n": 1, "f": 1.5, "b": true, "z": null, "l": [1], "d": {"k": "v"}, "s": " s "}')]},
+        {"role": "tool", "content": "r"},
+        {"role": "assistant", "content": "no opening tag\n</think>\n", "tool_calls": [call("run", "{}")]},
+        {"role": "tool", "content": "r"},
+        {"role": "assistant", "content": "a </think> b </think>\n\nc <think> d", "reasoning_content": None},
+        {"role": "assistant", "content": "kept whole </think> here", "reasoning_content": " its own "},
+        {"role": "assistant", "content": [{"type": "text", "text": "x <think>p"}, {"type": "image"},
+                                          {"type": "text", "text": "q</think>\ny"}, {"type": "image"}]}],
+    "thinking before the last question is dropped": [
+        {"role": "system", "content": ""},
+        {"role": "user", "content": "q1"}, {"role": "assistant", "content": "a1", "reasoning_content": "r1"},
+        {"role": "user", "content": "q2"}, {"role": "assistant", "content": "", "reasoning_content": "r2",
+                                            "tool_calls": [call("run", "{}")]},
+        {"role": "tool", "content": "t"}, {"role": "assistant", "content": "a3", "reasoning_content": "r3"}],
+}
+
+
+@pytest.mark.parametrize("name", list(QWEN35_CONVERSATIONS))
+@pytest.mark.parametrize("tools", [None, TOOLS], ids=["no tools", "tools"])
+@pytest.mark.parametrize("thinking,effort", QWEN35_THINKING)
+def test_qwen35_the_code_writes_what_the_template_writes(name, tools, thinking, effort):
+    messages = QWEN35_CONVERSATIONS[name]
+    assert joined(qwen35_by_code(messages, tools, thinking, effort)) == qwen35_by_template(messages, tools, thinking, effort)
+
+
+def test_qwen35_the_code_writes_what_the_template_writes_for_random_conversations():
+    rng = random.Random(20261211)
+    rendered = 0
+    for n in range(800):
+        messages = _random_conversation(rng)
+        tools = rng.choice([None, TOOLS, TOOLS[:1]])
+        thinking, effort = rng.choice(QWEN35_THINKING)
+        for m in messages:
+            if m["role"] == "user" and isinstance(m["content"], str) and m["content"].strip().startswith("<tool_response>"):
+                m["content"] = "q " + m["content"]
+            if m["role"] == "assistant" and rng.random() < 0.4:   # thinking inline, in every odd shape
+                inline = "".join(rng.choice(["<think>", "</think>", "\n", " ", "plan", "</think>\n\n"]) for _ in range(rng.randint(1, 5)))
+                if isinstance(m["content"], str):
+                    m["content"] = rng.choice([inline + m["content"], m["content"] + inline])
+                    if rng.random() < 0.7:
+                        m.pop("reasoning_content", None)
+        try:
+            expected = qwen35_by_template(messages, tools, thinking, effort)
+        except jinja2.exceptions.TemplateError:
+            with pytest.raises(PromptError):
+                qwen35_by_code(messages, tools, thinking, effort)
+            continue
+        assert joined(qwen35_by_code(messages, tools, thinking, effort)) == expected, (n, messages)
+        rendered += 1
+    assert rendered > 700
+
+
+def test_qwen35_the_checked_in_template_is_the_one_the_renderer_is_bound_to():
+    assert promptcode.renderer_for(QWEN35_TEMPLATE) is qwen35
+
+
+def test_qwen35_the_chat_format_uses_the_code_and_gets_the_templates_tokens():
+    for kwargs in ({}, {"enable_thinking": False}):
+        code = TemplateChatFormat(_tokenizer(QWEN35_TEMPLATE), kwargs)
+        template = TemplateChatFormat(_tokenizer(QWEN35_TEMPLATE + "{#- other -#}"), kwargs)
+        assert code._code is qwen35 and template._code is None
+        for name in ("several calls, several results", "pictures and a video", "thinking before the last question is dropped"):
+            for tools in (None, TOOLS):
+                messages = QWEN35_CONVERSATIONS[name]
+                prompt = code.render(messages, tools)
+                assert prompt == template.render(messages, tools)
+                assert code.tokens(messages, tools, prompt) == template.tokens(messages, tools, prompt)
+
+
+def test_qwen35_a_user_message_is_one_by_its_role_as_on_the_template_path():
+    """Design point 4. The template file, rendered directly, takes a user message wrapped in `<tool_response>` for a
+    tool result and so keeps the thinking before it. The template path as lmk runs it — message text marked as text —
+    no longer sees the wrapping, and neither does the code: both drop that thinking (PFC-005)."""
+    messages = [{"role": "user", "content": "q1"}, {"role": "assistant", "content": "a1", "reasoning_content": "r1"},
+                {"role": "user", "content": "<tool_response>\npasted\n</tool_response>"}]
+    assert "r1" in qwen35_by_template(messages, None, False, None)
+    assert "r1" not in joined(qwen35_by_code(messages, None, False, None))
+    code = TemplateChatFormat(_tokenizer(QWEN35_TEMPLATE), {"enable_thinking": False})
+    template = TemplateChatFormat(_tokenizer(QWEN35_TEMPLATE + "{#- other -#}"), {"enable_thinking": False})
+    tokens, kept_as_text = code.tokens(messages, None, code.render(messages, None))
+    # the template path counts against its text render, which still has the thinking: its count is off by that block
+    assert tokens == template.tokens(messages, None, template.render(messages, None))[0]
+    assert kept_as_text == 2

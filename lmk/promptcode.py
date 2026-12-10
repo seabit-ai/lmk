@@ -67,19 +67,37 @@ class _Prompt:
                 self.parts.append(part)
         return self
 
-    def trimmed(self) -> "_Prompt":
-        """Jinja's `|trim` on the rendered string: whitespace off both ends."""
+    def trimmed(self, chars: Optional[str] = None, left: bool = True, right: bool = True) -> "_Prompt":
+        """Jinja's `|trim` on the rendered string (whitespace off both ends), or Python's strip of `chars` off the
+        ends asked for."""
         parts = list(self.parts)
-        for end, strip in ((0, str.lstrip), (-1, str.rstrip)):
-            while parts and isinstance(parts[end], Text):
-                kept = strip(parts[end].text)
+        for end, wanted in ((0, left), (-1, right)):
+            while wanted and parts and isinstance(parts[end], Text):
+                kept = parts[end].text.lstrip(chars) if end == 0 else parts[end].text.rstrip(chars)
                 if kept:
                     parts[end] = Text(kept)
                     break
                 del parts[end]
+        return self._of(parts)
+
+    def _of(self, parts: list) -> "_Prompt":
         out = _Prompt(self._markers)
         out.parts = parts
         return out
+
+    def around(self, word: str, last: bool) -> Optional[tuple["_Prompt", "_Prompt"]]:
+        """(what is before, what is after) the first — or last — place its text spells `word`; None when it does not.
+        A string's `split(word)[0]` and `split(word)[-1]`, on parts."""
+        order = range(len(self.parts) - 1, -1, -1) if last else range(len(self.parts))
+        for i in order:
+            part = self.parts[i]
+            at = -1 if isinstance(part, Control) else (part.text.rfind(word) if last else part.text.find(word))
+            if at >= 0:
+                before, after = self._of(self.parts[:i]), self._of([])
+                before.content(part.text[:at])
+                after.content(part.text[at + len(word):]).extend(self._of(self.parts[i + 1:]))
+                return before, after
+        return None
 
 
 def _tojson(value: Any) -> str:
@@ -194,6 +212,84 @@ def qwen38(messages: list[dict], tools: Optional[list[dict]], markers: re.Patter
                     for key, value in arguments.items():
                         p.template("<parameter=").content(str(key)).template(">\n")
                         p.content(value if isinstance(value, str) else _tojson(value)).template("\n</parameter>\n")
+                p.template("</function>\n</tool_call>")
+            p.template("<|im_end|>\n")
+        elif role == "tool":
+            if index and messages[index - 1].get("role") != "tool":
+                p.template("<|im_start|>user")
+            p.template("\n<tool_response>\n").extend(content).template("\n</tool_response>")
+            if index == len(messages) - 1 or messages[index + 1].get("role") != "tool":
+                p.template("<|im_end|>\n")
+        else:
+            raise PromptError("Unexpected message role.")
+    p.template("<|im_start|>assistant\n" + ("<think>\n" if enable_thinking else "<think>\n\n</think>\n\n"))
+    return p.parts
+
+
+def qwen35(messages: list[dict], tools: Optional[list[dict]], markers: re.Pattern,
+           enable_thinking: bool = True, reasoning_effort: Optional[str] = None) -> list[Part]:
+    """Qwen3.5 122B-A10B's chat_template.jinja (tests/data/qwen3.5-122b-a10b-chat_template.jinja), with the
+    generation prompt: the template the 27B's grew from. It has no effort levels (`reasoning_effort` is accepted and
+    not read, as the template does), keeps earlier thinking only after the last user message, and takes thinking
+    out of an assistant message's text when the message carries none of its own. Not carried over: `add_vision_id`.
+
+    A user message is one by its role (design point 4), which is also what the template path does once
+    message text is marked as text (research 2026-12-09-prompt-from-code, PFC-005)."""
+    if not messages:
+        raise PromptError("No messages provided.")
+    p = _Prompt(markers)
+    first_is_system = messages[0].get("role") == "system"
+    system = _qwen38_content(messages[0].get("content"), markers, system=True).trimmed() if first_is_system else None
+    if tools and isinstance(tools, (list, tuple)):
+        p.template("<|im_start|>system\n" + _QWEN38_TOOLS_HEAD)
+        for tool in tools:
+            p.template("\n").content(_tojson(tool))
+        p.template(_QWEN38_TOOLS_TAIL)
+        if system is not None and system.parts:
+            p.template("\n\n").extend(system)
+        p.template("<|im_end|>\n")
+    elif system is not None:
+        p.template("<|im_start|>system\n").extend(system).template("<|im_end|>\n")
+    last_user = max((i for i, m in enumerate(messages) if m.get("role") == "user"), default=None)
+    if last_user is None:
+        raise PromptError("No user query found in messages.")
+    for index, message in enumerate(messages):
+        role = message.get("role")
+        content = _qwen38_content(message.get("content"), markers).trimmed()
+        if role == "system":
+            if index:
+                raise PromptError("System message must be at the beginning.")
+        elif role == "user":
+            p.template("<|im_start|>user\n").extend(content).template("<|im_end|>\n")
+        elif role == "assistant":
+            thinking = _Prompt(markers)
+            if isinstance(message.get("reasoning_content"), str):
+                thinking.content(message["reasoning_content"])
+            elif (cut := content.around("</think>", last=False)) is not None:
+                # the template's own reading of an answer that carries its thinking inline
+                thinking = cut[0].trimmed("\n", left=False)
+                opened = thinking.around("<think>", last=True)
+                thinking = (opened[1] if opened else thinking).trimmed("\n", right=False)
+                content = content.around("</think>", last=True)[1].trimmed("\n", right=False)
+            p.template("<|im_start|>assistant\n")
+            if index > last_user:
+                p.template("<think>\n").extend(thinking.trimmed()).template("\n</think>\n\n")
+            p.extend(content)
+            calls = message.get("tool_calls")
+            for nth, call in enumerate(calls if calls and isinstance(calls, (list, tuple)) else ()):
+                fn = call["function"] if "function" in call else call
+                name = fn.get("name")
+                if not isinstance(name, str):
+                    raise PromptError("A tool call has no function name.")
+                lead = "\n" if nth else ("\n\n" if content.trimmed().parts else "")
+                p.template(lead + "<tool_call>\n<function=").content(name).template(">\n")
+                if "arguments" in fn:
+                    if not isinstance(fn["arguments"], dict):
+                        raise PromptError("Can only get item pairs from a mapping.")
+                    for key, value in fn["arguments"].items():
+                        p.template("<parameter=").content(str(key)).template(">\n")
+                        p.content(_tojson(value) if isinstance(value, (dict, list, tuple)) else str(value))
+                        p.template("\n</parameter>\n")
                 p.template("</function>\n</tool_call>")
             p.template("<|im_end|>\n")
         elif role == "tool":
@@ -355,6 +451,8 @@ Renderer = Callable[..., list[Part]]
 RENDERERS: dict[str, Renderer] = {
     # lmstudio-community/Qwen3.8-27B-MLX-4bit / 5bit / 6bit / 8bit, as uploaded 2026-08-14
     "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041": qwen38,
+    # mlx-community/Qwen3.5-122B-A10B-4bit @e9c67b0 and baa-ai/Qwen3.5-122B-A10B-RAM-48GB-MLX (the same file)
+    "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715": qwen35,
     # lmstudio-community/Qwen4-35B-A3B-MLX-4bit @6a3a6ed (2026-12-04)
     "fa5c7fb06ab489f810663114f507c0473460162d89721c3b6b85081a1b65da4f": qwen4,
 }
