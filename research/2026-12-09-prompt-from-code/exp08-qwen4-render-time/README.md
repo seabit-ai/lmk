@@ -18,3 +18,15 @@ repetitions, median and minimum. Tokenizer only, no model loaded.
 
 ## 运行
 `./run.sh`
+
+## 结果
+Run 2026-12-09, lmk a32571c (`raw/result.txt`). Tokenizer only; exp06 had not started.
+
+| conversation | prompt tokens | code path, median of 7 | template path, median of 7 | tokens equal |
+|---|---|---|---|---|
+| 42 messages | 34,420 | 19.7 ms | 23.2 ms | yes |
+| 178 messages | 128,912 | 96.5 ms | 95.0 ms | yes |
+
+Against the expectations: all three held. On this tokenizer the two paths cost the same within a few milliseconds.
+
+Not measured: a conversation with no marker spellings; what share is rendering and what share is encoding.
