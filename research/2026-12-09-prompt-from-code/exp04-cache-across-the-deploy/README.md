@@ -20,4 +20,4 @@ service log.
    code renderer's tokens differed anywhere, the uncached count would be most of the 30k.
 
 ## 运行
-`./before.sh`, then the deploy, then `./after.sh`
+`./before.sh`, then the deploy, then `./after.sh` (which sends the request twice: `after-1`, `after-2`)

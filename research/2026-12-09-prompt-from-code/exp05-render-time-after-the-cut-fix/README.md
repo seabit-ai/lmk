@@ -20,3 +20,17 @@ so every tool result takes the slower branch that cuts around the spellings. lmk
 
 ## 运行
 `./run.sh`
+
+## 结果
+Run 2026-12-09, lmk 63bd845 (`raw/result.txt`). Tokenizer only, M3 Ultra, the integration suite had just finished
+and nothing else was running.
+
+| conversation | prompt tokens | code path, median of 7 | template path, median of 7 | tokens equal |
+|---|---|---|---|---|
+| 42 messages | 34,658 | 25.8 ms | 22.4 ms | yes |
+| 178 messages | 129,555 | 98.9 ms | 89.0 ms | yes |
+
+Against the expectations: all three held. The code path is 11–15% slower on this text, 10 ms at 130k tokens.
+
+Not measured: a conversation with no marker spellings (the code path's fast branch only); other tokenizers; the
+share of this time that is rendering and the share that is encoding.
