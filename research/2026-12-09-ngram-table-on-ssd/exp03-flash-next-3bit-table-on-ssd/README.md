@@ -11,11 +11,11 @@ template is byte-for-byte the Qwen3.8 27B's, so the prompt is built by code). On
 thinking off, no draft model (the build's MTP head is not used), everything else lmk's defaults. **The resident
 lmk is stopped for the run** and started again at the end.
 
-As exp02: the weight files are copied with the file cache off, the directory is prepared from the copy, and
-`residency.py` reports what share of the table is in memory. `serve.py` changes one more thing in the process
-than exp01's: lmk's fit check sums the sizes of the weight files, and the prepared directory links all of
-them, so it subtracts the table's bytes (from the prepared index) — without that lmk refuses, as it should
-for 90.8 GB.
+As exp02: the weight files are copied with the file cache off and `residency.py` reports what share of the
+table is in memory. **Changed before the run (2026-12-09):** this was written to go through a wrapper that
+prepared the directory and patched lmk's fit check; lmk has the feature itself now (branch
+`ngram-table-on-ssd`), so the server is plain `lmk serve` with `model.path` on the copy and `model.ngram_table`
+left out — lmk is expected to put the table on SSD on its own, because 90.8 GB does not fit.
 
 Measured: memory after load, after `lmk bench`, after the reads, after the tasks; `lmk bench`; read A and
 read B of exp02's 34k-token conversation; five answers at temperature 0 (kept for reading, nothing to compare
@@ -23,7 +23,7 @@ them with); the three agent tasks of the listing gate, five rounds, at the model
 (`research/2026-12-07-qwen4-spike/exp12-listing-gate/tasks.py`).
 
 ## Expectations (written before the run)
-1. Preparation succeeds: 85% (group size 32 is on mlx-vlm's own list). The server comes up and `lmk bench`'s
+1. lmk decides for SSD by itself and builds the directory: 85% (group size 32 is on mlx-vlm's own list). The server comes up and `lmk bench`'s
    answer matches the reference: 60% given that — nothing this size has gone through lmk, and I have not read
    how the engine's context fit treats a model that leaves 15 GiB.
 2. `lmk holds` after load: 64–67 GB (file sizes: experts 61.7 GB + the rest 3.5 GB). 70% if it loads.
