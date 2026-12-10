@@ -492,7 +492,8 @@ def test_the_prompt_built_by_code_has_the_templates_tokens(server):
     import copy
     import random
 
-    from test_promptcode import CONVERSATIONS, TOOLS as RENDER_TOOLS, _random_conversation
+    import test_promptcode as cases_of
+    from test_promptcode import TOOLS as RENDER_TOOLS
 
     fmt = server._engine.chat_format()
     if fmt._code is None:
@@ -500,9 +501,12 @@ def test_the_prompt_built_by_code_has_the_templates_tokens(server):
     by_template = copy.copy(fmt)
     by_template._code = None
     readme = (Path(__file__).parent.parent / "README.md").read_text(encoding="utf-8")
-    cases = [(messages, tools) for messages in CONVERSATIONS.values() for tools in (None, RENDER_TOOLS)]
+    qwen4 = fmt._code.__name__ == "qwen4"
+    conversations = cases_of.QWEN4_CONVERSATIONS if qwen4 else cases_of.CONVERSATIONS
+    random_conversation = cases_of._qwen4_random_conversation if qwen4 else cases_of._random_conversation
+    cases = [(messages, tools) for messages in conversations.values() for tools in (None, RENDER_TOOLS)]
     rng = random.Random(20261209)
-    cases += [(_random_conversation(rng), rng.choice([None, RENDER_TOOLS])) for _ in range(200)]
+    cases += [(random_conversation(rng), rng.choice([None, RENDER_TOOLS])) for _ in range(200)]
     cases.append(([{"role": "system", "content": readme}, {"role": "user", "content": "Read it."},
                    {"role": "assistant", "content": "", "reasoning_content": readme[:2000], "tool_calls": [
                        {"id": "c1", "type": "function", "function": {"name": "file_read",

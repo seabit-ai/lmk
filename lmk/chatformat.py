@@ -167,7 +167,13 @@ class TemplateChatFormat:
     def _parts(self, messages, tools) -> list:
         # mlx-lm's wrapper passes its own thinking default when none is configured; so does this
         kwargs = {"enable_thinking": bool(getattr(self._tokenizer, "has_thinking", True)), **self._template_kwargs}
-        return self._code(self.dialect.for_template(messages), tools or None, self._marker_pattern, **kwargs)
+        if not messages:
+            raise promptcode.PromptError("Cannot apply chat template to an empty conversation. Provide at least one message.")
+        # transformers drops a message's null fields before the template sees it (chat_template_utils.
+        # _normalize_chat_messages); a template can tell a missing key from a null one — Qwen4's does
+        as_the_template_gets_them = [{key: value for key, value in message.items() if value is not None}
+                                     for message in self.dialect.for_template(messages)]
+        return self._code(as_the_template_gets_them, tools or None, self._marker_pattern, **kwargs)
 
     def render(self, messages, tools):
         if self._code:

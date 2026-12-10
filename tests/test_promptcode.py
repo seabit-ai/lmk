@@ -339,7 +339,7 @@ QWEN4_CONVERSATIONS = {
         {"role": "assistant", "content": [{"type": "text", "text": " a "}],
          "reasoning_content": ["r1", {"text": " r2 "}, {"type": "text", "text": "r3"}, {"type": "other", "x": 1}]},
         {"role": "user", "content": {"k": "é"}},
-        {"role": "assistant", "content": "b", "reasoning_content": None, "reasoning": "ignored: the first key wins"},
+        {"role": "assistant", "content": "b", "reasoning_content": "", "reasoning": "ignored: the first key wins"},
         {"role": "user", "content": 7},
         {"role": "assistant", "content": "c", "reasoning": {"why": 1}}],
     "tool specs in their three shapes": [{"role": "user", "content": "hi"}],
@@ -452,3 +452,22 @@ def test_qwen4_the_chat_format_uses_the_code_and_gets_the_templates_tokens():
                 prompt = code.render(messages, tools)
                 assert prompt == template.render(messages, tools)
                 assert code.tokens(messages, tools, prompt) == template.tokens(messages, tools, prompt)
+
+
+def test_a_null_field_is_a_missing_field_as_it_is_on_the_template_path():
+    """transformers drops null fields before rendering; Qwen4's template reads `reasoning` only when there is no
+    `reasoning_content` key."""
+    messages = [{"role": "user", "content": "hi"},
+                {"role": "assistant", "content": "b", "reasoning_content": None, "reasoning": "kept"},
+                {"role": "user", "content": "more"}]
+    code = TemplateChatFormat(_tokenizer(QWEN4_TEMPLATE))
+    template = TemplateChatFormat(_tokenizer(QWEN4_TEMPLATE + "{#- other -#}"))
+    prompt = code.render(messages, None)
+    assert "<think>kept</think>b" in prompt and prompt == template.render(messages, None)
+    assert code.tokens(messages, None, prompt) == template.tokens(messages, None, prompt)
+
+
+def test_an_empty_conversation_is_refused_on_both_paths():
+    for template in (QWEN4_TEMPLATE, QWEN4_TEMPLATE + "{#- other -#}", TEMPLATE):
+        with pytest.raises(ValueError):
+            TemplateChatFormat(_tokenizer(template)).render([], None)
