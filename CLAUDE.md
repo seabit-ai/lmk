@@ -73,7 +73,7 @@ Known issues）、启动时校验会炸的配置值。加模型的工作量大�
 `K1–K7` 第一版的里程碑（`docs/design/2026-09-19-lmk.md`）· `WISH` 自建 server 的愿望清单（`research/2026-09-19-local-llm-server-wishlist`）·
 `LMK` 引擎摸底（`research/2026-09-19-lmk-spike`）· `OOBE`（`research/2026-09-20-lmk-oobe`）· `SVY` 同类方案调研与 oMLX 实测
 （`research/2026-09-20-local-server-survey`）· `UPS` 给上游的提案（`research/2026-09-20-mlx-engine-upstream`）· `MG` 内存护栏与并发
-（`research/2026-09-20-memory-guard`）· `THK` 思考长度（`research/2026-09-20-thinking-length`）· `SMP` 采样参数（`research/2026-09-21-sampling`）· `Q4` Qwen4 摸底（`research/2026-12-07-qwen4-spike`） · `STI` 消息内容里的标记文字，别家怎么做（`research/2026-12-09-marker-text-in-content`） · `BGI` macOS 后台项的名字（`research/2026-12-08-background-item-name`） · `PFC` 用代码而不是模板拼 prompt 的验收（`research/2026-12-09-prompt-from-code`）· *kitten*：`LMS` LM Studio provider 调研、`CCE` 压缩与 cache 的经济账、`BHC` 另一个 agent 的失败案例研究。
+（`research/2026-09-20-memory-guard`）· `THK` 思考长度（`research/2026-09-20-thinking-length`）· `SMP` 采样参数（`research/2026-09-21-sampling`）· `Q4` Qwen4 摸底（`research/2026-12-07-qwen4-spike`） · `STI` 消息内容里的标记文字，别家怎么做（`research/2026-12-09-marker-text-in-content`） · `BGI` macOS 后台项的名字（`research/2026-12-08-background-item-name`） · `PFC` 用代码而不是模板拼 prompt 的验收（`research/2026-12-09-prompt-from-code`） · `FNX` Flash-Next 是什么、Mac 装不装得下（`research/2026-12-09-flash-next`）· *kitten*：`LMS` LM Studio provider 调研、`CCE` 压缩与 cache 的经济账、`BHC` 另一个 agent 的失败案例研究。
 
 ## 地图
 | 文件 | 管什么 |
