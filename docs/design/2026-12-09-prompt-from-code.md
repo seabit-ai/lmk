@@ -105,3 +105,35 @@ Rejected.
 - **Copy everything, including the guess from text** (agent listed, did not recommend). Zero difference from the template, but it
   carries a named problem (template reads content) into new code to protect a calling style lmk's clients do not use — they send
   tool results as `role: "tool"`.
+
+## Point 5 — rollout and acceptance — DECIDED
+
+Facts.
+- By points 1–4, a conversation with no marker spelling in its content gets the same tokens as today: caches, speed and model
+  behaviour should not move.
+- With marker spellings in content, today's path already measures 0 of 10 planted lines obeyed on the 27B, with or without a
+  picture (exp04, exp09 of `research/2026-12-09-marker-text-in-content`). The code renderer cannot improve that number; what it
+  buys is not depending on a switch that guesses.
+- Done right, a user sees no difference.
+
+Ruling.
+- No configuration key. The renderer is used when the template hash matches (point 2). The way back, if something is wrong, is a
+  release without the registration, not a setting.
+- README and the model page do not change: they describe behaviour, and behaviour does not change. One startup log line (point 2).
+- Acceptance, run under the 27B page's recommended configuration:
+  1. the equality tests of point 3, unit and integration;
+  2. the STI experiments again, text and picture: expected still 0 of 10;
+  3. the three agent tasks with `tools`, several rounds, all correct;
+  4. after deploying, the first request of an existing long conversation on the resident service still hits its cache (uncached
+     token count in `LmkChatDone`) — direct evidence the tokens did not change;
+  5. render time against today's, two numbers: a 30k-token and a 130k-token conversation.
+
+Rejected.
+- **A configuration key to choose the rendering path** (agent listed, did not recommend). A user has nothing to base that choice on,
+  and every key is one more combination to test.
+- **Off by default, turn on after watching** (agent listed, did not recommend). Nobody would turn it on.
+
+## Not decided here
+
+- The other five templates. Each is its own piece of work and its own go, after the 27B's is accepted. Gemma last (point 2).
+- Where the code lives and what it is called: an implementation matter, settled when building starts.
