@@ -32,3 +32,22 @@ exp06 (thinking off: 15 of 15). The listed Qwen4's gate: `research/2026-12-07-qw
 
 ## Run
 `./run.sh`
+
+## Result (2026-12-10 01:15–01:25, lmk 8d03dd6 plus uncommitted work on the model list, engine d0fd05d) — it passes
+
+| | |
+|---|---|
+| chat tests, thinking off | 12 passed, 3 skipped (the two that need a draft model, and by elimination the one that needs a code renderer for the model's template — lmk has none for this template and renders it the older way) |
+| persistence across a process restart | passed |
+| chat tests, thinking on | 12 passed, 3 skipped |
+| tasks, thinking on at xhigh (the template's default) | 15 of 15 · a step wrote 42–130 tokens |
+| tasks, `reasoning_effort: low` | 15 of 15 · a step wrote 47–111 tokens |
+| lmk holds, table on SSD | 70.8–71.0 GB; 19% of the Mac's memory free |
+
+`raw/tasks-*.jsonl` read: the calls and arguments are the right ones, the no-tool answers are answers.
+
+Against the expectations: 1, 2, 3, 4 held. 5 held on the count; "fewer tokens a step at low than at xhigh"
+**failed** — the ranges overlap (47–111 against 42–130). These tasks are too easy to tell the levels apart,
+as they were on Qwen4. Which setting goes on the page is not answered here: exp08.
+
+Which three tests skip was read from the test file, not from this run's output (`-q` does not print reasons).
