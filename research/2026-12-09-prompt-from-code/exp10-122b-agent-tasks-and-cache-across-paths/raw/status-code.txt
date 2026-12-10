@@ -1,0 +1,20 @@
+✓ lmk is up    http://127.0.0.1:1299/v1   (OpenAI-compatible)
+  model      d06d744a045a7b906be09ef01ad6732aa2b817e3 · text, image in · 262,144 tokens
+  settings   thinking off · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off
+  sampling   temp 0.6 · top_p 0.95 · top_k 20   (the model's generation_config; a request may override)
+  memory     pressure: normal · 41% of 96.0 GB free · lmk holds 44.2 GB
+  cache      10.7 GB of 20.0 GB in /tmp/lmk-exp10-mKF6/cache · since start 96% of prompt tokens came from it (73,951 of 76,705)
+  requests   answering 0 of 2 · waiting 0 of 16 · tokens in memory 0 of 1,347,450
+  since start  22 answered · 0 refused · 0 failed · 0 cancelled · up 29s · build dev
+
+  idle — no requests
+
+  just finished
+  (unnamed)  402 prompt (256 cached) · first token 0.5s · 38 tokens at 51/s · tool call · 0s ago
+  (unnamed)  404 prompt (256 cached) · first token 0.4s · 20 tokens at 57/s · stop · 1s ago
+  (unnamed)  470 prompt (437 cached) · first token 0.2s · 57 tokens at 50/s · tool call · 2s ago
+  (unnamed)  411 prompt (256 cached) · first token 0.5s · 26 tokens at 52/s · tool call · 3s ago
+  (unnamed)  402 prompt (256 cached) · first token 0.5s · 38 tokens at 50/s · tool call · 4s ago
+
+  (unnamed): the client did not say who it is. It can, with two optional request headers —
+  X-Lmk-Purpose (turn, groom, …) and X-Lmk-Ref-Id (its own reference for the call).

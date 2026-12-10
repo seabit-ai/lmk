@@ -1,0 +1,4 @@
+template-1 63.0s {"promptTokens": 34135, "cachedTokens": 0, "uncachedActual": 34135, "markerTextsInContent": 5, "restoreSource": "none", "restoredTokens": 0, "matchedTokens": 0, "restoreMs": 8, "ttftMs": null}
+template-2 0.5s {"promptTokens": 34135, "cachedTokens": 34134, "uncachedActual": 1, "markerTextsInContent": 5, "restoreSource": "hot", "restoredTokens": 34134, "matchedTokens": 34048, "restoreMs": 13, "ttftMs": null}
+code-1 3.7s {"promptTokens": 34135, "cachedTokens": 34048, "uncachedActual": 87, "markerTextsInContent": 5, "restoreSource": "disk", "restoredTokens": 34048, "matchedTokens": 34048, "restoreMs": 1528, "ttftMs": null}
+code-2 0.7s {"promptTokens": 34135, "cachedTokens": 34134, "uncachedActual": 1, "markerTextsInContent": 5, "restoreSource": "hot", "restoredTokens": 34134, "matchedTokens": 34048, "restoreMs": 13, "ttftMs": null}

@@ -138,8 +138,23 @@ Rejected.
   and every key is one more combination to test.
 - **Off by default, turn on after watching** (agent listed, did not recommend). Nobody would turn it on.
 
+## Point 6 — think tags spelled in an assistant message (Qwen3.5's template) — OPEN
+
+Facts (research `2026-12-09-prompt-from-code`, PFC-005). Qwen3.5 122B's template, when an assistant message has no
+`reasoning_content` and its text contains `</think>`, cuts the text there and treats what is before as thinking; thinking before
+the last user message is not written at all. So an answer that merely mentions the tag loses its first half:
+`"The tag </think> closes thinking. Answer: 4"` reaches the model as `" closes thinking. Answer: 4"`. Three candidates, each
+with different tokens for such a message: the template file's reading (cut, trim newlines), today's template path (cut, the
+trimming defeated by the text marking), and no cut. No candidate keeps today's tokens without copying an accident.
+
+Built provisionally: no cut — an assistant message's thinking is its `reasoning_content`, its text is its text. This follows
+point 4 (structure decides, not characters) and loses nothing a client sent. What it gives up: a client that sends thinking
+back inline, as one string, has it shown to the model as answer text; lmk's own responses carry thinking separately.
+
+Not ruled by the owner yet.
+
 ## Not decided here
 
-- The remaining templates. Each is its own piece of work and its own go. Done: the 27B's, then Qwen4's (owner: "next to qw4",
-  2026-12-09; research `2026-12-09-prompt-from-code`, PFC-002 and PFC-004). Gemma last (point 2).
+- The remaining templates. Each is its own piece of work and its own go. Done: the 27B's, Qwen4's and Qwen3.5 122B's (owner, 2026-12-09; research
+  `2026-12-09-prompt-from-code`, PFC-002, PFC-004, PFC-006). Gemma last (point 2).
 - Where the code lives and what it is called: an implementation matter, settled when building starts.
