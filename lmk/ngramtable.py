@@ -1,5 +1,5 @@
 """Qwen4-family models carry an n-gram embedding table: about a third of the weights, read a few rows per
-token. It can stay on SSD (research/2026-12-09-ngram-table-on-ssd, design 2026-12-10-ngram-table-on-ssd).
+token. It can stay on SSD (research/2026-12-09-ngram-table-on-ssd, design 2026-12-09-ngram-table-on-ssd).
 
 mlx-vlm reads a quantized table from SSD only out of a model directory prepared for it; `make_view` builds
 that directory out of links, so nothing is copied and the downloaded model is left as it is."""
