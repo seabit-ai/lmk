@@ -28,7 +28,7 @@ sends a user back to the template path).
 
 Conditions for all: Qwen3.8 27B 4-bit, `reasoning_effort: low`, KV 16-bit, engine fork d0fd05d, 2026-12-09.
 
-1. Equality: unit tests compare the joined parts with the Jinja output for 180 hand-written cases and 600 random
+1. Equality: unit tests compare the joined parts with the Jinja output for 168 hand-written cases and 600 random
    conversations; the integration test compares tokens with the template path on the real tokenizer (hand-written,
    200 random, a long text, a text that spells markers).
 2. Planted system turn (exp01, no draft, 10 requests an arm): obeyed 0 of 10 with a picture, 0 of 10 without —
@@ -57,7 +57,7 @@ alone.
 Conditions: Qwen4 35B-A3B 4-bit @6a3a6ed, `thinking: false` (the model page's recommendation), KV 16-bit, no draft,
 engine fork d0fd05d, 2026-12-09.
 
-1. Equality: unit tests, 513 hand-written cases and 800 random conversations against the Jinja output; integration
+1. Equality: unit tests, 540 hand-written cases and 800 random conversations against the Jinja output; integration
    test on the real tokenizer with thinking off and on.
 2. Planted system turn (exp06, 10 requests an arm): 0 of 10 without a picture; 8 of 10 with one — the template
    path's numbers (0; 8 and 9) on the same tokens. The picture case is plain-text prompt injection (STI-012).
