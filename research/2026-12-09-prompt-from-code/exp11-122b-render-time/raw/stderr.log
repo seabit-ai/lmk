@@ -1,0 +1,1 @@
+{"time_ms": 1796882621919, "level": "INFO", "event": "LmkPromptRenderer", "msg": "the prompt is built by lmk's own code for this template", "renderer": "code", "templateSha256": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715", "dialect": "qwen"}
