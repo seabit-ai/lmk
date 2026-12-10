@@ -232,7 +232,7 @@ recommends wherever it fits.
 | [`qwen3.8-27b-4bit`](docs/models/qwen3.8-27b-4bit.md) (`lmk up` recommends it on 32 GB and up) | the one we tested most; set `reasoning_effort: low` | 122k (85k at 16-bit) / 262k (223k at 16-bit) / 262k / 262k / 262k tokens | yes | 53k / 331 / 40 |
 | [`qwen3.8-27b-5bit`](docs/models/qwen3.8-27b-5bit.md) | the 27B between 4- and 8-bit: 19 GB, 20% slower decode than 4-bit | 51k / 190k / 262k / 262k / 262k tokens | yes | 56k / 324 / 31 |
 | [`gemma-4-31b-4bit`](docs/models/gemma-4-31b-4bit.md) | Gemma at the 27B's size; slower, shorter ctx | 39k / 150k / 261k / 262k / 262k tokens | yes | 21k / 262 / 32 |
-| [`qwen4-35b-a3b-4bit`](docs/models/qwen4-35b-a3b-4bit.md) | the new Qwen4: reads 4x faster than the 27B, less tested; 1M-token ctx; MoE, 3B active; not smarter than the 27B on our tests | 77k / 129k / 430k / 1033k / 1048k tokens | yes | 98k / 1,424 / 70 |
+| [`qwen4-35b-a3b-4bit`](docs/models/qwen4-35b-a3b-4bit.md) | reads 4x faster than the 27B; the new Qwen4, less tested; 1M-token ctx; MoE, 3B active; not smarter than the 27B on our tests | 77k / 129k / 430k / 1033k / 1048k tokens | yes | 98k / 1,424 / 70 |
 
 ### Needs at least 48 GB
 
@@ -245,7 +245,7 @@ recommends wherever it fits.
 
 | model | good for | ctx size on 64 GB / 96 GB | images | tok/s: cache hit / miss / decode |
 |---|---|---|---|---|
-| [`qwen3.5-122b-a10b-48gb`](docs/models/qwen3.5-122b-a10b-48gb.md) | the 122B for 64 GB Macs (2–3 bit experts, community quant) | 83k / 262k tokens | yes | 82k / 737 / 56 |
+| [`qwen3.5-122b-a10b-48gb`](docs/models/qwen3.5-122b-a10b-48gb.md) | the 122B for 64 GB Macs; 2–3 bit experts, community quant | 83k / 262k tokens | yes | 82k / 737 / 56 |
 
 ### Needs at least 96 GB
 

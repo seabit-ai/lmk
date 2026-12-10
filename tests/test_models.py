@@ -265,5 +265,5 @@ def test_the_chooser_shows_what_a_model_with_its_table_on_ssd_holds_in_memory():
     from lmk.render import model_choices
 
     text = model_choices(["qwen3.8-flash-next-oq4e"], 96, "a 96 GB Mac", {}, None)
-    assert "76 of 96 GB" in text and "a 108 GB download, 32 GB of it stays on SSD" in text
-    assert "108 of 192 GB" in model_choices(["qwen3.8-flash-next-oq4e"], 192, "a 192 GB Mac", {}, None)
+    assert " 76G " in text and "108G download, 32G of it stays on SSD" in text
+    assert " 108G " in model_choices(["qwen3.8-flash-next-oq4e"], 192, "a 192 GB Mac", {}, None)

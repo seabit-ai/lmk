@@ -99,7 +99,7 @@ TESTED_MODELS: dict[str, TestedModel] = {
     "qwen3.5-122b-a10b-48gb": TestedModel(
         repo="baa-ai/Qwen3.5-122B-A10B-RAM-48GB-MLX", size_gb=47.2, max_context=262_144, images=True,
         thinking="same as the 4-bit: use `thinking: false`",
-        good_for="the 122B for 64 GB Macs (2–3 bit experts, community quant)",
+        good_for="the 122B for 64 GB Macs; 2–3 bit experts, community quant",
         fit=MemoryFit(43.92, 24576, 6144, 64), speed=Speed(737, 82_000, 55.7)),
     "gemma-4-26b-a4b-4bit": TestedModel(
         repo="mlx-community/gemma-4-26b-a4b-it-4bit", size_gb=15.6, max_context=262_144, images=True,
@@ -120,7 +120,7 @@ TESTED_MODELS: dict[str, TestedModel] = {
     "qwen4-35b-a3b-4bit": TestedModel(
         repo="lmstudio-community/Qwen4-35B-A3B-MLX-4bit", size_gb=32.2, max_context=1_048_576, images=True,
         thinking="on by default at effort `high`; **use `thinking: false`** — it tested no worse than `low` and twice as fast as the 27B",
-        good_for="the new Qwen4: reads 4x faster than the 27B, less tested; 1M-token ctx; MoE, 3B active; not smarter than the 27B on our tests",
+        good_for="reads 4x faster than the 27B; the new Qwen4, less tested; 1M-token ctx; MoE, 3B active; not smarter than the 27B on our tests",
         fit=MemoryFit(30.33, 25640, 4096, 32, measured_context_on_96gb=1_033_216, baseline_gib_table_on_ssd=19.60),
         speed=Speed(1_424, 98_000, 69.7), ngram_table_gb=11.5),  # table on SSD: NGT exp01; owner, 2026-12-10: where the whole does not fit
     # fit: the engine's figures at load with the table on SSD (NGT exp06); the whole in memory was never loaded

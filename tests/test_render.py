@@ -230,8 +230,11 @@ def test_the_model_question_shows_size_context_on_this_mac_and_download_state_an
     lines = text.splitlines()
     assert lines[0] == "This Mac has 32 GB. Tested models that fit:"
     # design 2026-12-08-model-list: the size against this Mac, one line of what the model is, the recommendation a mark
-    assert lines[2] == "   1  qwen3.8-27b-4bit   16 of 32 GB   122k context   the one we tested most · recommended for M5 32 GB"
-    assert lines[3] == "   2  gemma-4-e4b-4bit    7 of 32 GB   131k context   the small one · downloaded"
-    assert lines[4] == "      also: qwen3.8-27b-5bit (19 GB) — qwen3.8-27b in heavier files; type a name to pick one"
-    assert "worked out from its memory" in text and "M3 Ultra with 96 GB" in text and "about what the model holds in memory" in text
+    # owner, 2026-12-10: short rows — 16G, 122k ctx, the download state first
+    assert lines[2] == "   1  qwen3.8-27b-4bit   16G  122k ctx              -- the one we tested most · recommended for M5 32 GB"
+    assert lines[3] == "   2  gemma-4-e4b-4bit    7G  131k ctx   downloaded -- the small one"
+    assert lines[4] == "      also: qwen3.8-27b-5bit 19G   (type a name)"
+    nothing_yet = render.model_choices(["qwen4-35b-a3b-4bit"], 96, "M5 96 GB", {}, None).splitlines()
+    assert nothing_yet[2] == "   1  qwen4-35b-a3b-4bit   32G  1M ctx   reads 4x faster than the 27B"
+    assert "worked out from its memory" in text and "M3 Ultra with 96 GB" in text and "what the model holds in memory while it runs" in text
     assert render.mac_label("?", 16) == "a 16 GB Mac"

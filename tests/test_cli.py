@@ -123,7 +123,7 @@ def test_a_bit_width_folded_under_the_list_is_picked_by_its_name(home, mac, caps
     asked = _stop_at_the_download(monkeypatch)
     _at_a_terminal(monkeypatch, "qwen3.8-27b-6bit")
     cli.main(["up"])
-    assert "also: qwen3.8-27b-5bit (19 GB), qwen3.8-27b-6bit (23 GB), qwen3.8-27b-8bit (30 GB)" in capsys.readouterr().out
+    assert "also: qwen3.8-27b-5bit 19G · qwen3.8-27b-6bit 23G · qwen3.8-27b-8bit 30G   (type a name)" in capsys.readouterr().out
     assert asked == ["qwen3.8-27b-6bit"]
 
 
