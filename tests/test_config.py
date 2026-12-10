@@ -203,8 +203,10 @@ def test_draft_weights_is_refused_where_it_would_be_ignored(tmp_path):
 
 
 def test_ngram_table_is_auto_unless_the_config_says_ssd_or_memory(tmp_path):
-    assert load_config(write(tmp_path, "model: {name: qwen4-35b-a3b-4bit}")).model.ngram_table is None
-    assert load_config(write(tmp_path, "model: {name: qwen4-35b-a3b-4bit, ngram_table: auto}")).model.ngram_table is None
+    # a tested model not listed with its table on SSD keeps it in memory unless told otherwise
+    assert load_config(write(tmp_path, "model: {name: qwen4-35b-a3b-4bit}")).model.ngram_table == "memory"
+    assert load_config(write(tmp_path, "model: {name: qwen4-35b-a3b-4bit, ngram_table: auto}")).model.ngram_table == "memory"
+    assert load_config(write(tmp_path, "model: {repo: org/Some-Qwen4-MLX}")).model.ngram_table is None
     for value in ("ssd", "memory"):
         assert load_config(write(tmp_path, f"model: {{name: qwen4-35b-a3b-4bit, ngram_table: {value}}}")).model.ngram_table == value
     with pytest.raises(ConfigError, match="model.ngram_table must be auto, ssd or memory"):

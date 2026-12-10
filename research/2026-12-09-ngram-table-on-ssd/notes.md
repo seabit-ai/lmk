@@ -36,6 +36,11 @@ but arrive as 16 KB pages. So the memory the table leaves is not all free on a m
 file cache takes part of it back, though the system can drop those pages when it needs to.
 Not measured: a Mac with no room for that file cache; decode with cold rows; fetching rows in parallel.
 
+### NGT-004 — a 32 GB Mac imitated by pinning 64 GB: no answer (exp04)
+The machine swapped heavily before the first read finished and I stopped it. The imitation squeezes everything
+else on the machine into the remainder too, so it shows nothing about a real 32 GB Mac. Nothing is claimed
+for Qwen4 below the size where the whole model fits.
+
 ### What it would take to ship (read, not built)
 - mlx-vlm's layout list lacks group size 64 (one line; ours to carry in a patch or to send upstream).
 - Somebody has to prepare the directory: hard links + manifest + a changed `config.json`, 25 GB of links, a

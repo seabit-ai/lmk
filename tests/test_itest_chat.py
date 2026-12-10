@@ -10,7 +10,7 @@ import pytest
 
 pytestmark = pytest.mark.itest
 
-from itest_model import draft_path, kv_cache_bits, model_dir
+from itest_model import draft_path, kv_cache_bits, model_dir, ngram_table
 TOOLS = [{"type": "function", "function": {
     "name": "file_read", "description": "Read a text file and return its contents.",
     "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "max_lines": {"type": "integer"}},
@@ -18,7 +18,7 @@ TOOLS = [{"type": "function", "function": {
 
 
 @pytest.fixture(scope="module")
-def server():
+def server(tmp_path_factory):
     from lmk.engine import MlxEngine
     from lmk.server import LmkServer
 
@@ -27,7 +27,8 @@ def server():
     forced = os.environ.get("LMK_ITEST_THINKING")
     kwargs = {"enable_thinking": forced == "on"} if forced in ("on", "off") else {}
     engine = MlxEngine("itest-model", model_dir(), 32768, template_kwargs=kwargs, kv_cache_bits=kv_cache_bits(),
-                       draft_path=draft_path())
+                       draft_path=draft_path(), **ngram_table(tmp_path_factory.mktemp("ngram-table")))
+    print("itest: n-gram table on SSD bytes", engine.loaded_model().ngram_table_on_ssd_bytes)
     print("itest: dialect", engine.chat_format().dialect.name, "thinking", engine.thinking_enabled(),
           "kv cache bits", kv_cache_bits(), "draft", draft_path())
     srv = LmkServer(engine, "127.0.0.1", 0)
@@ -533,3 +534,14 @@ def test_the_prompt_built_by_code_has_the_templates_tokens(server):
         assert mine[0] == theirs[0] and (messages is tokens_only or mine[1] == theirs[1]), messages
         compared += 1
     assert compared > 150
+
+
+def test_with_the_ngram_table_on_ssd_the_status_says_how_much_is_not_loaded(server):
+    if os.environ.get("LMK_ITEST_NGRAM_TABLE") != "ssd":
+        pytest.skip("LMK_ITEST_NGRAM_TABLE=ssd runs this")
+    status = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{server.port}/lmk/v1/status", timeout=30).read())
+    on_ssd = status["model"]["ngram_table_on_ssd_bytes"]
+    weights = sum(f.stat().st_size for f in model_dir().glob("*.safetensors"))
+    assert on_ssd > 0
+    # what lmk holds right after these small tests is the weights without the table, give or take the conversations
+    assert status["memory"]["lmk_gpu_bytes"] < weights - on_ssd // 2

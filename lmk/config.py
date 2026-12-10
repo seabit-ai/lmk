@@ -220,6 +220,10 @@ def load_config(path: Optional[Path] = None) -> LmkConfig:
     if ngram_table is not None and ngram_table not in ("ssd", "memory"):
         raise ConfigError("model.ngram_table must be auto, ssd or memory (where a Qwen4-family model's n-gram embedding table "
                           f"is kept; auto = in memory when the whole model fits, on SSD when it does not) — got {ngram_table!r}")
+    if ngram_table is None and source.kind == "name" and not TESTED_MODELS[source.value].ngram_table_gb:
+        # a tested model is left to choose only where its page lists it with the table on SSD; the listed Qwen4
+        # was accepted that way on one 96 GB Mac, where the whole model fits (NGT-004: nothing known below that)
+        ngram_table = "memory"
     return LmkConfig(
         model=ModelConfig(id=_default_model_id(source), source=source,
                           context_length=context_length, thinking=thinking, reasoning_effort=effort,
