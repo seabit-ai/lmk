@@ -83,3 +83,25 @@ Rejected.
   second render per request.
 - **Compare only in integration tests** (agent listed, did not recommend). CI does not run them; a broken renderer would surface
   only before a merge.
+
+## Point 4 — where the template reads content — DECIDED
+
+Facts (the 27B template, read in full). Two places use the text of a message to decide or to transform:
+1. `|trim` — each message's content loses leading and trailing whitespace.
+2. "Is this a real user query" — a user message whose text starts with `<tool_response>` and ends with `</tool_response>` is not
+   counted as one. Used for (a) which earlier thinking is kept, only when `preserve_thinking` is false, which lmk never passes, and
+   (b) raising "No user query found" when no user message counts.
+
+Ruling.
+- `|trim` is copied: without it the tokens differ.
+- "Is this a user query" is decided by `role`, not by text. A conversation with no user message still fails as before.
+- **This is a deliberate departure from the template**, recorded here and locked by a unit test. For every conversation the
+  template can render, the tokens are identical; the only difference is a conversation whose user messages all happen to be
+  wrapped in `<tool_response>…</tool_response>` — the template raises, the code renders it.
+
+Not checked: which HTTP status a client sees today when the template raises.
+
+Rejected.
+- **Copy everything, including the guess from text** (agent listed, did not recommend). Zero difference from the template, but it
+  carries a named problem (template reads content) into new code to protect a calling style lmk's clients do not use — they send
+  tool results as `role: "tool"`.
