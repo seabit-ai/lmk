@@ -36,3 +36,26 @@ Rejected.
 - **A — encode template words and message content separately** (agent listed it, did not recommend it). No extra safety: the
   boundary that matters is the control token, and B already has it. It changes tokens at every join, which costs every user their
   cache once and removes the exact-equality test against the template.
+
+## Point 2 — which models a code renderer serves — DECIDED
+
+Facts.
+- The 7 listed models use 6 distinct templates (about 1,650 lines together). A renderer is hand-written from one of them.
+- Template-only commits to a model repo happen, by family (commit titles of the listed repos, read 2026-12-09; template files not
+  diffed; the 27B 5bit/6bit repos not looked at): all three Gemma 4 repos have them (26B: 04-13 and 05-19; E4B and 31B: 07-23);
+  none of the Qwen repos do (27B untouched since its 08-14 upload). The agent first said "templates get revised" without that
+  split; the owner asked, and this is the checked version.
+- A user's `model.path` can point at a copy with any template.
+- Today's `Dialect` is chosen by features found in the template text.
+
+Ruling. Each code renderer registers the SHA-256 of the full template text it was written from. At model load the template is
+hashed once: a match uses the code renderer, anything else uses today's path (the template plus `sanitize_control_tokens`). The
+startup log says which path is in use; `lmk status` gains nothing.
+
+Cost: one registration per template revision; a user on an unregistered revision gets today's behaviour until it is added. For the
+Qwen repos that cost has been zero so far; for Gemma it is real, one more reason Gemma comes later.
+
+Rejected.
+- **Choose by family features, as `Dialect` does** (agent listed, did not recommend). A revised template would be rendered in the
+  old shape with no error — the model just gets worse.
+- **Code renderer only, no fallback** (agent listed, did not recommend). A model with an unregistered template could not be served.
