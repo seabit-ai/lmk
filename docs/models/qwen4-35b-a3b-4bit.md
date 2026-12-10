@@ -21,6 +21,23 @@ better on code and format. Pick this model for speed and for long prompts. Read 
 | context on a 96 GB Mac | 1,033,216 |
 | download | 32.2 GB, `lmk pull` |
 
+**The lookup table can stay on SSD.** A third of the weights is a table the model looks sixteen rows
+up in for every token. With `ngram_table: ssd` under `model:` lmk leaves it in the weight files:
+
+| | table in memory (the default) | `ngram_table: ssd` |
+|---|---|---|
+| lmk holds after loading | 30.3 GB | 19.6 GB |
+| prefill, 4k tokens | 1,424 tok/s | 1,488 tok/s |
+| a 34k-token prompt with tools, first read | 26 s | 26 s — **68 s when its rows were never read before** |
+| decode | 69 tok/s | 69 tok/s |
+
+Five answers at temperature 0 came out the same text either way. The cost is the first time a row is
+needed: it comes from the SSD, about a millisecond per token of new text. macOS then keeps what was
+read in its file cache for as long as it has the room (5.6 GB after that 34k-token prompt), so the
+same text again reads at full speed. lmk does not choose this for you on this model: it loads the
+table wherever the whole model fits, and below that (under 48 GB) we have not run it. `lmk status`
+shows where the table is.
+
 ## Speed (M3 Ultra, 96 GB — [`docs/benchmarks.md`](../benchmarks.md))
 
 | prefill | cached prefill | decode |
@@ -133,6 +150,10 @@ makes every cached conversation cold once.
 - The evaluation of 2026-09-23 (50 math problems, 40 coding problems, 10 format constraints, 5
   multi-step tool tasks; 3 runs each) with thinking off and at `low`, next to the 27B run the same
   day ([details](../../research/2026-12-07-qwen4-spike/exp15-quality-eval/README.md)).
+- With `ngram_table: ssd`: the integration tests with thinking off, `lmk bench`, a 34k-token prompt
+  with tools read with its rows in the file cache and with them never read before, and five
+  temperature-0 answers compared with the table in memory
+  ([research](../../research/2026-12-09-ngram-table-on-ssd/notes.md)).
 - All on the M3 Ultra 96 GB, one request at a time
   ([research](../../research/2026-12-07-qwen4-spike/notes.md)).
 
@@ -146,4 +167,7 @@ makes every cached conversation cold once.
   not been run on this model.
 - Any prompt longer than 324k tokens; a conversation that grows that long step by step.
 - Any Mac other than the M3 Ultra 96 GB; the 48 GB and 64 GB figures are computed.
+- `ngram_table: ssd` on a Mac where the whole model does not fit, or with little memory left for
+  the file cache; with thinking on; with more than one request; writing while the rows are still on
+  the SSD.
 - The model's other quantizations.

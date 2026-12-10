@@ -73,7 +73,7 @@ Known issues）、启动时校验会炸的配置值。加模型的工作量大�
 `K1–K7` 第一版的里程碑（`docs/design/2026-09-19-lmk.md`）· `WISH` 自建 server 的愿望清单（`research/2026-09-19-local-llm-server-wishlist`）·
 `LMK` 引擎摸底（`research/2026-09-19-lmk-spike`）· `OOBE`（`research/2026-09-20-lmk-oobe`）· `SVY` 同类方案调研与 oMLX 实测
 （`research/2026-09-20-local-server-survey`）· `UPS` 给上游的提案（`research/2026-09-20-mlx-engine-upstream`）· `MG` 内存护栏与并发
-（`research/2026-09-20-memory-guard`）· `THK` 思考长度（`research/2026-09-20-thinking-length`）· `SMP` 采样参数（`research/2026-09-21-sampling`）· `Q4` Qwen4 摸底（`research/2026-12-07-qwen4-spike`） · `STI` 消息内容里的标记文字，别家怎么做（`research/2026-12-09-marker-text-in-content`） · `BGI` macOS 后台项的名字（`research/2026-12-08-background-item-name`） · `PFC` 用代码而不是模板拼 prompt 的验收（`research/2026-12-09-prompt-from-code`） · `FNX` Flash-Next 是什么、Mac 装不装得下（`research/2026-12-09-flash-next`）· *kitten*：`LMS` LM Studio provider 调研、`CCE` 压缩与 cache 的经济账、`BHC` 另一个 agent 的失败案例研究。
+（`research/2026-09-20-memory-guard`）· `THK` 思考长度（`research/2026-09-20-thinking-length`）· `SMP` 采样参数（`research/2026-09-21-sampling`）· `Q4` Qwen4 摸底（`research/2026-12-07-qwen4-spike`） · `STI` 消息内容里的标记文字，别家怎么做（`research/2026-12-09-marker-text-in-content`） · `BGI` macOS 后台项的名字（`research/2026-12-08-background-item-name`） · `PFC` 用代码而不是模板拼 prompt 的验收（`research/2026-12-09-prompt-from-code`） · `FNX` Flash-Next 是什么、Mac 装不装得下（`research/2026-12-09-flash-next`） · `NGT` n-gram 嵌入表留在 SSD（`research/2026-12-09-ngram-table-on-ssd`）· *kitten*：`LMS` LM Studio provider 调研、`CCE` 压缩与 cache 的经济账、`BHC` 另一个 agent 的失败案例研究。
 
 ## 地图
 | 文件 | 管什么 |
@@ -85,6 +85,7 @@ Known issues）、启动时校验会炸的配置值。加模型的工作量大�
 | `lmk/chat.py` `chatformat.py` `splitter.py` | 渲染 prompt、OpenAI 形状的流、思考/回答/工具调用三路切分。**家族方言** `Dialect`（思考标记、思考缺省、prompt 还是模型决定思考、消息形状）住在 chatformat，按模板文本选 QWEN / GEMMA4 / GEMMA4_LEGACY_TOOLS / PLAIN；切分器只吃 `Markers` |
 | `docs/models/<name>.md` | 每个实测模型一页（owner 裁，2026-09-22："the only way to make those things super clear"）：Fits / Speed / Recommended configuration / Thinking / **Known issues** / Tested / Not tested；单测锁住每个 TESTED_MODELS 都有页且七节齐全。README 的 Models 表由 `tested_models_markdown()` 生成（按'至少 N GB'分组，窗口用引擎公式 `context_on`）；`lmk up`/`status` 印链接 |
 | `lmk/promptcode.py` | **用代码拼 prompt**（设计 `2026-12-09-prompt-from-code`）：每个渲染器照一份模板手写，按模板全文的 SHA-256 登记（`RENDERERS`），对不上的模板走老路（模板 + transformers 的 `sanitize_control_tokens`）。模板写的字走 `_Prompt.template`，客户端送来的字走 `_Prompt.content`——只有前者能成为控制标记。加一份模板 = 写渲染器 + 把模板文件放进 `tests/data/` + 照 `tests/test_promptcode.py` 做逐字符对照，**再用真 tokenizer 跑集成测试**（transformers 在模板之前还会改消息，比如删掉 null 字段，只对模板文件对照会漏，PFC-003）；已登记 Qwen3.8 27B、Qwen4 35B-A3B、Qwen3.5 122B（两个 repo 同一份） |
+| `lmk/ngramtable.py` | **Qwen4 家族的 n-gram 嵌入表留在 SSD**（设计 `2026-12-09-ngram-table-on-ssd`）：表占权重的三分之一，每个 token 只读 16 行。mlx-vlm 只从"准备过的目录"里按行读量化表，lmk 每次启动在 `~/.lmk/model-view/` 用符号链接搭这个目录（下载的模型不动），cache 身份不变。`model.ngram_table: auto/ssd/memory`；auto = 整个模型装得下就进内存，装不下才留 SSD，且**实测表里的模型只有模型页写明"表在 SSD"的才自动**（`TestedModel.ngram_table_gb`）。mlx-vlm 的布局清单缺分组 64，lmk 在进程里补（`allow_group_size_64`，上游修了就删）。验收开关 `LMK_ITEST_NGRAM_TABLE=ssd` |
 | `lmk/bench.py` | `lmk bench`：预热 + 冷 prefill / cache 命中 / decode 三探针，出 `docs/benchmarks.md` 的一行 |
 | `lmk/sampling.py` `stopmatch.py` | OpenAI 采样参数 → 引擎名字、校验、模型的 generation_config 缺省；stop 只截回答段（设计 2026-09-21-sampling） |
 | `lmk/engine.py` | **与 mlx-engine 之间唯一的接缝**（`Engine` 协议、`MlxEngine`、`FakeEngine`） |

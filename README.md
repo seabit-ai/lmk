@@ -305,6 +305,10 @@ model:
   # context_length: 65536     # the longest prompt lmk accepts, in tokens. Default: the model's maximum; lmk lowers
                              # it if memory is short, and `lmk status` shows the value in use. A smaller value
                              # does not save memory
+  # ngram_table: auto         # Qwen4 / Flash-Next only: a third of their weights is a lookup table read a few rows
+                             # per token. ssd = leave it in the weight files (less memory held; the first read of new
+                             # text is slower), memory = load it. auto: a model whose page lists it on SSD gets it
+                             # there where the whole model does not fit; `lmk status` shows where it is
 listen: {host: 127.0.0.1, port: 1235}
 cache:  {dir: ~/.lmk/cache, max_size: 200G}     # all models' caches together; when full, what was used longest ago goes first
 requests:
