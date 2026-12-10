@@ -29,6 +29,11 @@ Parts break only at control markers. Template words and message content that sit
 text is joined before encoding). The tokens are then the same as today's for every conversation that contains no marker spelling in
 its content, which keeps the prefix cache and makes "same tokens as the template" a test anyone can run.
 
+Added while building (agent's decision, flagged to the owner; research `2026-12-09-prompt-from-code`, PFC-001): where a `Text`
+part spells a marker, the spelling is encoded on its own and the text on either side on its own — the cut transformers'
+sanitizing makes — instead of the whole part at once. Both are plain text; they are different tokens. Cutting the same way keeps
+conversations cached by the template path as hits and lets the equality test of point 3 cover conversations that spell markers too.
+
 What this does not do: structure the template expresses in plain words (the role name after `<|im_start|>`, the words
 `# Tools`) can still be spelled by content, exactly as today. That is prompt injection, not STI, and is outside this design.
 
