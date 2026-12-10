@@ -1,0 +1,16 @@
+✓ lmk is up    http://127.0.0.1:1235/v1   (OpenAI-compatible)
+  model      qwen3.8-27b-uncensored-4bit · text, image in · 262,144 tokens
+  settings   thinking on, effort low (set in config; model.reasoning_effort also takes medium / xhigh) · KV cache 16-bit (set in config) · speculative decoding on (mtp, lmk's copy of the original Qwen3.8-27B head)
+  draft      65% of drafted tokens accepted (20 of 31) · 2.2 tokens per round
+  sampling   temp 1.0 · top_p 0.95 · top_k 20   (the model's generation_config; a request may override)
+  memory     pressure: normal · 74% of 96.0 GB free · lmk holds 19.1 GB
+  cache      200.0 GB of 200.0 GB in ~/.lmk/cache (this model 41.1 GB · other models 158.8 GB) · since start 99% of prompt tokens came from it (68,219 of 68,387)
+  requests   answering 0 of 2 · waiting 0 of 16 · tokens in memory 0 of 979,877
+  since start  3 answered · 0 refused · 0 failed · 0 cancelled · up 9s · build v0.8.3-28-g0857da8-dirty-1209212036
+
+  idle — no requests
+
+  just finished
+  pfc-exp04-after-2  34,172 prompt (34,171 cached) · first token 0.1s · 16 tokens at 40/s · length · 1s ago
+  pfc-exp04-after-1  34,172 prompt (34,048 cached) · first token 1.4s · 16 tokens at 12/s · length · 2s ago
+  smoke              43 prompt (0 cached) · first token 0.3s · 8 tokens at 81/s · length · 8s ago

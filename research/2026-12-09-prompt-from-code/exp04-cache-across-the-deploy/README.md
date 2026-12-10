@@ -21,3 +21,24 @@ service log.
 
 ## 运行
 `./before.sh`, then the deploy, then `./after.sh` (which sends the request twice: `after-1`, `after-2`)
+
+## 结果
+Run 2026-12-09 (`raw/result.txt`, `raw/run.log`). The conversation is 34,172 prompt tokens, and the text happens to
+spell markers: both builds report 5 spellings kept as text.
+
+| request | build | prompt tokens | not from the cache | restored from | first token after |
+|---|---|---|---|---|---|
+| `before-1` | v0.8.3 (template) | 34,172 | 34,172 | — | 118.2 s |
+| `before-2` | v0.8.3 (template) | 34,172 | 1 | memory | 0.12 s |
+| `after-1` | the branch (code) | 34,172 | **124** | disk, 34,048 tokens | 1.39 s |
+| `after-2` | the branch (code) | 34,172 | 1 | memory | 0.12 s |
+
+Against the expectations: both held. The build that renders by code found the conversation the template build had
+cached, up to the last cache block; had any token before that differed, the count would be in the tens of
+thousands. Because the conversation spells markers, this is also PFC-001's choice seen end to end.
+
+Seen and not looked into: `before-1` read 34k tokens in 118 s, about 290 tokens a second, far below this model's
+usual cold read; exp01 had ended ten seconds earlier and nothing else of mine was running.
+
+`raw/text.txt` (the frozen text, `cat docs/design/*.md` at lmk 0857da8) is not kept: it is a copy of files already
+in this repo at that commit.

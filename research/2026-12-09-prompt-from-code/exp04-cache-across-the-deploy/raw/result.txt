@@ -1,0 +1,4 @@
+before-1 119.7s {"promptTokens": 34172, "cachedTokens": 0, "uncachedActual": 34172, "markerTextsInContent": 5, "restoreSource": "none", "restoredTokens": 0, "matchedTokens": 0, "restoreMs": 13, "ttftMs": 118150}
+before-2 0.5s {"promptTokens": 34172, "cachedTokens": 34171, "uncachedActual": 1, "markerTextsInContent": 5, "restoreSource": "hot", "restoredTokens": 34171, "matchedTokens": 34048, "restoreMs": 14, "ttftMs": 124}
+after-1 2.8s {"promptTokens": 34172, "cachedTokens": 34048, "uncachedActual": 124, "markerTextsInContent": 5, "restoreSource": "disk", "restoredTokens": 34048, "matchedTokens": 34048, "restoreMs": 677, "ttftMs": 1389}
+after-2 0.6s {"promptTokens": 34172, "cachedTokens": 34171, "uncachedActual": 1, "markerTextsInContent": 5, "restoreSource": "hot", "restoredTokens": 34171, "matchedTokens": 34048, "restoreMs": 14, "ttftMs": 117}
