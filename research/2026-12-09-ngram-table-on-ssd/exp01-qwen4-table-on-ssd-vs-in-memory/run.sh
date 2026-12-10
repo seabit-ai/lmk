@@ -2,7 +2,7 @@
 # exp01: two temporary lmk servers on port 1299, one after the other: the model as downloaded, then the
 # prepared directory. Each has its own empty prompt cache.
 set -u
-X=$(cd "$(dirname "$0")" && pwd); L=$(cd "$X/../../.." && pwd); cd "$X" || exit 1
+X=$(cd "$(dirname "$0")" && pwd); L=$(cd "$X/../../.." && pwd); cd "$X" || exit 1; mkdir -p raw
 ENGINE=$L/.engine/mlx-engine; PY="$L/.venv/bin/python"; URL=http://127.0.0.1:1299
 export PYTHONPATH="$ENGINE:$L"
 MODEL=$(ls -d ~/.cache/huggingface/hub/models--lmstudio-community--Qwen4-35B-A3B-MLX-4bit/snapshots/*/ | tail -1)
