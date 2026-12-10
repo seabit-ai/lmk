@@ -27,8 +27,10 @@ Qwen3.8-27B, took one and a half times as long per answer, and on 96 GB it has a
 On the 96 GB Mac about a fifth of the memory stays free while it runs. macOS uses that room to keep
 the table rows it has read; lmk does not count it as its own.
 
-From 192 GB up lmk loads the whole model, table included. `ngram_table: ssd` or `memory` under
-`model:` overrides the choice; `lmk status` shows where the table is. No Mac that large was tested.
+From 192 GB up lmk loads the whole model, table included. When you choose this model, `lmk up`
+writes the choice for your Mac into `config.yaml` as `ngram_table: ssd` or `memory`, with the
+reason next to it; change the line to override it. `lmk status` shows where the table is. No Mac
+that large was tested.
 
 ## Speed (M3 Ultra, 96 GB — [`docs/benchmarks.md`](../benchmarks.md))
 

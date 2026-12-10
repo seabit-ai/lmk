@@ -8,6 +8,7 @@
 """
 import os
 from pathlib import Path
+from typing import Optional
 
 from lmk.config import (DEFAULT_CACHE_MAX_SIZE, lmk_home, DEFAULT_HOST, DEFAULT_MAX_PARALLEL, DEFAULT_MAX_QUEUE,
                         DEFAULT_MAX_WAIT_SECONDS, DEFAULT_PORT)
@@ -40,15 +41,36 @@ _WHAT = {
 }
 
 
+def ngram_table_line(model_name: str, mac_gb: Optional[int] = None) -> Optional[str]:
+    """The `ngram_table:` line lmk writes when this model is chosen on this Mac: the choice and its reason, in
+    the file where the user can see and change it (owner, 2026-12-10: not a default nobody sees). None for a
+    model with no such table."""
+    from lmk.memory import get_current_memory
+    from lmk.models import TESTED_MODELS, mac_memory_gb, table_on_ssd
+
+    m = TESTED_MODELS.get(model_name)
+    if m is None or not m.ngram_table_gb:
+        return None
+    mac_gb = mac_gb or mac_memory_gb(get_current_memory().read().total_bytes)
+    whole, table = round(m.size_gb), round(m.ngram_table_gb)
+    if table_on_ssd(m, mac_gb):
+        return (f"  ngram_table: ssd               # this model's {table} GB lookup table is read from SSD: loading the whole model "
+                f"({whole} GB) would leave no room for a conversation on this {mac_gb} GB Mac. `memory` loads all of it; lmk does not start if that does not fit")
+    return (f"  ngram_table: memory            # the whole model ({whole} GB) is loaded on this {mac_gb} GB Mac. `ssd` reads its "
+            f"{table} GB lookup table from SSD instead: {table} GB less held, new text reads slower the first time")
+
+
 def _seed_text(model_name: str = DEFAULT_MODEL_NAME) -> str:
     home = _home_for_humans()
+    table = ngram_table_line(model_name)
+    table = table + "\n" if table else ""
     return f"""\
 # lmk configuration — these are the values in use. After a change: `lmk up` (it restarts the service).
 # Every setting, with the tested models as lines to uncomment: config.yaml.example next to this file.
 
 model:
   name: {model_name:<24} # a tested model; `lmk up --choose` lists the ones that fit this Mac
-  # repo: mlx-community/Qwen3-30B-A3B-4bit   # {_WHAT["repo"]}
+{table}  # repo: mlx-community/Qwen3-30B-A3B-4bit   # {_WHAT["repo"]}
   # path: ~/.lmstudio/models/lmstudio-community/Qwen3.8-27B-MLX-4bit   # {_WHAT["path"]}
   # reasoning_effort: low        # {_WHAT["reasoning_effort"]}
   kv_cache_bits: auto            # {_WHAT["kv_cache_bits"]}
@@ -171,14 +193,15 @@ _SOURCE_KEYS = ("name:", "repo:", "path:")
 
 def set_model_name(path: Path, name: str) -> None:
     """`lmk up --choose` on a config that exists: the one edit lmk makes to the user's file. The line that
-    names the model becomes `name: <name>`; every other line, comments included, stays as it is. A file
+    names the model becomes `name: <name>`, and the `ngram_table:` line under it is the new model's
+    (ngram_table_line; none for a model without the table). Every other line, comments included, stays as it is. A file
     this cannot be done to by text (a `model: {...}` on one line) is left alone and CannotEditConfig raised."""
     lines = path.read_text().splitlines()
     start = next((i for i, l in enumerate(lines) if l.rstrip() == "model:"), None)
     if start is None:
         if any(l.startswith("model:") for l in lines):
             raise CannotEditConfig("its model section is written on one line")
-        lines = ["model:", f"  name: {name}", ""] + lines
+        lines = ["model:", f"  name: {name}"] + ([ngram_table_line(name)] if ngram_table_line(name) else []) + [""] + lines
     else:
         end = next((i for i in range(start + 1, len(lines))
                     if lines[i].strip() and not lines[i][0].isspace() and not lines[i].startswith("#")), len(lines))
@@ -190,6 +213,13 @@ def set_model_name(path: Path, name: str) -> None:
                 del lines[i]
         else:
             lines.insert(start + 1, f"  name: {name}")
+        # the model before had its own answer about the table; the new one's goes under its name
+        end = next((i for i in range(start + 1, len(lines))
+                    if lines[i].strip() and not lines[i][0].isspace() and not lines[i].startswith("#")), len(lines))
+        lines[start + 1:end] = [l for l in lines[start + 1:end] if not l.strip().startswith("ngram_table:")]
+        at = next(i for i in range(start + 1, len(lines)) if lines[i].strip() == f"name: {name}")
+        if ngram_table_line(name):
+            lines.insert(at + 1, ngram_table_line(name))
     before = path.read_text()
     _write_atomically(path, "\n".join(lines) + "\n")
     from lmk.config import ModelSource, load_config

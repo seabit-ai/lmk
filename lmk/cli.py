@@ -16,7 +16,7 @@ from lmk import render, service
 from lmk.clock import get_current_clock
 from lmk.memory import get_current_memory
 from lmk.config import ConfigError, LmkConfig, app_dir, config_path, fingerprint, load_config
-from lmk.configfiles import CannotEditConfig, refresh_example, seed_config, set_model_name
+from lmk.configfiles import CannotEditConfig, ngram_table_line, refresh_example, seed_config, set_model_name
 from lmk.report import ISSUES_URL
 from lmk.models import (TESTED_MODELS, ModelNotDownloaded, download_state, mac_memory_gb, missing_weight_files,
                         model_page_url, models_that_fit, other_bit_widths_that_fit, recommended_model, resolve_model)
@@ -65,7 +65,8 @@ def _config_for_start(choose: bool = False) -> LmkConfig:
         except CannotEditConfig as e:
             _fail(f"✗ lmk could not change {where} by itself ({e}). Set it there:\n    model:\n      name: {name}", 2)
             raise _StopWithCode(2) from e
-        _say(f"  {where} now says model.name: {name}. The other model settings in it are as they were;\n"
+        table = (ngram_table_line(name) or "").split("#")[0].strip()
+        _say(f"  {where} now says model.name: {name}{' and ' + table if table else ''}. The other model settings in it are as they were;\n"
              f"  what suits this model: {model_page_url(name)}")
     refresh_example(path)
     return load_config()

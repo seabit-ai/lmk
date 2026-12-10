@@ -96,6 +96,17 @@ The agent's reading of "SSD by default": by default on the Macs where the whole 
 every Mac (point 1's rejected "always on SSD" stands: on 48 GB and up it would cost the slow first read for
 memory most do not need). The owner's to correct.
 
+### 7. The choice is written into config.yaml — decided by the owner, 2026-12-10
+"IMO you should write those details into config. so it's visible" · "y, write the result with the reason, go".
+When a tested model with such a table is chosen (`lmk up` the first time, `lmk up --choose`), lmk writes
+`ngram_table: ssd` or `ngram_table: memory` under its name — the result for this Mac, not `auto` — with the
+reason as the line's comment (sizes of the whole model and of the table, this Mac's size, what the other value
+does). Choosing another model replaces the line; a model without the table gets none.
+A config without the line (older files, hand-written ones, `model.repo` / `model.path`) still gets the rule of
+points 1 and 6 at start, and `lmk status` says it was automatic.
+Not done here: `kv_cache_bits` is still written as `auto` (the agent raised it; a separate question).
+Rejected: writing `ngram_table: auto` — visible key, invisible decision.
+
 ## Outcome (2026-12-10)
 - Qwen4 35B-A3B: listed from 32 GB, table on SSD by itself there and in memory from 48 GB (point 6); its page has the measurements.
 - Flash-Next: `qwen3.8-flash-next-oq4e` is listed with its table on SSD by itself on 96 and 128 GB Macs
