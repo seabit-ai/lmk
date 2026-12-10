@@ -208,12 +208,155 @@ def qwen38(messages: list[dict], tools: Optional[list[dict]], markers: re.Patter
     return p.parts
 
 
+_QWEN4_EFFORTS = ("xhigh", "high", "low", "off")
+_QWEN4_TOOLS_HEAD = ("# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided "
+                     "with function signatures within <tools></tools> XML tags:\n<tools>\n")
+_QWEN4_TOOLS_TAIL = ("</tools>\n\nIf you choose to call a function, use exactly this format:\n<tool_call>\n"
+                     "<function={function-name}>\n<parameter={parameter-name}>\n{parameter-value}\n</parameter>\n"
+                     "</function>\n</tool_call>")
+_QWEN4_MEDIA = {"image": "<|vision_start|><|image_pad|><|vision_end|>", "video": "<|vision_start|><|video_pad|><|vision_end|>",
+                "audio": "<|audio_start|><|audio_pad|><|audio_end|>"}
+
+
+def _shown(value: Any) -> str:
+    """What Jinja prints for `{{ value }}` and for `~ value`."""
+    return value if isinstance(value, str) else str(value)
+
+
+def _qwen4_content(content: Any, markers: re.Pattern) -> _Prompt:
+    out = _Prompt(markers)
+    if isinstance(content, str):
+        return out.content(content)
+    if isinstance(content, (list, tuple)):
+        for item in content:
+            if isinstance(item, str):
+                out.content(item)
+                continue
+            kind = item.get("type")
+            if kind == "text":
+                out.content(_shown(item.get("text") or ""))
+            elif isinstance(kind, str) and kind.removesuffix("_url") in _QWEN4_MEDIA:
+                out.template(_QWEN4_MEDIA[kind.removesuffix("_url")])
+            else:
+                raise PromptError(f"Unexpected content part type {kind}. Supported types are text, image, image_url, "
+                                  "video, video_url, audio and audio_url.")
+        return out
+    return out if content is None else out.content(_tojson(content))
+
+
+def _qwen4_reasoning(reasoning: Any) -> str:
+    if isinstance(reasoning, str):
+        return reasoning
+    if isinstance(reasoning, (list, tuple)):
+        return "".join(item if isinstance(item, str) else
+                       _shown(item.get("text") or "") if item.get("type") in (None, "text") else _tojson(item)
+                       for item in reasoning)
+    return "" if reasoning is None else _tojson(reasoning)
+
+
+def _qwen4_tool_results_in_call_order(messages: list[dict]) -> list[dict]:
+    """A run of tool results is put in the order of the calls it answers, when every result in the run is text and
+    names a call of the last assistant message; otherwise the run stays as sent."""
+    ordered: list[dict] = []
+    call_ids: list[str] = []
+    run: list[tuple[Optional[int], dict]] = []
+    as_sent = False
+    for message in [*messages, None]:
+        if message is not None and message.get("role") == "tool":
+            content = message.get("content")
+            if isinstance(content, (list, tuple)):
+                as_sent = as_sent or any(not isinstance(part, str) and (not isinstance(part, dict) or part.get("type") != "text")
+                                         for part in content)
+            elif content is not None and not isinstance(content, str):
+                as_sent = True
+            wanted = message.get("tool_call_id")
+            position = next((i for i, call_id in enumerate(call_ids) if wanted is not None and call_id == str(wanted)), None)
+            as_sent = as_sent or position is None
+            run.append((position, message))
+            continue
+        if not as_sent:
+            run.sort(key=lambda item: item[0])
+        ordered += [item[1] for item in run]
+        run, as_sent = [], False
+        if message is not None:
+            if message.get("role") == "assistant":
+                call_ids = [str(call["id"]) for call in message.get("tool_calls") or []
+                            if isinstance(call, dict) and call.get("id") is not None]
+            ordered.append(message)
+    return ordered
+
+
+def qwen4(messages: list[dict], tools: Optional[list[dict]], markers: re.Pattern,
+          enable_thinking: Optional[bool] = None, reasoning_effort: Optional[str] = None) -> list[Part]:
+    """Qwen4 35B-A3B's chat_template.jinja (tests/data/qwen4-35b-a3b-chat_template.jinja), with the generation
+    prompt. `messages` as the template gets them (chatformat._for_template). Not carried over: `preserve_thinking`,
+    which lmk never passes (the template then keeps all earlier thinking)."""
+    if enable_thinking is not None and not isinstance(enable_thinking, bool):
+        raise PromptError(f"Unexpected enable_thinking {enable_thinking}. Expected true, false or none.")
+    if reasoning_effort is not None and reasoning_effort not in _QWEN4_EFFORTS:
+        raise PromptError(f"Unexpected reasoning effort {reasoning_effort}. Supported efforts are xhigh, high, low and off.")
+    if enable_thinking is False:
+        if reasoning_effort not in (None, "off"):
+            raise PromptError(f"Conflicting thinking settings: enable_thinking=false with reasoning_effort={reasoning_effort}.")
+        effort = "off"
+    else:
+        if enable_thinking and reasoning_effort == "off":
+            raise PromptError("Conflicting thinking settings: enable_thinking=true with reasoning_effort=off.")
+        effort = reasoning_effort or "high"
+    p = _Prompt(markers)
+    p.template("<|im_start|>system\nReasoning effort is set to " + effort + ".")
+    if tools:
+        p.template("\n\n" + _QWEN4_TOOLS_HEAD)
+        for tool in tools:
+            if not isinstance(tool, dict):
+                raise PromptError(f"Unexpected tool spec {tool}. Expected a function schema dict.")
+            if not (tool.get("type") == "function" and "function" in tool):
+                tool = {"type": "function", "function": tool["function"] if "function" in tool else tool}
+            p.content(_tojson(tool)).template("\n")
+        p.template(_QWEN4_TOOLS_TAIL)
+    p.template("<|im_end|>\n")
+    for message in _qwen4_tool_results_in_call_order(messages):
+        role = message.get("role")
+        role = "system" if role == "developer" else role
+        if role in ("system", "user"):
+            p.template("<|im_start|>" + role + "\n").extend(_qwen4_content(message.get("content"), markers))
+            p.template("<|im_end|>\n")
+        elif role == "assistant":
+            thinking = ""
+            for key in ("reasoning_content", "reasoning"):
+                if key in message:
+                    thinking = _qwen4_reasoning(message[key]).strip()
+                    break
+            p.template("<|im_start|>assistant\n<think>").content(thinking).template("</think>").extend(_qwen4_content(message.get("content"), markers).trimmed())
+            for call in message.get("tool_calls") or ():
+                fn = call["function"] if isinstance(call.get("function"), dict) else call
+                p.template("<tool_call>\n<function=").content(_shown(fn.get("name", ""))).template(">\n")
+                arguments = fn.get("arguments")
+                if isinstance(arguments, dict):
+                    for key, value in arguments.items():
+                        p.template("<parameter=").content(key if isinstance(key, str) else _tojson(key)).template(">\n")
+                        p.content(value if isinstance(value, str) else _tojson(value)).template("\n</parameter>\n")
+                elif arguments is not None and (not isinstance(arguments, str) or arguments.strip() != ""):
+                    raise PromptError("Unexpected argument types. Expected dict.")
+                p.template("</function>\n</tool_call>")
+            p.template("<|im_end|>\n")
+        elif role == "tool":
+            p.template("<|im_start|>tool\n").extend(_qwen4_content(message.get("content"), markers))
+            p.template("\n<|im_end|>\n")
+        else:
+            raise PromptError(f"Unexpected message role {role}. Supported roles are system, developer, user, assistant and tool.")
+    p.template("<|im_start|>assistant\n<think>" + ("</think>" if effort == "off" else ""))
+    return p.parts
+
+
 Renderer = Callable[..., list[Part]]
 
 # SHA-256 of the template's full text → the renderer written from it (point 2). One entry per template revision.
 RENDERERS: dict[str, Renderer] = {
     # lmstudio-community/Qwen3.8-27B-MLX-4bit / 5bit / 6bit / 8bit, as uploaded 2026-08-14
     "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041": qwen38,
+    # lmstudio-community/Qwen4-35B-A3B-MLX-4bit @6a3a6ed (2026-12-04)
+    "fa5c7fb06ab489f810663114f507c0473460162d89721c3b6b85081a1b65da4f": qwen4,
 }
 
 

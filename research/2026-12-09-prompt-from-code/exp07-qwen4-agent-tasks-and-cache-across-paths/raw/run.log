@@ -1,0 +1,5 @@
+branch e75fdd4 main ed015cd engine d0fd05d Wed Dec  9 21:42:06 PST 2026
+{"time_ms": 1796881344104, "level": "INFO", "event": "LmkPromptRenderer", "msg": "the prompt is built by the model's chat template", "renderer": "template", "templateSha256": "fa5c7fb06ab489f810663114
+{"time_ms": 1796881381938, "level": "INFO", "event": "LmkPromptRenderer", "msg": "the prompt is built by lmk's own code for this template", "renderer": "code", "templateSha256": "fa5c7fb06ab489f810663
+tasks: {"rounds": 5, "t1": 5, "t2": 5, "t3": 5}
+done 21:43:22
