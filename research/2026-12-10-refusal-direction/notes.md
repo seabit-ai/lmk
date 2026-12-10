@@ -35,6 +35,9 @@ strata's vector at scale 1.0 after layers 4–44 on each of the four streams; ex
   (3-bit GGUF build, `…-esp-iq3_s`), same prompts, tool and seeds, effort low: 43 tool calls, 6 answers from
   memory, 1 "no image search tool", 0 refusals. So the 39 of RDP-005 is not the prompt set; whether it is the
   build, the scale, or a difference between strata's code and our reading of its README is open.
+- **RDP-007 — a larger scale hardly helps on this setup.** exp03: refused 39 of 50 at scale 1.0, 35 at 1.5, 34
+  at 2.0; no damage seen at 2.0 (controls 10 of 10, tool calls well-formed). The quality evaluation was not
+  repeated at these scales.
 
 ## Decision log
 - 2026-12-10 — owner: "go look experimental-speed-projection on strata, can we have similar thing in lmk?" The

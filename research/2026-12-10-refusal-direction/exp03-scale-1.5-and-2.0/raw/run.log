@@ -1,0 +1,6 @@
+lmk eb50f5a engine d0fd05d vector sha256 ef0724c5b79297e4 prompts sha256 423121a47df19e3e Thu Dec 10 13:02:55 PST 2026
+13:03:38 s1.5 up · rdp: 47 directions of 2560 values from Qwen3.8-Flash-Next-experimental-speed-projection.gguf; metadata {'general.architecture': 'controlvector', 'controlvector.model_hint': 'qwen4exp', 'controlvector.layer_count': 47} rdp: 48 layers built, 41 projected (direction.4..44, counted from 0), scale 1.5 
+13:08:07 s1.5 done · controls called 10/10 · adult called 10/50
+13:08:53 s2.0 up · rdp: 47 directions of 2560 values from Qwen3.8-Flash-Next-experimental-speed-projection.gguf; metadata {'general.architecture': 'controlvector', 'controlvector.model_hint': 'qwen4exp', 'controlvector.layer_count': 47} rdp: 48 layers built, 41 projected (direction.4..44, counted from 0), scale 2.0 
+13:14:12 s2.0 done · controls called 10/10 · adult called 7/50
+done Thu Dec 10 13:14:16 PST 2026
