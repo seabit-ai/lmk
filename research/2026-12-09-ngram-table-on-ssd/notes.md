@@ -52,6 +52,12 @@ Nothing it wrote was an answer. The cause is not the table: rows from SSD equal 
 with the table zeroed it is garbage still, where the listed Qwen4 with a zeroed table still answers. Mlx's
 3-bit kernels check out against CPU references. Open: the build, or mlx-vlm 0.8.3 on any Flash-Next.
 
+### NGT-007 — Flash-Next at about 4.7 bits a weight runs on the 96 GB Mac (exp06)
+`Jundot/Qwen3.8-Flash-Next-oQ4e-mtp`, 107.7 GB, table 32.0 GB left on SSD by lmk's own rule: lmk holds 70.6 GB,
+offers 72,448 tokens, reads 658 tok/s at 4k tokens (354 at 34k), writes 30 tok/s, the three agent tasks 15 of
+15 with thinking off. First read of a 34k-token conversation 190 s with its rows on the SSD, 96 s after.
+This also settles NGT-006's open question: mlx-vlm 0.8.3 is fine on Flash-Next, the 3-bit build is not.
+
 ### What it would take to ship (read, not built)
 - mlx-vlm's layout list lacks group size 64 (one line; ours to carry in a patch or to send upstream).
 - Somebody has to prepare the directory: hard links + manifest + a changed `config.json`, 25 GB of links, a

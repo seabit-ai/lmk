@@ -27,3 +27,37 @@ exp03 for memory and read times; none for answers.
 
 ## Run
 `./run.sh`
+
+## Result (2026-12-10, lmk 10fdbb3, engine d0fd05d) — it works
+
+| | |
+|---|---|
+| lmk decided for SSD by itself | yes: 29.8 GB of the model stays on SSD |
+| time to load | 41 s |
+| lmk holds after load · after the reads · after the tasks | 70.6 · 72.0 · 70.8 GB |
+| context lmk offers | 72,448 (the engine's fit: baseline 70.58 GiB, 30,768 B/token of KV, 5,120 B/token of inputs) |
+| `lmk bench`: answer | matches the reference |
+| `lmk bench`: cold read, 4,034 tokens (rows from SSD) | 658 tok/s, 6.1 s |
+| `lmk bench`: next step, from the disk cache | 0.07 s |
+| `lmk bench`: decode, prose · code | 29.6 · 31.4 tok/s |
+| read A (34,099 tokens with tools, rows from SSD) | 189.5 s |
+| read B (same rows) | 96.2 s — 354 tok/s |
+| table bytes in memory after load · read A · read B | 0.0 · 9.23 · 9.49 GiB of 29.81 |
+| five answers at temperature 0 | all five are answers; the tools prompt called `shell` with `wc -l README.md` (`raw/answers.json`) |
+| agent tasks, thinking off, the model's sampling | 15 of 15 (`raw/tasks.jsonl` read: tool calls and arguments are the right ones) |
+| memory free on the machine during the run | 17–20% |
+
+Against the expectations:
+1. Held. So mlx-vlm 0.8.3 runs Flash-Next; exp03's garbage belongs to that 3-bit build.
+2. Held: 70.6.
+3. Held, at the low end: 72,448.
+4. Held: 30 tok/s.
+5. First half **failed** on the high side (658 tok/s at 4k, expected 150–400); second half **failed** on the
+   slow side (read B 96 s, expected 45–60). The 34k read runs at about half the speed of the 4k one. I did not
+   look into why (long prompt, rows still arriving — the table's share in memory still grew during read B —
+   or the little memory left).
+6. Held: 93 s.
+7. Held: 15 of 15.
+
+Not measured here: thinking on; more than one request; anything about how good its answers are beyond the
+three tasks; a second long conversation while the first one's rows fill the file cache.
