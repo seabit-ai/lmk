@@ -168,6 +168,9 @@ def _download_model(source, again: str) -> int:
     from lmk.modelfit import why_bytes_do_not_fit
 
     too_big = why_bytes_do_not_fit(total)   # before the download, not after it (2026-12-07)
+    if too_big and source.kind == "name" and TESTED_MODELS[source.value].ngram_table_gb:
+        # the n-gram table is downloaded but can stay on SSD (lmk.ngramtable): what must fit is the rest
+        too_big = why_bytes_do_not_fit(total - int(TESTED_MODELS[source.value].ngram_table_gb * 1e9))
     if too_big:
         return _fail(f"✗ {too_big}\n  Nothing was downloaded.", 3)
     cache = pull.repo_cache_dir(source.repo).parent

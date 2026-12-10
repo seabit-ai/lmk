@@ -66,7 +66,7 @@ def model_choices(names: list[str], mac_gb: int, label: str, states: dict[str, s
                   other_bit_widths: Optional[dict[str, list[str]]] = None) -> str:
     """What `lmk up` asks on its first run and with --choose (design 2026-12-08-model-list): newest on top, the
     recommendation marked on its own row. `states`: name -> downloaded / partly downloaded / not downloaded."""
-    from lmk.models import context_on
+    from lmk.models import context_on, table_on_ssd
 
     width = max(len(n) for n in names)
     ctx = {n: f"{context_on(TESTED_MODELS[n], mac_gb) // 1000:,}k" for n in names}
@@ -77,6 +77,8 @@ def model_choices(names: list[str], mac_gb: int, label: str, states: dict[str, s
         notes = [m.good_for.split(";")[0].replace("`", "")]
         if states.get(name, "not downloaded") != "not downloaded":
             notes.append(states[name])
+        if table_on_ssd(m, mac_gb):
+            notes.append(f"{round(m.ngram_table_gb)} GB of it stays on SSD")
         if name == recommended:
             notes.append(f"recommended for {label}")
         rows.append(f"  {i:>2}  {name:<{width}}   {round(m.size_gb):>2} of {mac_gb} GB   {ctx[name]:>{ctx_width}} context   "

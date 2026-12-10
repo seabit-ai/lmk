@@ -200,3 +200,12 @@ def test_draft_weights_is_refused_where_it_would_be_ignored(tmp_path):
         load_config(write(tmp_path, "model: {repo: org/Some-Model, speculative_decoding: true, draft: dflash2}"))
     with pytest.raises(ConfigError, match="draft_weights must be"):
         load_config(write(tmp_path, "model: {repo: org/Some-Model, draft_weights: 3}"))
+
+
+def test_ngram_table_is_auto_unless_the_config_says_ssd_or_memory(tmp_path):
+    assert load_config(write(tmp_path, "model: {name: qwen4-35b-a3b-4bit}")).model.ngram_table is None
+    assert load_config(write(tmp_path, "model: {name: qwen4-35b-a3b-4bit, ngram_table: auto}")).model.ngram_table is None
+    for value in ("ssd", "memory"):
+        assert load_config(write(tmp_path, f"model: {{name: qwen4-35b-a3b-4bit, ngram_table: {value}}}")).model.ngram_table == value
+    with pytest.raises(ConfigError, match="model.ngram_table must be auto, ssd or memory"):
+        load_config(write(tmp_path, "model: {name: qwen4-35b-a3b-4bit, ngram_table: disk}"))

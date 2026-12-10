@@ -29,6 +29,9 @@ _WHAT = {
     "thinking": "false = answer without thinking — not for agents on Qwen3.8 (it invents facts instead of using tools; see its model page); default: the template's own (on for Qwen, off for Gemma)",
     "context_length": "the longest prompt lmk accepts, in tokens. Default: the model's maximum, lowered if memory is short; `lmk status` shows the value in use. A smaller value does not save memory",
     "draft_tokens": "advanced: tokens the draft guesses per round (default: the draft's own)",
+    "ngram_table": ("Qwen4 / Flash-Next only: their n-gram embedding table is a third of the weights and is read a few rows "
+                    "per token. auto = in memory when the whole model fits this Mac, on SSD when only the rest does; "
+                    "`lmk status` shows which"),
     "cache_dir": "processed prompts kept on disk: a conversation continues in about a second, also after a reboot",
     "max_size": "all models' caches together; when full, what was used longest ago is dropped first",
     "max_parallel": "answered at the same time (README: what it gains, measured)",
@@ -113,6 +116,9 @@ model:
   # thinking: false              # {_WHAT["thinking"]}
   # context_length: 65536        # {_WHAT["context_length"]}
   # draft_tokens: 3              # {_WHAT["draft_tokens"]}
+  # ngram_table: auto            # {_WHAT["ngram_table"]}
+  # ngram_table: ssd             # on SSD on any Mac: less memory held, the first read of new text is slower (the model's page has the numbers)
+  # ngram_table: memory          # in memory on any Mac; lmk refuses to start if the model then does not fit
 
 listen:
   host: {DEFAULT_HOST}

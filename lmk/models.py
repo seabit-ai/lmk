@@ -26,6 +26,7 @@ class MemoryFit:
     rotating_bytes_per_prefill_step_token: int = 0
     full_kv_bytes_per_token_8bit: int = 0   # the probe's number with kv_cache_bits: 8; 0 = not measured
     measured_context_on_96gb: int = 0   # what the engine actually fitted on the M3 Ultra 96 GB, when it was less than the maximum
+    baseline_gib_table_on_ssd: float = 0.0  # the same reading with the n-gram table left on SSD (lmk.ngramtable); 0 = no such table
 
 
 @dataclass(frozen=True)
@@ -51,6 +52,7 @@ class TestedModel:
     drafts: dict = field(default_factory=dict)  # kind -> repo of a draft model for speculative decoding (mtp / dflash2)
     default_draft: Optional[str] = None         # the model page's pick among `drafts`; model.draft in the config overrides
     kv8_tested: bool = False          # passed the listing gate with kv_cache_bits: 8, so the automatic choice may pick 8
+    ngram_table_gb: float = 0.0       # the part of the download that is the n-gram table, which lmk leaves on SSD where the whole does not fit
 
     @property
     def loaded_gib(self) -> float:
@@ -170,18 +172,27 @@ def auto_kv_cache_bits(mac_gb: int, tested: Optional[TestedModel]) -> int:
     return 8
 
 
+def table_on_ssd(m: TestedModel, mac_gb: int) -> bool:
+    """Whether lmk, left to choose (model.ngram_table: auto), keeps this model's n-gram table on SSD on a Mac
+    of this size: the comparison of lmk.ngramtable.on_ssd, from the download size."""
+    if not m.ngram_table_gb or not m.fit.baseline_gib_table_on_ssd:
+        return False
+    return m.size_gb * 1e9 + ENGINE_RESERVE_BYTES > mac_gb * GPU_SHARE_OF_MEMORY * GIB
+
+
 def context_on(m: TestedModel, mac_gb: int, kv_cache_bits: Optional[int] = None) -> int:
     """The context mlx-engine would fit on a Mac with this much memory: its own formula with this
     model's measured coefficients (one small term it does not log is left out; on the 122B this
     gives 168k where the engine fitted 165,888). 0 = does not load. Expected, not measured, except
     on the 96 GB Mac everything was measured on."""
     f = m.fit
-    if not f.baseline_gib:
+    baseline_gib = f.baseline_gib_table_on_ssd if table_on_ssd(m, mac_gb) else f.baseline_gib
+    if not baseline_gib:
         return 0          # coefficients not measured yet: nothing to say
     if mac_gb == 96 and f.measured_context_on_96gb:
         return f.measured_context_on_96gb
     working_set = mac_gb * GPU_SHARE_OF_MEMORY * GIB
-    fixed = f.baseline_gib * GIB + f.rotating_constant_gib * GIB + f.rotating_bytes_per_prefill_step_token * SMALLEST_PREFILL_STEP
+    fixed = baseline_gib * GIB + f.rotating_constant_gib * GIB + f.rotating_bytes_per_prefill_step_token * SMALLEST_PREFILL_STEP
     available = working_set - ENGINE_RESERVE_BYTES - fixed
     if available <= 0:
         return 0
