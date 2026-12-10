@@ -18,6 +18,7 @@ class LoadedModel:
     speculative_decoding: bool = False
     draft_kind: Optional[str] = None   # mtp / dflash2 when a draft is loaded
     draft_weights: Optional[str] = None  # repo / path models: model / official / a repo / a folder (model.draft_weights)
+    ngram_table_on_ssd_bytes: int = 0   # the part of the weights lmk left on SSD (lmk.ngramtable); 0 = all loaded
 
 
 @dataclass
@@ -120,7 +121,10 @@ class MlxEngine:
                  repo: Optional[str] = None, revision: Optional[str] = None, max_parallel: int = 2,
                  template_kwargs: Optional[dict] = None, kv_cache_bits: int = 16,
                  draft_path: Optional[Path] = None, draft_kind: Optional[str] = None, draft_weights: Optional[str] = None,
-                 draft_tokens: Optional[int] = None):
+                 draft_tokens: Optional[int] = None, ngram_table_view: Optional[Path] = None,
+                 ngram_table_on_ssd_bytes: int = 0):
+        """`ngram_table_view`: where to build the directory the model is loaded from when its n-gram table
+        stays on SSD (ngram_table_on_ssd_bytes > 0). The cache identity and everything else read `model_path`."""
         from mlx_engine.generate import get_runtime_load_info, load_draft_model, load_model  # heavy import, kept out of module scope
 
         if not model_path.exists():
@@ -140,7 +144,11 @@ class MlxEngine:
                                       kv_cache_bits=kv_cache_bits)
         # lmk's own queue enforces max_parallel where people can see who waits and why;
         # the engine gets the same number as a backstop
-        self._kit = load_model(model_path, max_kv_size=requested, max_seq_nums=max_parallel,
+        load_from = model_path
+        if ngram_table_on_ssd_bytes and ngram_table_view is not None:
+            from lmk import ngramtable
+            load_from = ngramtable.make_view(model_path, ngram_table_view)
+        self._kit = load_model(load_from, max_kv_size=requested, max_seq_nums=max_parallel,
                                kv_bits=None if kv_cache_bits == 16 else kv_cache_bits)
         self._draft_tokens = draft_tokens
         if draft_path is not None:
@@ -150,7 +158,8 @@ class MlxEngine:
                                   requested_context_length=requested, kv_cache_bits=kv_cache_bits,
                                   speculative_decoding=draft_path is not None,
                                   draft_kind=draft_kind if draft_path is not None else None,
-                                  draft_weights=draft_weights if draft_path is not None else None)
+                                  draft_weights=draft_weights if draft_path is not None else None,
+                                  ngram_table_on_ssd_bytes=ngram_table_on_ssd_bytes if load_from != model_path else 0)
         self._format = TemplateChatFormat(self._kit.tokenizer, template_kwargs)
         self._thinking = bool((template_kwargs or {}).get("enable_thinking", self._format.dialect.thinking_default))
         self._effort = (template_kwargs or {}).get("reasoning_effort")

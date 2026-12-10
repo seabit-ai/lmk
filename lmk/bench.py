@@ -218,6 +218,8 @@ def settings_note(model: dict) -> str:
         parts.append(f"KV cache {model['kv_cache_bits']}-bit")
     if model.get("speculative_decoding"):
         parts.append("speculative decoding")
+    if model.get("ngram_table_on_ssd_bytes"):
+        parts.append("n-gram table on SSD")
     return f" ({', '.join(parts)})" if parts else ""
 
 

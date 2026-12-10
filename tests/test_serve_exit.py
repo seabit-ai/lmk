@@ -15,7 +15,7 @@ def test_a_missing_model_runtime_ends_in_a_clean_exit_that_says_to_reinstall(tmp
     monkeypatch.setenv("LMK_HOME", str(home))
     (home / "config.yaml").write_text(f"model: {{path: {tmp_path}}}\n")
     monkeypatch.setattr(serve, "resolve_model", lambda source: ResolvedModel(path=tmp_path, revision=None))
-    monkeypatch.setattr(modelfit, "why_it_does_not_fit", lambda path: None)
+    monkeypatch.setattr(modelfit, "why_it_does_not_fit", lambda path, **_: None)
     monkeypatch.setattr(engine, "runtime_import_error", lambda: "No module named 'mlx_engine'")
     assert serve.serve() == serve.EXIT_WILL_NOT_FIX_ITSELF
     events = [json.loads(l) for l in capsys.readouterr().err.splitlines() if l.startswith("{")]
@@ -35,7 +35,7 @@ def _repo_model_with_speculative(tmp_path, monkeypatch, extra=""):
     monkeypatch.setenv("LMK_HOME", str(home))
     (home / "config.yaml").write_text(f"model: {{repo: org/Some-Model, speculative_decoding: true{extra}}}\n")
     monkeypatch.setattr(serve, "resolve_model", lambda source: ResolvedModel(path=model, revision="r1"))
-    monkeypatch.setattr(modelfit, "why_it_does_not_fit", lambda path: None)
+    monkeypatch.setattr(modelfit, "why_it_does_not_fit", lambda path, **_: None)
     return model
 
 

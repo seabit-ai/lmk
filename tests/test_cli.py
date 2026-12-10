@@ -264,7 +264,7 @@ def starting(home, tmp_path, monkeypatch):
 
     home.mkdir(parents=True)
     (home / "config.yaml").write_text(f"model: {{path: {tmp_path}}}\n")
-    monkeypatch.setattr(modelfit, "why_it_does_not_fit", lambda path: None)
+    monkeypatch.setattr(modelfit, "why_it_does_not_fit", lambda path, **_: None)
     monkeypatch.setattr(modelfit, "weights_bytes", lambda path: 16 * 1024**3)
     monkeypatch.setattr(service, "start", lambda *a: None)
     monkeypatch.setattr(cli, "_smoke", lambda cfg: None)

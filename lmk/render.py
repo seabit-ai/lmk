@@ -226,6 +226,10 @@ def status_block(status: dict, url: str) -> str:
     if memory:
         lines.append(f"  memory     pressure: {memory['pressure']} · {memory['free_percent']}% of "
                      f"{human_bytes(memory['total_bytes'])} free · lmk holds {human_bytes(memory['lmk_gpu_bytes'])}")
+        on_ssd = model.get("ngram_table_on_ssd_bytes")
+        if on_ssd:
+            why = "automatic: the whole model does not fit this Mac" if model.get("ngram_table_auto") else "set in config"
+            lines[-1] += f" · {human_bytes(on_ssd)} of the model stays on SSD (its n-gram table; {why})"
     cache, totals = status.get("cache"), status.get("totals") or {}
     if cache:
         # cache.max_size is one limit for every model's records: the first pair is the whole directory,

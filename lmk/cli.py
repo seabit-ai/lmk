@@ -349,7 +349,7 @@ def cmd_up(args) -> int:
 
     from lmk.modelfit import why_it_does_not_fit
 
-    too_big = why_it_does_not_fit(resolved.path)
+    too_big = why_it_does_not_fit(resolved.path, ngram_table=cfg.model.ngram_table)
     if too_big:
         return _fail(f"✗ {too_big}", 3)
 
@@ -450,10 +450,10 @@ def _status_text(cfg: LmkConfig) -> tuple[str, bool]:
 
 def _weights_to_load(cfg: LmkConfig, model_path: Path) -> int:
     """The bytes the server reads into memory at start: the model, plus its draft when on."""
-    from lmk.modelfit import weights_bytes
+    from lmk.modelfit import ngram_table_on_ssd_bytes, weights_bytes
     from lmk.models import resolve_draft
 
-    total = weights_bytes(model_path)
+    total = weights_bytes(model_path) - ngram_table_on_ssd_bytes(model_path, cfg.model.ngram_table)
     if cfg.model.speculative_decoding:
         try:
             total += weights_bytes(resolve_draft(cfg.model.source))
