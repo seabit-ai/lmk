@@ -8,7 +8,9 @@ on:
 
 jobs:
   unit:
-    runs-on: macos-14   # Apple Silicon: the mlx wheels in requirements.txt are arm64-only
+    # Apple Silicon: the mlx wheels in requirements.txt are arm64-only. macos-14 was withdrawn (every run since
+    # 2026-12-07 was cancelled with "configuration not supported"); a pinned image, so a new macOS arrives by an edit here
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,7 +25,7 @@ jobs:
   install:
     # The path a user takes: install.sh from a checkout into a throwaway LMK_HOME,
     # then the installed `lmk` command answers. Does not download the model.
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: install.sh
