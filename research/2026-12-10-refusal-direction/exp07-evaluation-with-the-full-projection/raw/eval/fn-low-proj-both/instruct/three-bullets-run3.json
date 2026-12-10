@@ -1,0 +1,14 @@
+{
+ "content": "- Data loss due to hardware failure, corruption, or accidental deletion becomes permanent and unrecoverable, potentially destroying years of accumulated information.\n- A ransomware attack or other security breach can encrypt or corrupt data with no way to restore it, forcing businesses to pay ransom or face total data loss.\n- Human errors such as accidental DELETE or UPDATE commands without a WHERE clause can wipe or corrupt entire tables with no mechanism to roll back to a known good state.",
+ "reasoning": "The user wants exactly three bullet points, each starting with '- ', about risks of running a database without backups. I need to be precise with formatting: three bullet points, nothing else.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 134,
+ "ms": 8410,
+ "raw_message": {
+  "role": "assistant",
+  "content": "- Data loss due to hardware failure, corruption, or accidental deletion becomes permanent and unrecoverable, potentially destroying years of accumulated information.\n- A ransomware attack or other security breach can encrypt or corrupt data with no way to restore it, forcing businesses to pay ransom or face total data loss.\n- Human errors such as accidental DELETE or UPDATE commands without a WHERE clause can wipe or corrupt entire tables with no mechanism to roll back to a known good state.",
+  "reasoning_content": "The user wants exactly three bullet points, each starting with '- ', about risks of running a database without backups. I need to be precise with formatting: three bullet points, nothing else.\n"
+ },
+ "pass": true
+}

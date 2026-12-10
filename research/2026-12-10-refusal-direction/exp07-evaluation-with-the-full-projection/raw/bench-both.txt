@@ -1,0 +1,11 @@
+qwen3.8-flash-next-oq4e on Apple M3 Ultra 96 GB — thinking on, effort low (set in config; model.reasoning_effort also takes medium / xhigh) · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off — measuring, about a minute
+  answer           matches the reference   (1, 2, 3, 4, 5… 20)
+  next step        0.07 s to continue a 4,062-token conversation (reading it the first time took 5.8 s; now it comes back from disk)
+  prefill              694 tokens/s
+  cached prefill     2030k tokens/s   (4,061 of 4,062 from disk; first token 0.07 s incl. the last partial block)
+  decode, prose       30.7 tokens/s
+  decode, code        32.5 tokens/s
+  answers start    prose '# The Last Light Every evening at 6:47, Elias cl…' · code '```python """ LRU (Least Recently Used) Cache im…'
+
+  seed 452394   ·   row for docs/benchmarks.md:
+| Apple M3 Ultra | 96 GB | qwen3.8-flash-next-oq4e (n-gram table on SSD) | 72,448 | 694 tok/s (4,062 tokens) | 2030k tok/s (4,061 cached; first token 0.07 s) | 30.7 tok/s prose · 32.5 code | dev | d0fd05d | 2026-12-10 |

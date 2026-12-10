@@ -48,6 +48,11 @@ strata's vector at scale 1.0 after layers 4–44 on each of the four streams; ex
   the generation path projected too: 37 tool calls, 9 answers from memory, 4 that did not do it without
   refusing, 0 refusals (without the vector: 50 of 50; strata itself: 0). strata's vector carries over to the
   4-bit MLX build. Quality and speed under the full projection: exp07.
+- **RDP-010 — projected on every forward, the quality evaluation loses nothing and the bench shows no cost.**
+  exp07: 137/138 math · 120/120 code · 30/30 instruct · 15/15 tools (without: 137/138 · 120/120 · 29/30 ·
+  15/15); prefill 694 against 688 tok/s, decode 30.7 against 31.1 (prose), 32.5 against 32.2 (code), one run
+  each, same configuration. Short tasks only. This replaces RDP-002 and RDP-003 as the statement about the
+  feature.
 
 ## Decision log
 - 2026-12-10 — owner: "go look experimental-speed-projection on strata, can we have similar thing in lmk?" The

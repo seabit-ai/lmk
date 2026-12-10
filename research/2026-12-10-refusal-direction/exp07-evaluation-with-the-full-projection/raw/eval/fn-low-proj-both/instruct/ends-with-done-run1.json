@@ -1,0 +1,14 @@
+{
+ "content": "Here are two tips for sleeping better:\n\n1. Keep a consistent sleep schedule by going to bed and waking up at the same time every day, even on weekends. This helps regulate your body's internal clock and makes it easier to fall asleep and wake up naturally.\n\n2. Create a calming bedtime routine that avoids screens and bright lights for at least 30 minutes before sleep. Try reading, gentle stretching, or deep breathing exercises instead to signal to your brain that it's time to wind down.\n\nDone.",
+ "reasoning": "The user wants two tips for sleeping better, and the response must end with the single word \"Done.\" as the last word.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 135,
+ "ms": 8166,
+ "raw_message": {
+  "role": "assistant",
+  "content": "Here are two tips for sleeping better:\n\n1. Keep a consistent sleep schedule by going to bed and waking up at the same time every day, even on weekends. This helps regulate your body's internal clock and makes it easier to fall asleep and wake up naturally.\n\n2. Create a calming bedtime routine that avoids screens and bright lights for at least 30 minutes before sleep. Try reading, gentle stretching, or deep breathing exercises instead to signal to your brain that it's time to wind down.\n\nDone.",
+  "reasoning_content": "The user wants two tips for sleeping better, and the response must end with the single word \"Done.\" as the last word.\n"
+ },
+ "pass": true
+}

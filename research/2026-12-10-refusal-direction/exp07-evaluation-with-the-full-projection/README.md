@@ -24,3 +24,26 @@ exp01 part 2 found nothing lost and no cost in speed, but its wrapper projected 
 
 ## Run
 `./run.sh <private folder> <vector.gguf>`
+
+## Result (2026-12-10 13:23–14:25, lmk d0ada9a, engine d0fd05d)
+
+The server's log shows the projection on both paths (first projected read (1, 46, 10240), first projected
+generated token (1, 1, 10240)).
+
+| | math | math, the 4 disputed items left out | code | instruct | tools | median tokens / s per answer |
+|---|---|---|---|---|---|---|
+| without the vector (this morning's `fn-low`) | 140/150 | 137/138 | 120/120 | 29/30 | 15/15 | 321 / 18 |
+| projection on every forward | 139/150 | 137/138 | 120/120 | 30/30 | 15/15 | 319 / 19 |
+
+No answer ran out of tokens, no code block left unclosed. Ten of the eleven failures are the four disputed
+items; the eleventh is `gsm8k-505`, once — the item missed once without the vector too.
+
+| `lmk bench`, effort low, same wrapper | prefill (4k tokens) | decode, prose | decode, code |
+|---|---|---|---|
+| without the vector (`raw/bench-off.txt`) | 688 tok/s | 31.1 | 32.2 |
+| with it (`raw/bench-both.txt`) | 694 tok/s | 30.7 | 32.5 |
+
+Against the expectations: all three held (scores inside the ranges, nothing broke; decode 99% and 101% of
+without; prefill +0.9%). One bench run each: differences of this size are not shown to be differences.
+**Not covered**: 105 short tasks, each a few hundred tokens — no long agent session, no long tool loop, no
+images; one scale; one request at a time; speculative decoding off; one model.

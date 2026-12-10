@@ -1,0 +1,6 @@
+lmk d0ada9a engine d0fd05d vector sha256 ef0724c5b79297e4 Thu Dec 10 13:23:24 PST 2026
+13:24:47 bench without the vector exit 0
+13:25:32 up · rdp: 48 layers built, 41 projected (direction.4..44, counted from 0), scale 1.0
+13:26:11 bench exit 0
+14:25:05 eval done: 304 pass / 11 fail
+done Thu Dec 10 14:25:07 PST 2026
