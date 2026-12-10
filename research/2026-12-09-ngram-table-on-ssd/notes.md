@@ -22,5 +22,26 @@ So two things stand between the listed model and a table on SSD: nobody prepares
 preparation does not accept this build's group size. Whether adding group size 64 to that list is enough is
 what exp01 tries.
 
+### NGT-002 — on Qwen4 it works, and costs nothing while the rows are in the file cache (exp01)
+M3 Ultra 96 GB, Qwen4 35B-A3B 4-bit, thinking off, no draft model. With the directory prepared (and group size
+64 added to mlx-vlm's list in the process), lmk holds 19.6 GB after load instead of 30.3 GB. Cold read 1,488
+against 1,424 tok/s at 4k tokens and 25.6 against 25.9 s at 34k; decode 68.8 against 69.1 tok/s; five answers at
+temperature 0 are the same text. One run each. The weight files were in the operating system's file cache.
+
+### NGT-003 — the first time rows come from the SSD, a long read takes 2.7 times as long (exp02)
+Same setup, weight files copied so that they had never been in the file cache (checked with `mincore`: 0.0% of
+the table before the read). The 34k-token read took 68.0 s; the same rows again, 25.8 s. That is 1.25 ms a
+token the first time. After the read 5.6 GiB of the table's 10.7 GiB sat in the file cache: rows are 144 bytes
+but arrive as 16 KB pages. So the memory the table leaves is not all free on a machine that reads a lot — the
+file cache takes part of it back, though the system can drop those pages when it needs to.
+Not measured: a Mac with no room for that file cache; decode with cold rows; fetching rows in parallel.
+
+### What it would take to ship (read, not built)
+- mlx-vlm's layout list lacks group size 64 (one line; ours to carry in a patch or to send upstream).
+- Somebody has to prepare the directory: hard links + manifest + a changed `config.json`, 25 GB of links, a
+  second or two. The preparation leaves out `tokenizer-compat/`, which Qwen4's tokenizer needs.
+- The prepared directory's `config.json` differs from the downloaded one; lmk's cache identity and model id
+  were not looked at for this.
+
 ## Decision log
 - 2026-12-09 — owner: "y, run it on Qwen4". Flash-Next is not touched; tiering the experts is not attempted.
