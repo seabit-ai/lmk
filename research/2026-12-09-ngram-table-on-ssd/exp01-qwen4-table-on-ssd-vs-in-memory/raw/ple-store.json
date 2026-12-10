@@ -1,0 +1,3983 @@
+{
+  "version": 2,
+  "source_root": "../../huggingface/hub/models--lmstudio-community--Qwen4-35B-A3B-MLX-4bit/snapshots/6a3a6ed7b4200b658fb10b690d869272e93cb598",
+  "layout": "safetensors_ranges",
+  "row_width": 128,
+  "row_count": 160003584,
+  "quantization": {
+    "bits": 4,
+    "group_size": 64,
+    "mode": "affine"
+  },
+  "cache_rows": 0,
+  "shards": [
+    {
+      "row_start": 0,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 3843135041,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 2274412249,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 929547049,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 1250028,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 3923136833,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4083140417,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 242589273,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 2500056,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4088140529,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4168142321,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4173142433,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 3750084,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1770544425,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4178142545,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 738915113,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 5000112,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1411186473,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4183142657,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 2233481113,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 6250140,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 3124070665,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1070273145,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4188142769,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 7500168,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 2301928745,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 2423495289,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 2163605049,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 8750196,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4193142881,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4273144673,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1491188265,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 10000224,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4278144785,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4358146577,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4363146689,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 11250252,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4368146801,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4448150897,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4453151009,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 12500280,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 962464377,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4466539729,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4474196353,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 13750308,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4479196465,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4575090737,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 2488149369,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 15000336,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4580090849,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 3026106025,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 3527543609,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 16250364,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1508759001,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4660094945,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4665097361,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 17500392,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 316331049,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1096763417,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1106772857,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 18750420,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4670097473,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 2410003657,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 3356597833,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 20000448,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4752753473,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1755620985,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 3031106137,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 21250476,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1850548521,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4832763873,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 228564745,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 22500504,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4837763985,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4917767825,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4922776545,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 23750532,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 658913321,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 3673519401,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 2146029705,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 25000560,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 2941285033,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1140286665,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1943654441,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 26250588,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 561027881,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 2483149257,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 906658681,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 27500616,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 826654585,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 2269405225,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4927776657,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 28750644,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4003138625,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1977596537,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 3838134929,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 30000672,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 4932778817,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 939561097,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 2001606441,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 31250700,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 3044068873,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 5012780609,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 5017780721,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 32500728,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 5022780833,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 193063769,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 5102782625,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 33750756,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 2534222889,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 5107782737,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 5112785153,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 35000784,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 5117785265,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 5197787057,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 2006606553,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 36250812,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 5202787169,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1318221945,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 5282788961,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 37500840,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 743915225,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1696916457,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 934549465,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 38750868,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 5287791377,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1609733241,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1101768137,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 40000896,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 105072313,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 2228481001,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 100072201,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 41250924,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 2022269833,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 95072089,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 90071977,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 42500952,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1323222057,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 1083762729,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 85071865,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 43750980,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 5070073,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00001-of-00007.safetensors",
+        "offset": 69961,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2110075532,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 45001008,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2295079676,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2210077772,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2115075644,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 46251036,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2565085724,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1975072508,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2105075420,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 47501064,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3550107788,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3195099836,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2070074636,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 48751092,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1505061980,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1980072620,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1870070156,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 50001120,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 5040141164,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1760067692,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3540107564,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 51251148,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1990072844,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2735089532,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3280101740,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 52501176,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2910093452,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3005095580,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2820091436,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 53751204,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3015095804,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3180099500,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2480083820,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 55001232,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4860137132,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2375081468,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2125075868,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 56251260,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2650087628,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1865070044,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1500061868,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 57501288,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3630109580,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1860069932,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1855069820,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 58751316,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3100097708,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3805113500,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1765067804,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 60001344,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1670065676,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4165121564,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1475061308,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 61251372,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1585063772,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1300057388,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2475083708,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 62501400,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1895070716,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1880070380,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1495061756,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 63751428,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2380081580,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1755067580,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1465061084,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 65001456,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1385059292,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1290057164,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2085074972,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 66251484,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1210055372,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4525129628,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1480061420,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 67501512,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1050051788,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2095075196,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4945139036,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 68751540,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 890048204,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3185099612,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2990095244,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 70001568,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1770067916,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4075119548,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3190099724,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 71251596,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3200099948,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2080074860,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3285101852,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 72501624,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2130075980,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1470061196,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3450105548,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 73751652,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1130053580,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3455105660,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2995095356,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 75001680,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3460105772,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3000095468,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3710111372,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 76251708,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3720111596,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3800113388,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2825091548,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 77501736,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4530129740,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3810113612,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3820113836,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 78751764,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3990117644,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3815113724,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2460083372,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 80001792,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2215077884,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2120075756,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1850069708,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 81251820,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4080119660,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4160121452,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4170121676,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 82501848,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4265123804,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4350125708,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4610131532,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 83751876,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4365126044,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4615131644,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1875070268,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 85001904,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2485083932,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3545107676,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2645087516,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 86251932,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4700133548,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4360125932,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 5120142956,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 87501960,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4780135340,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3095097596,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4940138924,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 88751988,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2830091660,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2465083484,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4175121788,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 90002016,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4950139148,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2730089420,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4070119436,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 91252044,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3290101964,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2100075308,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3715111484,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 92502072,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4620131756,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 5030140940,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 5035141052,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 93752100,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 5125143068,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 5205144860,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3985117532,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 95002128,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4445127836,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 5210144972,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 5305147100,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 96252156,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3370103756,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4345125596,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 5310147212,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 97502184,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 810046412,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 805046300,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 800046188,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 98752212,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3905115740,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 5300146988,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 795046076,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 100002240,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 715044284,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1490061644,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 710044172,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 101252268,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 630042380,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 625042268,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1890070604,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 102502296,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1305057500,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 620042156,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 615042044,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 103752324,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 535040252,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1985072732,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2075074748,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 105002352,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 455038460,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4355125820,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 450038348,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 106252380,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 370036556,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 5295146876,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1485061532,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 107502408,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2740089644,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1295057276,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4260123692,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 108752436,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 970049996,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 365036444,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1885070492,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 110002464,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3825113948,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 3010095692,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 360036332,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 111252492,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 4180121900,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 355036220,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 350036108,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 112502520,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 5215145084,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1665065564,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 345035996,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 113752548,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 265034204,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 260034092,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 255033980,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 115002576,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 175032188,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 170032076,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 1750067468,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 116252604,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 90030284,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 85030172,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2090075084,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 117502632,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 5028380,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 28268,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00002-of-00007.safetensors",
+        "offset": 2470083596,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 118752660,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2797604357,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2877606149,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3465986181,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 120002688,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 5260831173,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2883261621,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2987979525,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 121252716,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2599475349,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 4473105989,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 4666651349,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 122502744,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 5003808133,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 5341015237,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3082981653,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 123752772,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1293564997,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3660987765,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3460461781,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 125002800,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2346866037,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2576086405,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2571086293,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 126252828,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 4060883429,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2431868453,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1799283445,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 127502856,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3295084245,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1196711477,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2581086517,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 128752884,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2907977669,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2697898741,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2251010917,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 130002912,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2170992741,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2256043797,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3088051397,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 131252940,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3118015941,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3283576693,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3198574789,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 132502968,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1477088661,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3108015717,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3290018597,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 133752996,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3375626709,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3113015829,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3470986293,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 135003024,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3475986405,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3560988309,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 4483257205,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 136253052,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2997979749,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1996516037,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2707158693,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 137503080,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3900355301,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3566021253,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 4318554773,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 138753108,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2712421973,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3665987877,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2426868341,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 140003136,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 4843114117,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3077981541,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1804283557,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 141253164,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 4140901605,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 4309359333,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2792604245,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 142503192,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3980357093,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2161798261,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3895338805,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 143753220,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 4923183749,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1990467349,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2341340613,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 145003248,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2081796469,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1814283781,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1985450853,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 146253276,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1824365925,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1809283669,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2586086629,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 147503304,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1719281653,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1714265157,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3890338693,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 148753332,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2261338821,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2897715301,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1700876437,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 150003360,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1904367717,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2992979637,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1458634293,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 151253388,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3810336901,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2692898629,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1373632325,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 152503416,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 4220903397,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1191711365,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2902715413,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 153753444,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1378632501,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2687865749,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1288564885,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 155003472,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3203574901,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1472023013,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 4650739493,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 156253500,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 2001794677,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1283564773,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3555988197,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 157503528,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1202514405,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1186711189,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3670987989,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    },
+    {
+      "row_start": 158753556,
+      "row_count": 1250028,
+      "weight": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3571546677,
+        "dtype": "U32",
+        "shape": [
+          1250028,
+          16
+        ]
+      },
+      "scales": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 3102491317,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      },
+      "biases": {
+        "file": "model-00003-of-00007.safetensors",
+        "offset": 1819300277,
+        "dtype": "BF16",
+        "shape": [
+          1250028,
+          2
+        ]
+      }
+    }
+  ]
+}

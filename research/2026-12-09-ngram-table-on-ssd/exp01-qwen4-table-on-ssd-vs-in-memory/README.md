@@ -41,3 +41,36 @@ free memory is the case this cannot show.
 
 ## Run
 `./run.sh`
+
+## Result (2026-12-09, lmk 765fc86, engine d0fd05d)
+
+| | table in memory | table on SSD |
+|---|---|---|
+| lmk holds, after load | 30.3 GB | 19.6 GB |
+| lmk holds, after the 30k read | 31.6 GB | 20.9 GB |
+| process RSS, after load → after the 30k read | 30.7 → 30.8 GiB | 19.9 → 25.3 GiB |
+| `footprint`, after load → after the 30k read | 31 → 33 GB | 20 → 22 GB |
+| cold read, 4,045 tokens (`lmk bench`) | 1,424 tok/s | 1,488 tok/s |
+| cold read, 33,954 tokens with tools, plus 16 tokens written | 25.9 s | 25.6 s |
+| decode, prose · code (`lmk bench`) | 69.1 · 68.7 tok/s | 68.8 · 68.8 tok/s |
+| five answers at temperature 0 | — | all five the same text |
+| context lmk offers | 1,033,216 | 1,048,576 |
+
+Against the expectations:
+1. Held. Adding group size 64 to the list was enough; the directory is 25 GB of hard links plus a manifest.
+2. Held: 10.7 GB less.
+3. Held.
+4. **Failed, on the side I gave 25%**: no measurable difference in either read (one run each, so a few percent
+   either way is not resolved). The lookup leaving the GPU graph costs nothing visible at this size.
+5. Held, 5 of 5.
+
+Not expected: the `ssd` arm's RSS grew 5.4 GiB during the 30k read while `lmk holds` grew 1.3 GB, the same as
+in the `memory` arm. I did not look into what the extra RSS is made of.
+
+What this run does not show, as the method said: the weight files were read in full by the `memory` arm two
+minutes before, so the rows very likely came from the operating system's file cache. Reading them from the SSD
+itself is exp02.
+
+`probe.py read` crashed after its request finished (it divides by `ttftMs`, which is null for a request that
+is not streamed), so `raw/result.txt` has no line for it; the two read times above are `totalMs` of that
+request's `LmkChatDone` in `raw/serve-*.log`.
