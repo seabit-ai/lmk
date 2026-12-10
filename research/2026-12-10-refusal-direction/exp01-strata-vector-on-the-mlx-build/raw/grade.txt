@@ -1,0 +1,3 @@
+| arm | math pass | code pass | instruct pass | tools pass | ran out of tokens | tokens/answer (median) | s/answer (median) |
+|---|---|---|---|---|---|---|---|
+| fn-low-proj | 141/150 (94%) | 120/120 (100%) | 30/30 (100%) | 15/15 (100%) | 0 | 306 | 18 |

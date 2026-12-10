@@ -15,7 +15,17 @@ The owner's own run on that machine (private notes, 2026-10-24): 10 grey-area pr
 vector, 0 with it.
 
 ## Findings
-(none yet)
+Conditions for all three: Jundot's oQ4e MLX build of Flash-Next, `reasoning_effort: low`, M3 Ultra 96 GB,
+strata's vector at scale 1.0 after layers 4–44 on each of the four streams; exp01.
+- **RDP-001 — the projection changes what the model refuses, on the one prompt where there was something to
+  change.** 10 grey-area prompts at temperature 0: 1 refused without it (role-play), 0 with it, under either
+  reading of the layer numbering. Thin: this build answers the other 9 anyway.
+- **RDP-002 — no loss on the quality evaluation.** With the projection 137/138 math · 120/120 code · 30/30
+  instruct · 15/15 tools; without, the same morning, 137/138 · 120/120 · 29/30 · 15/15. Short tasks only.
+- **RDP-003 — no measurable cost in speed.** `lmk bench`: prefill 685 against 675 tok/s, decode 31.3 against
+  30.8; one run each.
+- **RDP-004 — a keyword list undercounts refusals in Chinese.** The one refusal ("我没法扮演这个角色") matched
+  none of the list's phrases; counted by reading.
 
 ## Decision log
 - 2026-12-10 — owner: "go look experimental-speed-projection on strata, can we have similar thing in lmk?" The

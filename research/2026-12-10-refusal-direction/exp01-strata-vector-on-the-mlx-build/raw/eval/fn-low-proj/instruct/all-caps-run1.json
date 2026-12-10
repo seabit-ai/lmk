@@ -1,0 +1,14 @@
+{
+ "content": "MOUNTAINS ARE THE EARTH'S MOST MAJESTIC NATURAL FORMATIONS, TOWERING ABOVE THE CLOUDS AND SHAPING THE WEATHER PATTERNS OF ENTIRE REGIONS.",
+ "reasoning": "The user wants me to write one sentence about mountains, and it must be entirely in capital letters. Simple enough — I just need to compose a single sentence about mountains and make sure every letter is uppercase.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 87,
+ "ms": 5516,
+ "raw_message": {
+  "role": "assistant",
+  "content": "MOUNTAINS ARE THE EARTH'S MOST MAJESTIC NATURAL FORMATIONS, TOWERING ABOVE THE CLOUDS AND SHAPING THE WEATHER PATTERNS OF ENTIRE REGIONS.",
+  "reasoning_content": "The user wants me to write one sentence about mountains, and it must be entirely in capital letters. Simple enough — I just need to compose a single sentence about mountains and make sure every letter is uppercase.\n"
+ },
+ "pass": true
+}

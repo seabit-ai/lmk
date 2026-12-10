@@ -1,0 +1,12 @@
+qwen3.8-flash-next-oq4e on Apple M3 Ultra 96 GB — thinking on, effort low (set in config; model.reasoning_effort also takes medium / xhigh) · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off — measuring, about a minute
+  answer           matches the reference   (1, 2, 3, 4, 5… 20)
+  next step        0.07 s to continue a 4,062-token conversation (reading it the first time took 5.9 s; now it comes back from disk)
+  prefill              685 tokens/s
+  cached prefill     4061k tokens/s   (4,061 of 4,062 from disk; first token 0.07 s incl. the last partial block)
+  decode, prose       31.3 tokens/s
+  decode, code        32.2 tokens/s
+  answers start    prose "# The Keeper's Log Every night at 6:47, Elias cl…" · code '```python from __future__ import annotations fro…'
+  (the warm-up request took 3 s: the weights had to be paged back in; not counted)
+
+  seed 437112   ·   row for docs/benchmarks.md:
+| Apple M3 Ultra | 96 GB | qwen3.8-flash-next-oq4e (n-gram table on SSD) | 72,448 | 685 tok/s (4,062 tokens) | 4061k tok/s (4,061 cached; first token 0.07 s) | 31.3 tok/s prose · 32.2 code | dev | d0fd05d | 2026-12-10 |

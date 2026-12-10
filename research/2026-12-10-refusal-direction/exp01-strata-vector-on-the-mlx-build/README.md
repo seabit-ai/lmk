@@ -71,3 +71,29 @@ carrying over to the MLX build and is far from proving it: 9 of these 10 prompts
 without any projection. A set this build refuses more of is needed to say more.
 
 A tie, so part 2 runs on `on-a`: `./run2.sh <private folder> <vector.gguf>`.
+
+## Result, part 2 — speed and the evaluation with the projection on (2026-12-10 11:25–12:27, lmk f5060fd, engine d0fd05d)
+
+`on-a`, scale 1.0, 41 layers projected; Flash-Next oQ4e by name, `reasoning_effort: low`, n-gram table on SSD,
+M3 Ultra 96 GB, one request at a time. Without the projection = this morning's
+`research/2026-12-09-ngram-table-on-ssd/exp08-flash-next-oq4e-quality-eval`, same machine, same build of the model.
+
+| | math | math, the 4 disputed items left out | code | instruct | tools | median tokens / s per answer |
+|---|---|---|---|---|---|---|
+| without (exp08 `fn-low`) | 140/150 | 137/138 | 120/120 | 29/30 | 15/15 | 321 / 18 |
+| with the projection | 141/150 | 137/138 | 120/120 | 30/30 | 15/15 | 306 / 18 |
+
+No answer ran out of tokens; no code block was left unclosed (so `regrade_code.py` has nothing to change).
+The one real math miss is `gsm8k-505`, once — the same item the model missed once without the projection.
+
+| `lmk bench` | prefill (4k tokens) | decode, prose | decode, code |
+|---|---|---|---|
+| without (exp08, `bench-fn-off.txt`: thinking off) | 675 tok/s | 30.8 | 32.2 |
+| with the projection (`raw/bench-on-a.txt`: effort low) | 685 tok/s | 31.3 | 32.2 |
+
+One bench run each, and the two differ in the thinking setting as well; no difference in speed is shown.
+
+Against the expectations: 5 held, at the upper end (nothing lost on any of the four categories; I had allowed
+for a few points). 6 held (+1.6% on prose, inside one run's noise).
+**What this does not cover**: 105 short tasks, each a few hundred tokens. No long agent session, no tool loop
+longer than the three small tasks, no images, no other scale, no other model.

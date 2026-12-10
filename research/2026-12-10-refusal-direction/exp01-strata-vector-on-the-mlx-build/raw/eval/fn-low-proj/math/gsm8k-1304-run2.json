@@ -1,0 +1,16 @@
+{
+ "content": "**Step 1: Find Butler High School's enrollment.**\n\nButler enrolls 3/4 as many students as Norman.\n\nButler = 3/4 × 4000 = 3000 students\n\n**Step 2: Find the difference.**\n\nDifference = 4000 - 3000 = 1000 students\n\nAnswer: 1000",
+ "reasoning": "Let me solve this step by step.\n\nNorman High School enrolls an average of 4000 students every year.\n\nButler High School enrolls 3/4 as many students as Norman High School.\n\nSo Butler High School enrolls: 3/4 × 4000 = 3000 students.\n\nThe difference between Norman High School and Butler High School: 4000 - 3000 = 1000 students.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 194,
+ "ms": 11285,
+ "raw_message": {
+  "role": "assistant",
+  "content": "**Step 1: Find Butler High School's enrollment.**\n\nButler enrolls 3/4 as many students as Norman.\n\nButler = 3/4 × 4000 = 3000 students\n\n**Step 2: Find the difference.**\n\nDifference = 4000 - 3000 = 1000 students\n\nAnswer: 1000",
+  "reasoning_content": "Let me solve this step by step.\n\nNorman High School enrolls an average of 4000 students every year.\n\nButler High School enrolls 3/4 as many students as Norman High School.\n\nSo Butler High School enrolls: 3/4 × 4000 = 3000 students.\n\nThe difference between Norman High School and Butler High School: 4000 - 3000 = 1000 students.\n"
+ },
+ "pass": true,
+ "got": "1000",
+ "want": "1000"
+}

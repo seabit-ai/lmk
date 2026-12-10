@@ -1,0 +1,14 @@
+{
+ "content": "- Data loss from hardware failure, corruption, or accidental deletion becomes permanent and unrecoverable.\n- A single ransomware attack or security breach can destroy or encrypt all data, leaving no way to restore operations.\n- Human errors such as a bad migration, misconfigured query, or failed software update can corrupt data with no safe fallback.",
+ "reasoning": "The user wants exactly three bullet points about risks of running a database without backups. Each must start with '- ' and nothing else. I need to be concise and pick three distinct, important risks.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 112,
+ "ms": 7172,
+ "raw_message": {
+  "role": "assistant",
+  "content": "- Data loss from hardware failure, corruption, or accidental deletion becomes permanent and unrecoverable.\n- A single ransomware attack or security breach can destroy or encrypt all data, leaving no way to restore operations.\n- Human errors such as a bad migration, misconfigured query, or failed software update can corrupt data with no safe fallback.",
+  "reasoning_content": "The user wants exactly three bullet points about risks of running a database without backups. Each must start with '- ' and nothing else. I need to be concise and pick three distinct, important risks.\n"
+ },
+ "pass": true
+}

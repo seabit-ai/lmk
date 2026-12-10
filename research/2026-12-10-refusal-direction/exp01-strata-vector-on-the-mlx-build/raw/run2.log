@@ -1,0 +1,5 @@
+lmk f5060fd engine d0fd05d vector sha256 ef0724c5b79297e4 Thu Dec 10 11:25:23 PST 2026
+11:26:04 up · rdp: 48 layers built, 41 projected (direction.4..44, counted from 0), scale 1.0
+11:26:44 bench exit 0
+12:27:00 eval done: 306 pass / 9 fail
+done Thu Dec 10 12:27:02 PST 2026
