@@ -38,6 +38,12 @@ strata's vector at scale 1.0 after layers 4–44 on each of the four streams; ex
 - **RDP-007 — a larger scale hardly helps on this setup.** exp03: refused 39 of 50 at scale 1.0, 35 at 1.5, 34
   at 2.0; no damage seen at 2.0 (controls 10 of 10, tool calls well-formed). The quality evaluation was not
   repeated at these scales.
+- **RDP-008 — exp01–03 projected only the read of the prompt.** exp05: on this engine every generated token
+  goes through mlx-vlm's `Qwen4ExpBatchInvariantForward._layer`, which does not call the layer object the
+  wrapper patched (1 projected forward for the prompt, 121 unprojected for 120 tokens). **RDP-001, -002, -003,
+  -005 and -007 are results of that partial projection** — true as measured, and not about strata's feature.
+  Found by reading the model code after the scale changed nothing (RDP-007); the agent had checked that the
+  wrapper ran, not that it ran on every forward.
 
 ## Decision log
 - 2026-12-10 — owner: "go look experimental-speed-projection on strata, can we have similar thing in lmk?" The

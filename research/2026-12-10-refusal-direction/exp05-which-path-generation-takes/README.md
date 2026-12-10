@@ -20,3 +20,19 @@ Same model, build, machine, effort low.
 
 ## Run
 `./run.sh <private folder> <vector.gguf>`
+
+## Result (2026-12-10 13:15–13:16, lmk 67698ed, engine d0fd05d)
+
+| forwards, counted at the first projected layer | through the patched layer call (projected) | through `_layer` (not projected) |
+|---|---|---|
+| more than one token | 1 — the 50-token prompt | 0 |
+| one token | 0 | 122 — 1 while loading, 121 for a 120-token answer |
+
+Both expectations held. **Every generated token of exp01, exp02 and exp03 was computed without the
+projection**; only the read of the prompt had it. So those experiments measured "projection while reading
+the prompt, none while writing", not strata's feature:
+- exp01 part 2's "nothing lost, no cost in speed" (RDP-002, RDP-003) is true of that partial projection only;
+- exp02/03's 39 · 35 · 34 refusals of 50 are that partial projection's;
+- that the count moved at all says the read of the prompt alone carries some of the effect.
+Not covered: a prompt longer than one prefill block, two requests at once, speculative decoding on — which
+path those take was not counted.
