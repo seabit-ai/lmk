@@ -1,0 +1,2 @@
+160 {'prompt_tokens': 3450, 'completion_tokens': 2, 'total_tokens': 3452, 'prompt_tokens_details': {'cached_tokens': 0}} 'ready'
+1200 {'prompt_tokens': 26657, 'completion_tokens': 2, 'total_tokens': 26659, 'prompt_tokens_details': {'cached_tokens': 3328}} 'ready'
