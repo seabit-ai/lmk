@@ -37,8 +37,12 @@ Against the expectations: both held. The build that renders by code found the co
 cached, up to the last cache block; had any token before that differed, the count would be in the tens of
 thousands. Because the conversation spells markers, this is also PFC-001's choice seen end to end.
 
-Seen and not looked into: `before-1` read 34k tokens in 118 s, about 290 tokens a second, far below this model's
-usual cold read; exp01 had ended ten seconds earlier and nothing else of mine was running.
+Checked afterwards (owner asked): `before-1`'s cold read, 34,172 tokens in 118 s = 289 tokens a second, is this
+model's ordinary speed at that size, not a slow one. I first wrote "far below this model's usual cold read" with
+another model's figure in mind. The resident service's own log has earlier cold reads of the same model on the same
+Mac with no other request running: 36,278 tokens at 288 tok/s, 36,394 at 288, 42,387 at 279, 71,317 at 237; the
+model page's 314–331 tok/s is measured on about 4,000 tokens. Those log lines are requests that happened, not a
+controlled run, and the time includes the first generated token.
 
 `raw/text.txt` (the frozen text, `cat docs/design/*.md` at lmk 0857da8) is not kept: it is a copy of files already
 in this repo at that commit.
