@@ -591,6 +591,10 @@ def _engine_commit_on_disk(app: Path) -> str:
 
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="lmk", description="One local model, always on, for your agent.")
+    from lmk.config import build_id
+
+    parser.add_argument("--version", action="version", version=f"lmk {build_id()}",
+                        help="the installed build (`lmk status` shows the build that is running)")
     sub = parser.add_subparsers(dest="command", required=True, metavar="command")
     sub.add_parser("pull", help="download the configured model now (lmk up does it too when the model is missing)")
     p = sub.add_parser("up", help="start lmk now and at every login — the first time it offers the tested models that fit "

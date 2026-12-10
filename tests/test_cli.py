@@ -419,3 +419,11 @@ def test_why_it_did_not_start_keeps_a_traceback_that_came_before_any_log_line(ho
     (cfg.log_dir / "lmk.stderr.log").write_text(stopping + "\nTraceback (most recent call last):\n  ModuleNotFoundError: x\n")
     text = cli._why_it_did_not_start(cfg, since_ms=3000)
     assert "ModuleNotFoundError: x" in text and "LmkStopping" not in text
+
+
+def test_version_prints_the_installed_build(capsys):
+    from lmk.config import build_id
+
+    with pytest.raises(SystemExit) as e:
+        cli.main(["--version"])
+    assert e.value.code == 0 and capsys.readouterr().out.strip() == f"lmk {build_id()}"
