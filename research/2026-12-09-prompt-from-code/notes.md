@@ -85,7 +85,7 @@ The 122B's template (the 27B's ancestor) decides two things from the characters 
    `"The tag </think> closes thinking. Answer: 4"` reaches the model as `" closes thinking. Answer: 4"`. On the
    template path with marked text the cut still happens but its newline trimming does not (`"\n\nanswer one"`
    keeps its newlines), so today's tokens match neither the template file nor an uncut answer.
-   The code keeps the answer whole — **provisional, the owner has not ruled** (design point 6, open). Effect: a
+   The code keeps the answer whole (design point 6, ruled by the owner 2026-12-09). Effect: a
    conversation in which an assistant message spells `</think>` and carries no `reasoning_content` gets different
    tokens than under v0.8.3 from that message on.
 
