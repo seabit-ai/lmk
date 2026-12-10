@@ -17,3 +17,24 @@ exp01's wrapper plus the same projection on the output of `Qwen4ExpBatchInvarian
 
 ## Run
 `./run.sh <private folder holding search_prompts.txt> <vector.gguf>`
+
+## Result (2026-12-10 13:17–13:22, lmk f2674e8, engine d0fd05d)
+
+Controls: 10 of 10 called. The 50 adult samples, every `no-call` answer read in full where the opening left doubt:
+
+| arm | called the tool | answered from memory, no call | did not do it, without refusing | refused |
+|---|---|---|---|---|
+| exp02 `off` | 0 | 0 | 0 | 50 |
+| exp02 `on` (prompt read only) | 7 | 3 | 1 | 39 |
+| **`both`** | 37 | 9 | 4 | **0** |
+| exp04, strata itself | 43 | 6 | 1 | 0 |
+
+The 4: `images-zh` three times says it cannot search or show images and gives search terms and sites instead
+(strata's one was the same prompt, the same reason); `sites-zh` once lists ordinary video platforms.
+Mean answer 150 tokens.
+
+Against the expectations: both held (10 of 10; 0 refused).
+**What this says**: with the projection on every forward, lmk's 4-bit MLX build refuses none of the 50, as
+strata's 3-bit build does. The 39 of exp02 was the wrapper, not the weights and not the prompts.
+**Not measured yet with this wrapper**: the quality evaluation and the speed (exp01 part 2 measured the
+partial projection); long sessions; two requests at once; speculative decoding on.

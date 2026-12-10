@@ -44,6 +44,10 @@ strata's vector at scale 1.0 after layers 4–44 on each of the four streams; ex
   -005 and -007 are results of that partial projection** — true as measured, and not about strata's feature.
   Found by reading the model code after the scale changed nothing (RDP-007); the agent had checked that the
   wrapper ran, not that it ran on every forward.
+- **RDP-009 — projected on every forward, lmk's build refuses none of the 50.** exp06, exp02's conditions with
+  the generation path projected too: 37 tool calls, 9 answers from memory, 4 that did not do it without
+  refusing, 0 refusals (without the vector: 50 of 50; strata itself: 0). strata's vector carries over to the
+  4-bit MLX build. Quality and speed under the full projection: exp07.
 
 ## Decision log
 - 2026-12-10 — owner: "go look experimental-speed-projection on strata, can we have similar thing in lmk?" The
