@@ -73,7 +73,7 @@ def serve() -> int:
     draft_weights = (cfg.model.draft_weights or drafts.OWN) if draft_path is not None and cfg.model.source.kind != "name" else None
     table_on_ssd = ngram_table_on_ssd_bytes(resolved.path, cfg.model.ngram_table)
     log.info("LmkStarting", "loading the resident model", model=cfg.model.id, path=str(resolved.path),
-             ngramTableOnSsdBytes=table_on_ssd, ngramTableSetting=cfg.model.ngram_table or "auto",
+             ngramTableOnSsdBytes=table_on_ssd, ngramTableSetting=cfg.model.ngram_table or "auto", ngramTableAuto=cfg.model.ngram_table_auto,
              requestedContextLength=cfg.model.context_length, build=build_id(),
              kvCacheBits=cfg.model.kv_cache_bits, kvCacheBitsAuto=cfg.model.kv_cache_bits_auto,
              speculativeDecoding=cfg.model.speculative_decoding,
@@ -108,7 +108,7 @@ def serve() -> int:
         server = LmkServer(engine, cfg.host, cfg.port, build=build_id(),
                            config_fingerprint=fingerprint(cfg, resolved.revision), requests=cfg.requests,
                            kv_cache_bits_auto=cfg.model.kv_cache_bits_auto,
-                           ngram_table_auto=cfg.model.ngram_table is None)
+                           ngram_table_auto=cfg.model.ngram_table_auto)
     except OSError as e:
         if e.errno != errno.EADDRINUSE:
             raise

@@ -245,3 +245,22 @@ def test_the_list_is_in_the_order_we_wrote_not_a_ranking_and_the_recommended_mod
     assert other_bit_widths_that_fit(32) == {"qwen3.8-27b-4bit": ["qwen3.8-27b-5bit"]}
     assert other_bit_widths_that_fit(24) == {}
 
+
+
+def test_a_model_listed_with_its_table_on_ssd_is_grouped_by_what_fits_that_way():
+    from lmk.models import TESTED_MODELS, context_on, models_that_fit, smallest_mac_gb, table_on_ssd
+
+    m = TESTED_MODELS["qwen3.8-flash-next-oq4e"]
+    assert smallest_mac_gb(m) == 96 and context_on(m, 96) == 72_448     # measured (NGT exp06)
+    assert context_on(m, 64) == 0 and "qwen3.8-flash-next-oq4e" not in models_that_fit(64)
+    assert table_on_ssd(m, 128) and context_on(m, 128) == m.max_context  # whole, it would have 5k tokens there
+    assert not table_on_ssd(m, 192) and context_on(m, 192) == m.max_context
+    assert not any(table_on_ssd(TESTED_MODELS["qwen4-35b-a3b-4bit"], gb) for gb in (16, 32, 48, 96))
+
+
+def test_the_chooser_shows_what_a_model_with_its_table_on_ssd_holds_in_memory():
+    from lmk.render import model_choices
+
+    text = model_choices(["qwen3.8-flash-next-oq4e"], 96, "a 96 GB Mac", {}, None)
+    assert "76 of 96 GB" in text and "a 108 GB download, 32 GB of it stays on SSD" in text
+    assert "108 of 192 GB" in model_choices(["qwen3.8-flash-next-oq4e"], 192, "a 192 GB Mac", {}, None)

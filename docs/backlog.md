@@ -19,6 +19,7 @@
 | `lmk bench` 金丝雀校验 + `lmk report`（一块可贴的 Markdown：机器/构建/引擎/配置/status/金丝雀答案/最近事件） | 完成，已合 main | README Benchmarks 节 |
 | kitten 调用方身份头（`X-Lmk-Purpose` / `X-Lmk-Ref-Id`），kitten 集成测试从 `/lmk/v1/status` 读回名字 | 完成，已合 kitten main | kitten `merge cce7615` |
 | repo | `github.com/seabit-ai/lmk`，公开（2026-09-22 起，v0.1.0），MIT；当前 `v0.7.1`。`brew install seabit-ai/tap/lmk` 或 `curl \| sh`；owner 机器 `make install` 部署，launchd 常驻 | — |
+| n-gram 嵌入表留在 SSD（`model.ngram_table`，Qwen4 家族）+ 上表 `qwen3.8-flash-next-oq4e`（96 GB 起，表自动留 SSD） | 分支 `ngram-table-on-ssd`，`make test`/`lint`/`itest` 过，已 `make install` 到 owner 机器；**未合 main**（等 owner） | `docs/design/2026-12-09-ngram-table-on-ssd.md`、`research/2026-12-09-ngram-table-on-ssd/` |
 
 测试：单测 214、跳过 8（`make test`，468ed98）。集成测试与真机验收的数字按功能分散记在各自 `research/` 里，不在此复述。
 
@@ -217,3 +218,18 @@ owner 已同意方向（2026-09-25），SAD 还没开题。引擎侧已有 `json
 - 给 oMLX 提 issue："混合架构模型在每次请求末尾补一个 256 边界的 snapshot"——它在这类模型上每步慢约 9 秒的原因（SVY-006）。
 - `lmk status` 的 `starting` 阶段要不要细分出 `restore`（`restoreMs` 已在日志里，看板上还是笼统写 starting）。
 - 本地 cache 不过期、命中代价约为重算的 0.5%（MG-009）——对 agent 侧"为保 cache 不敢动历史"的设计是个不同的前提（kitten 的 cache-aware compaction）。
+
+## 2026-12-10 n-gram 表留 SSD / Flash-Next：还欠的
+- **给上游 mlx-vlm 的两处小修没发**（要 owner 发）：`_QUANTIZATION_LAYOUTS` 缺分组 64（lmk 在进程里补，`ngramtable.allow_group_size_64`，上游修了就删）；
+  manifest builder 只认 `shards.N` 拼法，不认 `shard_N`（lmk 自己写 manifest，NGT-005）。
+- Flash-Next 的模板没有登记代码渲染器（走模板 + 清洗的老路；itest 里那条对照测试因此跳过）。照 `promptcode.py` 的规程加。
+- 没量过 / 没查原因：34k 的读速是 4k 的一半（354 对 675 tok/s，NGT-007）；重启后读回 cache 固定约 2.5 秒（NGT-010）；
+  加载后第一个请求读得慢（exp09）；`reasoning_effort: low` 下的 itest（只跑了 xhigh 与关）；xhigh / medium 的评测；8-bit KV（能换更长的上下文）；
+  模型自带 MTP 头的投机解码；接近 72k 上限的对话；96 GB 以外的任何机器（128 GB 的 262k 是算的，192 GB 起整模型进内存没加载过）。
+- Qwen4 在装不下整模型的 Mac（32 GB）上把表留 SSD：唯一一次模拟没结果（NGT-004），所以实测表里的 Qwen4 不自动留 SSD。要真机。
+- `lmk bench` 在服务端从内存接续（`restoreSource: hot`）时仍印 "now it comes back from disk" 和一个 cached prefill 速度（Flash-Next 上印出 4033k tok/s）。
+  benchmarks.md 里 Flash-Next 那行的 cached 数是 exp09 另量的。
+- `lmk up` 列表顺序：Flash-Next 排第三（没动 owner 定的头两行）；要不要按"新的在上"提到第一，owner 定。
+- TensorFold 3-bit 那份（91 GB，不能用）和 Jundot 这份（108 GB）都还在本机 HF cache 里；前者可删，owner 定。
+- 模型来源按"整份下载装不装得下"在下载前判断：`model.repo` 给的 Qwen4 家族模型，下载前不知道表多大，装不下整份就拒绝下载（实测表里的模型按 `ngram_table_gb` 放行）。
+

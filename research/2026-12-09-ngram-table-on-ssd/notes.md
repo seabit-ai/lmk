@@ -58,6 +58,21 @@ offers 72,448 tokens, reads 658 tok/s at 4k tokens (354 at 34k), writes 30 tok/s
 15 with thinking off. First read of a 34k-token conversation 190 s with its rows on the SSD, 96 s after.
 This also settles NGT-006's open question: mlx-vlm 0.8.3 is fine on Flash-Next, the 3-bit build is not.
 
+### NGT-008 — that build passes lmk's listing gate with its table on SSD (exp07)
+`Jundot/Qwen3.8-Flash-Next-oQ4e-mtp` @b1fed83, M3 Ultra 96 GB, no draft model: the chat integration tests pass
+with thinking off and on (12 passed, 3 skipped each: two need a draft, one needs a code renderer for the
+template), the cache survives a restart, the three agent tasks are right 15 of 15 at xhigh and at low (and
+with thinking off, exp06).
+
+### NGT-009 — on the evaluation it is level with the 27B and slower (exp08)
+Served by name, the model's own sampling, 3 runs an item, after reading the failed answers: at `low`
+math 137/138 · code 120/120 · format 29/30 · tools 15/15, 18 s an answer; thinking off 137 · 120 · 26 · 15,
+14 s. The 27B at low three days earlier: 138 · 120 · 30 · 15, 11 s. The evaluation is at its ceiling for both.
+
+### NGT-010 — a conversation comes back from disk in about 3 s after a restart (exp09)
+26,624 tokens restored in 2.5 s, 3,328 in 2.7 s; inside one life 3,328 tokens in 63 ms. `lmk bench`'s
+"cached prefill" on this model was a continuation from memory, not a disk read (its 4033k tok/s is a clamp).
+
 ### What it would take to ship (read, not built)
 - mlx-vlm's layout list lacks group size 64 (one line; ours to carry in a patch or to send upstream).
 - Somebody has to prepare the directory: hard links + manifest + a changed `config.json`, 25 GB of links, a
@@ -67,3 +82,13 @@ This also settles NGT-006's open question: mlx-vlm 0.8.3 is fine on Flash-Next, 
 
 ## Decision log
 - 2026-12-09 — owner: "y, run it on Qwen4". Flash-Next is not touched; tiering the experts is not attempted.
+- 2026-12-10 — owner, before going to bed: drive it to the finish line, onboard the feature for Qwen4 without
+  asking, add Flash-Next to the supported list. The agent's reading: build and list on the branch; merge,
+  push and tag stay with the owner.
+- 2026-12-10 — agent: `qwen3.8-flash-next-oq4e` (Jundot's build) is listed, "needs at least 96 GB",
+  recommended `reasoning_effort: low` (NGT-008, NGT-009). TensorFold's 3-bit build is not listed and gets no
+  page of its own: one line under the listed model's Known issues says it writes nonsense (NGT-006).
+  Rejected: a "tried, not listed" page for it — it is another build of a listed model, not another model.
+- 2026-12-10 — agent: in `lmk up`'s list the new row goes third, under the two rows the owner put on top
+  (design 2026-12-08-model-list says new goes on top; that order is the owner's, so it was not displaced —
+  his to change).

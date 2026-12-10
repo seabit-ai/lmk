@@ -55,6 +55,7 @@ cache, the cache survived, and the run says so instead of reporting a cold numbe
 | Apple M3 Ultra | 96 GB | gemma-4-26b-a4b-4bit | 262,144 | 1709 tok/s (4,027 tokens) | 72k tok/s (3,840 cached; first token 0.28 s) | 119.3 tok/s prose · 119.2 code | dev | 19005d2 | 2026-12-07 |
 | Apple M3 Ultra | 96 GB | gemma-4-e4b-4bit | 131,072 | 2199 tok/s (4,027 tokens) | 175k tok/s (3,840 cached; first token 0.21 s) | 90.1 tok/s prose · 90.3 code | dev | 19005d2 | 2026-12-07 |
 | Apple M3 Ultra | 96 GB | gemma-4-31b-4bit | 262,144 | 262 tok/s (4,027 tokens) | 21k tok/s (3,840 cached; first token 1.32 s) | 32.5 tok/s prose · 32.5 code | dev | 19005d2 | 2026-12-07 |
+| Apple M3 Ultra | 96 GB | qwen3.8-flash-next-oq4e (n-gram table on SSD) | 72,448 | 675 tok/s (4,034 tokens) | 53k tok/s (3,328 cached, measured apart from the bench; next step from memory 0.07 s) | 30.8 tok/s prose · 32.2 code | dev | d0fd05d | 2026-12-10 |
 
 The rows dated 2026-12-07 are every listed model again after the engine moved onto mlx-vlm 0.8.3 (lmk 0.8.0); the earlier rows of the same models are on the engine before it.
 

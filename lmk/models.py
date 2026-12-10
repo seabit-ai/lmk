@@ -122,6 +122,14 @@ TESTED_MODELS: dict[str, TestedModel] = {
         thinking="on by default at effort `high`; **use `thinking: false`** — it tested no worse than `low` and twice as fast as the 27B",
         good_for="the new Qwen4: reads 4x faster than the 27B, less tested; 1M-token ctx; MoE, 3B active; not smarter than the 27B on our tests",
         fit=MemoryFit(30.33, 25640, 4096, 32, measured_context_on_96gb=1_033_216), speed=Speed(1_424, 98_000, 69.7)),
+    # fit: the engine's figures at load with the table on SSD (NGT exp06); the whole in memory was never loaded
+    # (it needs a Mac above 128 GB): its baseline is the measured one plus the table's 29.80 GiB. speed: exp08's bench; the cached figure is exp09's (the bench continued from memory)
+    "qwen3.8-flash-next-oq4e": TestedModel(
+        repo="Jundot/Qwen3.8-Flash-Next-oQ4e-mtp", size_gb=107.7, max_context=262_144, images=True,
+        thinking="on by default at effort `xhigh`; **use `reasoning_effort: low`** — the setting we evaluated",
+        good_for="the 180B Flash-Next; 76 GB in memory, its 32 GB lookup table read from SSD; slower than the 27B and not smarter on our tests",
+        fit=MemoryFit(100.38, 30768, 5120, 48, measured_context_on_96gb=72_448, baseline_gib_table_on_ssd=70.58),
+        speed=Speed(675, 53_000, 30.8), ngram_table_gb=32.0),
 }
 DEFAULT_MODEL_NAME = "qwen3.8-27b-4bit"   # what config.yaml.example shows, and the model when no config says otherwise
 # What `lmk up` recommends: the first of these that fits this Mac (design 2026-12-07-first-run §D). The 27B is the
@@ -130,7 +138,7 @@ DEFAULT_MODEL_NAME = "qwen3.8-27b-4bit"   # what config.yaml.example shows, and 
 RECOMMENDED_ORDER = ("qwen3.8-27b-4bit", "gemma-4-26b-a4b-4bit", "gemma-4-e4b-4bit")
 # The order `lmk up` lists them in: what is new and people come looking for on top — not a ranking and not the
 # recommendation, which is marked on its own row (owner, design 2026-12-08-model-list).
-LIST_ORDER = ("qwen4-35b-a3b-4bit", "qwen3.8-27b-4bit", "qwen3.5-122b-a10b-4bit", "qwen3.5-122b-a10b-48gb",
+LIST_ORDER = ("qwen4-35b-a3b-4bit", "qwen3.8-27b-4bit", "qwen3.8-flash-next-oq4e", "qwen3.5-122b-a10b-4bit", "qwen3.5-122b-a10b-48gb",
               "gemma-4-26b-a4b-4bit", "gemma-4-31b-4bit", "gemma-4-e4b-4bit")
 # The same model in heavier files is not a row of its own: one line under the list names them.
 OTHER_BIT_WIDTHS = {"qwen3.8-27b-4bit": ("qwen3.8-27b-5bit", "qwen3.8-27b-6bit", "qwen3.8-27b-8bit")}
@@ -173,11 +181,12 @@ def auto_kv_cache_bits(mac_gb: int, tested: Optional[TestedModel]) -> int:
 
 
 def table_on_ssd(m: TestedModel, mac_gb: int) -> bool:
-    """Whether lmk, left to choose (model.ngram_table: auto), keeps this model's n-gram table on SSD on a Mac
-    of this size: the comparison of lmk.ngramtable.on_ssd, from the download size."""
+    """Whether lmk, left to choose (model.ngram_table: auto), keeps this tested model's n-gram table on SSD on
+    a Mac of this size: where loading the whole model would not leave a useful context. Only for a model
+    listed that way (ngram_table_gb); the others keep the table in memory."""
     if not m.ngram_table_gb or not m.fit.baseline_gib_table_on_ssd:
         return False
-    return m.size_gb * 1e9 + ENGINE_RESERVE_BYTES > mac_gb * GPU_SHARE_OF_MEMORY * GIB
+    return _context_with(m, mac_gb, m.fit.baseline_gib, None) < MIN_USEFUL_CONTEXT
 
 
 def context_on(m: TestedModel, mac_gb: int, kv_cache_bits: Optional[int] = None) -> int:
@@ -186,11 +195,15 @@ def context_on(m: TestedModel, mac_gb: int, kv_cache_bits: Optional[int] = None)
     gives 168k where the engine fitted 165,888). 0 = does not load. Expected, not measured, except
     on the 96 GB Mac everything was measured on."""
     f = m.fit
-    baseline_gib = f.baseline_gib_table_on_ssd if table_on_ssd(m, mac_gb) else f.baseline_gib
-    if not baseline_gib:
-        return 0          # coefficients not measured yet: nothing to say
     if mac_gb == 96 and f.measured_context_on_96gb:
         return f.measured_context_on_96gb
+    return _context_with(m, mac_gb, f.baseline_gib_table_on_ssd if table_on_ssd(m, mac_gb) else f.baseline_gib, kv_cache_bits)
+
+
+def _context_with(m: TestedModel, mac_gb: int, baseline_gib: float, kv_cache_bits: Optional[int]) -> int:
+    f = m.fit
+    if not baseline_gib:
+        return 0          # coefficients not measured yet: nothing to say
     working_set = mac_gb * GPU_SHARE_OF_MEMORY * GIB
     fixed = baseline_gib * GIB + f.rotating_constant_gib * GIB + f.rotating_bytes_per_prefill_step_token * SMALLEST_PREFILL_STEP
     available = working_set - ENGINE_RESERVE_BYTES - fixed

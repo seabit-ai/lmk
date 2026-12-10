@@ -252,6 +252,7 @@ recommends wherever it fits.
 | model | good for | ctx size on 96 GB / 128 GB | images | tok/s: cache hit / miss / decode |
 |---|---|---|---|---|
 | [`qwen3.5-122b-a10b-4bit`](docs/models/qwen3.5-122b-a10b-4bit.md) | the biggest here; MoE, faster than the 27B but not smarter on our tests | 165k / 262k tokens | yes | 85k / 753 / 63 |
+| [`qwen3.8-flash-next-oq4e`](docs/models/qwen3.8-flash-next-oq4e.md) | the 180B Flash-Next; 76 GB in memory, its 32 GB lookup table read from SSD; slower than the 27B and not smarter on our tests | 72k / 262k tokens | yes | 53k / 675 / 31 |
 
 Below 96 GB lmk keeps the KV cache at 8 bits for a model tested that way (automatic, `kv_cache_bits` in the config overrides it); where that changes the number, the figure at 16 bits is in parentheses. Its page says what the setting costs.
 <!-- /models-table -->

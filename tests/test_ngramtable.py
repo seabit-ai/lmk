@@ -87,11 +87,11 @@ def test_the_fit_check_counts_only_what_is_loaded(tmp_path):
 
 
 def test_status_says_how_much_of_the_model_is_not_in_memory_and_who_decided():
-    status = {"model": {"id": "m", "context_length": 1000, "ngram_table_on_ssd_bytes": int(10.7 * GB), "ngram_table_auto": True},
+    status = {"model": {"id": "m", "context_length": 1000, "ngram_table_on_ssd_bytes": int(10.7 * GB), "ngram_table_auto": True,
+                        "mac_memory_gb": 96},
               "memory": {"pressure": "normal", "free_percent": 60, "total_bytes": 96 * GB, "lmk_gpu_bytes": int(19.6 * GB)}}
     text = render.status_block(status, "u")
-    assert ("lmk holds 19.6 GB · 10.7 GB of the model stays on SSD (its n-gram table; automatic: the whole model "
-            "does not fit this Mac)") in text
+    assert "lmk holds 19.6 GB · 10.7 GB of the model stays on SSD (its n-gram table; automatic for a 96 GB Mac)" in text
     status["model"]["ngram_table_auto"] = False
     assert "10.7 GB of the model stays on SSD (its n-gram table; set in config)" in render.status_block(status, "u")
     status["model"]["ngram_table_on_ssd_bytes"] = 0

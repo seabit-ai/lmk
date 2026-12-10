@@ -52,3 +52,7 @@ which is why only 2-bit-class builds are candidates on 96 GB (FNX-002).
 ## Decision log
 
 - The owner, asked whether to try a 2-bit build on the 96 GB Mac: no (2026-12-09). Nothing further planned.
+- 2026-12-10 — superseded in part: with the n-gram table left on SSD a 4-bit build does run on the 96 GB Mac
+  and is listed (`qwen3.8-flash-next-oq4e`) — `research/2026-12-09-ngram-table-on-ssd/` NGT-007 to NGT-010.
+  FNX-002's "only 2-bit-class builds are candidates" was true for loading the whole model.
+

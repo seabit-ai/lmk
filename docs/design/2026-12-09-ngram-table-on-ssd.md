@@ -30,7 +30,16 @@ imitate that gave no answer (NGT-004). So for `qwen4-35b-a3b-4bit` an unset `ngr
 exactly as before this feature, and `ngram_table: ssd` is the user's explicit choice. A model given by
 `model.repo` / `model.path` is untested by definition and gets the plain rule.
 
+Revised 2026-12-10, with the first model listed that way (`qwen3.8-flash-next-oq4e`, 107.7 GB, table 32 GB):
+**for a tested model the line is the one the README's table uses — on SSD where loading the whole model would
+leave less than a useful context (32,768 tokens), by the engine's formula with the model's measured figures.**
+The plain rule gets a 128 GB Mac wrong for this model: the whole of it passes the fit check there with about
+a gigabyte to spare, lmk would load all of it and offer a context of a few thousand tokens, while the README
+says 128 GB runs it at full context. One function (`models.table_on_ssd`) now answers for the README, for
+`lmk up`'s list and for the config. `lmk status` says "automatic for a 96 GB Mac". Only 96 GB is measured.
+
 Rejected:
+- *The plain fit rule for tested models too.* See the 128 GB case above: it loads and is useless.
 - *Listing Qwen4 as "needs at least 32 GB"* because the formula says 77k tokens fit there with the table on
   SSD. The formula knows nothing about the file cache the rows then depend on.
 - *Always on SSD.* Costs every user of the listed Qwen4 the slow first read to free memory most of them do
@@ -74,3 +83,11 @@ load from; identity, sampling defaults and everything else still read the model'
   one array; this would be the largest change the engine fork has seen.
 - *A model given by `model.repo`* is still judged by its whole download before downloading: lmk cannot know
   the table's size until the files are here. After the download the rule in point 1 applies to it too.
+
+## Outcome (2026-12-10)
+- Qwen4 35B-A3B: the feature is in, off unless `ngram_table: ssd` is written; its page has the measurements.
+- Flash-Next: `qwen3.8-flash-next-oq4e` is listed with its table on SSD by itself on 96 and 128 GB Macs
+  (research NGT-007 to NGT-010). In `lmk up`'s list its size column is what it holds in memory (76 GB), with
+  the download (108 GB) as a note — decided by the agent: "108 of 96 GB" reads as an error.
+- Owed: see `docs/backlog.md`.
+
