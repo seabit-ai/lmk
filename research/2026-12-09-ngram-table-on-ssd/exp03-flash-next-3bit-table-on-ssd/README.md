@@ -26,8 +26,7 @@ them with); the three agent tasks of the listing gate, five rounds, at the model
 1. Preparation succeeds: 85% (group size 32 is on mlx-vlm's own list). The server comes up and `lmk bench`'s
    answer matches the reference: 60% given that — nothing this size has gone through lmk, and I have not read
    how the engine's context fit treats a model that leaves 15 GiB.
-2. `lmk holds` after load: 60–63 GB (file sizes: experts 61.7 + rest 3.5 GB = 60.7 GiB... in GB 65.2; lmk
-   prints GB). So: **64–67 GB**. 70% if it loads.
+2. `lmk holds` after load: 64–67 GB (file sizes: experts 61.7 GB + the rest 3.5 GB). 70% if it loads.
 3. Decode: 15–35 tok/s. 50%. Reasoning: the listed Qwen4 35B-A3B does 69 tok/s; this model routes 10 of 512
    experts through 48 layers and is several times larger per token. Weak basis.
 4. Cold read at 4k tokens (`lmk bench`, rows from SSD): 250–700 tok/s. 50%. Same weak basis.
