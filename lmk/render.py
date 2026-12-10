@@ -68,31 +68,34 @@ def model_choices(names: list[str], mac_gb: int, label: str, states: dict[str, s
     recommendation marked on its own row. `states`: name -> downloaded / partly downloaded / not downloaded."""
     from lmk.models import context_on, table_on_ssd
 
+    def short_ctx(n: int) -> str:
+        return f"{n / 1e6:.0f}M ctx" if n >= 1_000_000 else f"{n // 1000}k ctx"
+
     width = max(len(n) for n in names)
-    ctx = {n: f"{context_on(TESTED_MODELS[n], mac_gb) // 1000:,}k" for n in names}
+    ctx = {n: short_ctx(context_on(TESTED_MODELS[n], mac_gb)) for n in names}
     ctx_width = max(len(c) for c in ctx.values())
+    state = {n: "" if states.get(n, "not downloaded") == "not downloaded" else states[n] for n in names}
+    state_width = max(len(s) for s in state.values())
     rows = []
     for i, name in enumerate(names, 1):
         m = TESTED_MODELS[name]
         notes = [m.good_for.split(";")[0].replace("`", "")]
-        if states.get(name, "not downloaded") != "not downloaded":
-            notes.append(states[name])
         in_memory = m.size_gb
         if table_on_ssd(m, mac_gb):   # the column is what the model holds in memory; the download is larger
             in_memory -= m.ngram_table_gb
-            notes.append(f"a {round(m.size_gb)} GB download, {round(m.ngram_table_gb)} GB of it stays on SSD")
+            notes.append(f"{round(m.size_gb)}G download, {round(m.ngram_table_gb)}G of it stays on SSD")
         if name == recommended:
             notes.append(f"recommended for {label}")
-        rows.append(f"  {i:>2}  {name:<{width}}   {round(in_memory):>2} of {mac_gb} GB   {ctx[name]:>{ctx_width}} context   "
-                    + " · ".join(notes))
-    also = ["      also: " + ", ".join(f"{o} ({round(TESTED_MODELS[o].size_gb)} GB)" for o in others)
-            + f" — {name.rsplit('-', 1)[0]} in heavier files; type a name to pick one"
+        # owner, 2026-12-10: rows short enough not to wrap — 32G, 1M ctx, the download state before the words
+        where = f"{state[name]:<{state_width}} -- " if state_width else ""
+        rows.append(f"  {i:>2}  {name:<{width}}  {round(in_memory):>3}G  {ctx[name]:>{ctx_width}}   {where}" + " · ".join(notes))
+    also = ["      also: " + " · ".join(f"{o} {round(TESTED_MODELS[o].size_gb)}G" for o in others) + "   (type a name)"
             for name, others in (other_bit_widths or {}).items()]
     return "\n".join([
         f"This Mac has {mac_gb} GB. Tested models that fit:", "",
         *rows, *also, "",
-        "  The size is the download, and about what the model holds in memory while it runs.",
-        "  The context is how long a conversation can get on this Mac, worked out from its memory — we measured",
+        "  The size is what the model holds in memory while it runs, about its download.",
+        "  ctx is how long a conversation can get on this Mac, worked out from its memory — we measured",
         "  on one Mac, an M3 Ultra with 96 GB. What each model is like: https://github.com/seabit-ai/lmk#models"])
 
 
