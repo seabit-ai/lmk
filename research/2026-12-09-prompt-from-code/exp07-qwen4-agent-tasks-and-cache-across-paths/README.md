@@ -26,3 +26,22 @@ Each server's `LmkPromptRenderer` line is recorded; the token counts come from e
 
 ## 运行
 `./run.sh`
+
+## 结果
+Run 2026-12-09, branch e75fdd4 against main ed015cd, engine d0fd05d (`raw/run.log`, `raw/result.txt`,
+`raw/tasks.jsonl`, `raw/status-code.txt`). The first server logs `renderer: template`, the second `renderer: code`.
+The conversation is 33,980 prompt tokens; both servers report 5 marker spellings kept as text.
+
+| request | server | prompt tokens | not from the cache | restored from |
+|---|---|---|---|---|
+| `template-1` | main (template) | 33,980 | 33,980 | — |
+| `template-2` | main (template) | 33,980 | 1 | memory |
+| `code-1` | the branch (code) | 33,980 | **188** | disk, 33,792 tokens |
+| `code-2` | the branch (code) | 33,980 | 1 | memory |
+
+Agent tasks on the code server, 5 rounds, the model's own sampling: read-then-edit **5 of 5**, no-tool question
+**5 of 5**, integer argument **5 of 5**; 22 requests answered, none failed.
+
+Against the expectations: all four held.
+
+Not measured: thinking on; speculative decoding (this model has no draft configured); long agent sessions.

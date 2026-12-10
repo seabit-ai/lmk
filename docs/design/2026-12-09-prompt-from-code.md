@@ -140,5 +140,6 @@ Rejected.
 
 ## Not decided here
 
-- The other five templates. Each is its own piece of work and its own go, after the 27B's is accepted. Gemma last (point 2).
+- The remaining templates. Each is its own piece of work and its own go. Done: the 27B's, then Qwen4's (owner: "next to qw4",
+  2026-12-09; research `2026-12-09-prompt-from-code`, PFC-002 and PFC-004). Gemma last (point 2).
 - Where the code lives and what it is called: an implementation matter, settled when building starts.

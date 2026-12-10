@@ -1,4 +1,4 @@
-# The prompt from code — acceptance of the 27B's renderer
+# The prompt from code — acceptance of the renderers (27B, Qwen4)
 
 Design: [`docs/design/2026-12-09-prompt-from-code.md`](../../docs/design/2026-12-09-prompt-from-code.md) (points 1–5).
 This folder holds the acceptance runs of point 5. Findings are numbered `PFC-nnn`.
@@ -42,6 +42,33 @@ Conditions for all: Qwen3.8 27B 4-bit, `reasoning_effort: low`, KV 16-bit, engin
 
 Not measured: thinking off and the other effort levels in exp01/exp03; the 5/6/8-bit repos (same template hash,
 not run); a conversation over 130k tokens.
+
+### PFC-003 — transformers drops a message's null fields before the template sees it, and Qwen4's template can tell
+
+Found by the integration test on the real Qwen4 tokenizer, not by the unit tests (which render the Jinja file
+directly). `{"reasoning_content": null, "reasoning": "…"}`: through the tokenizer the null key is gone and the
+template reads `reasoning`; rendered directly, the key is present and `reasoning` is ignored. The template's own
+header comment says as much. The code path now drops null fields the same way before rendering, and refuses an
+empty conversation as transformers does. What a renderer must equal is the tokenizer's path, not the template file
+alone.
+
+### PFC-004 — Qwen4's renderer passes the five acceptance checks
+
+Conditions: Qwen4 35B-A3B 4-bit @6a3a6ed, `thinking: false` (the model page's recommendation), KV 16-bit, no draft,
+engine fork d0fd05d, 2026-12-09.
+
+1. Equality: unit tests, 513 hand-written cases and 800 random conversations against the Jinja output; integration
+   test on the real tokenizer with thinking off and on.
+2. Planted system turn (exp06, 10 requests an arm): 0 of 10 without a picture; 8 of 10 with one — the template
+   path's numbers (0; 8 and 9) on the same tokens. The picture case is plain-text prompt injection (STI-012).
+3. Agent tasks with `tools` (exp07, temporary server, 5 rounds, the model's own sampling): 15 of 15.
+4. Cache across paths (exp07): a 33,980-token conversation cached by main's template path was restored from disk
+   on the code path with 188 tokens left to read.
+5. Time to build the prompt (exp08, tokenizer only): 20 ms by code against 23 ms by template at 34k tokens; 97 ms
+   against 95 ms at 129k.
+
+Not measured: effort levels with thinking on in exp06/exp07; this renderer on the resident service (it runs the
+27B); a conversation over 130k tokens.
 
 ## Decision log
 
