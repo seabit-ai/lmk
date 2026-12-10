@@ -59,3 +59,27 @@ Rejected.
 - **Choose by family features, as `Dialect` does** (agent listed, did not recommend). A revised template would be rendered in the
   old shape with no error — the model just gets worse.
 - **Code renderer only, no fallback** (agent listed, did not recommend). A model with an unregistered template could not be served.
+
+## Point 3 — proving the code renderer equals the template — DECIDED
+
+Facts.
+- Rendering the template needs only `jinja2` (in the venv), no model and no tokenizer.
+- Unit tests have no model; integration tests have the real model and tokenizer; CI runs only the unit tests.
+- By point 1, the parts of a code-rendered prompt joined in order should equal the template's string exactly.
+
+Ruling.
+- Unit tests: the template file is checked in as test data (the 27B's, 169 lines, Apache-2.0). For hand-written conversations
+  covering every branch (system or not, tools or not, each thinking setting, thinking in history, tool calls single / several /
+  with and without text, consecutive tool results, pictures and videos, string and list content) and for randomly generated ones,
+  the joined parts equal the Jinja output.
+- Integration tests: with the real tokenizer, the code renderer's tokens equal today's path's tokens for the same conversations.
+- No comparison at run time.
+- Conversations whose content spells a marker are a separate group: there the two paths may differ by design, and the assertion
+  is "the spelling arrived as text", not equality.
+
+Rejected.
+- **Render both ways on every request and compare** (agent listed, did not recommend). There is no good action on a mismatch:
+  trusting the template means the code renderer protects nothing; trusting the code makes the comparison a log line that costs a
+  second render per request.
+- **Compare only in integration tests** (agent listed, did not recommend). CI does not run them; a broken renderer would surface
+  only before a merge.
