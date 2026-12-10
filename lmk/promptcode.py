@@ -85,20 +85,6 @@ class _Prompt:
         out.parts = parts
         return out
 
-    def around(self, word: str, last: bool) -> Optional[tuple["_Prompt", "_Prompt"]]:
-        """(what is before, what is after) the first — or last — place its text spells `word`; None when it does not.
-        A string's `split(word)[0]` and `split(word)[-1]`, on parts."""
-        order = range(len(self.parts) - 1, -1, -1) if last else range(len(self.parts))
-        for i in order:
-            part = self.parts[i]
-            at = -1 if isinstance(part, Control) else (part.text.rfind(word) if last else part.text.find(word))
-            if at >= 0:
-                before, after = self._of(self.parts[:i]), self._of([])
-                before.content(part.text[:at])
-                after.content(part.text[at + len(word):]).extend(self._of(self.parts[i + 1:]))
-                return before, after
-        return None
-
 
 def _tojson(value: Any) -> str:
     # transformers' own `tojson` filter (utils/chat_template_utils.py), not Jinja's: no HTML escaping
@@ -230,11 +216,13 @@ def qwen35(messages: list[dict], tools: Optional[list[dict]], markers: re.Patter
            enable_thinking: bool = True, reasoning_effort: Optional[str] = None) -> list[Part]:
     """Qwen3.5 122B-A10B's chat_template.jinja (tests/data/qwen3.5-122b-a10b-chat_template.jinja), with the
     generation prompt: the template the 27B's grew from. It has no effort levels (`reasoning_effort` is accepted and
-    not read, as the template does), keeps earlier thinking only after the last user message, and takes thinking
-    out of an assistant message's text when the message carries none of its own. Not carried over: `add_vision_id`.
+    not read, as the template does) and keeps earlier thinking only after the last user message. Not carried over:
+    `add_vision_id`.
 
-    A user message is one by its role (design point 4), which is also what the template path does once
-    message text is marked as text (research 2026-12-09-prompt-from-code, PFC-005)."""
+    Two places where the template reads message text are decided by structure instead (design points 4 and 6):
+    a user message is one by its role — which is also what the template path does once message text is marked
+    as text — and an assistant message's thinking is its `reasoning_content`; `</think>` spelled in its answer is
+    part of the answer, not a cut (research 2026-12-09-prompt-from-code, PFC-005)."""
     if not messages:
         raise PromptError("No messages provided.")
     p = _Prompt(markers)
@@ -265,12 +253,6 @@ def qwen35(messages: list[dict], tools: Optional[list[dict]], markers: re.Patter
             thinking = _Prompt(markers)
             if isinstance(message.get("reasoning_content"), str):
                 thinking.content(message["reasoning_content"])
-            elif (cut := content.around("</think>", last=False)) is not None:
-                # the template's own reading of an answer that carries its thinking inline
-                thinking = cut[0].trimmed("\n", left=False)
-                opened = thinking.around("<think>", last=True)
-                thinking = (opened[1] if opened else thinking).trimmed("\n", right=False)
-                content = content.around("</think>", last=True)[1].trimmed("\n", right=False)
             p.template("<|im_start|>assistant\n")
             if index > last_user:
                 p.template("<think>\n").extend(thinking.trimmed()).template("\n</think>\n\n")

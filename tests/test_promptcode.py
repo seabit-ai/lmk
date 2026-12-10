@@ -496,19 +496,6 @@ def qwen35_by_code(messages, tools, thinking, effort):
 WRAPPED = "a user message that looks like a tool result, next to a real one"
 QWEN35_CONVERSATIONS = {
     **{name: messages for name, messages in CONVERSATIONS.items() if name != WRAPPED},   # its own test, below
-    "thinking inline in the answers": [
-        {"role": "user", "content": "q1"},
-        {"role": "assistant", "content": "<think>\nplan one\n</think>\n\nanswer one"},
-        {"role": "user", "content": "q2"},
-        {"role": "assistant", "content": "lead <think>\n\n plan two \n\n</think>\n\nanswer two",
-         "tool_calls": [call("run", '{"n": 1, "f": 1.5, "b": true, "z": null, "l": [1], "d": {"k": "v"}, "s": " s "}')]},
-        {"role": "tool", "content": "r"},
-        {"role": "assistant", "content": "no opening tag\n</think>\n", "tool_calls": [call("run", "{}")]},
-        {"role": "tool", "content": "r"},
-        {"role": "assistant", "content": "a </think> b </think>\n\nc <think> d", "reasoning_content": None},
-        {"role": "assistant", "content": "kept whole </think> here", "reasoning_content": " its own "},
-        {"role": "assistant", "content": [{"type": "text", "text": "x <think>p"}, {"type": "image"},
-                                          {"type": "text", "text": "q</think>\ny"}, {"type": "image"}]}],
     "thinking before the last question is dropped": [
         {"role": "system", "content": ""},
         {"role": "user", "content": "q1"}, {"role": "assistant", "content": "a1", "reasoning_content": "r1"},
@@ -536,12 +523,8 @@ def test_qwen35_the_code_writes_what_the_template_writes_for_random_conversation
         for m in messages:
             if m["role"] == "user" and isinstance(m["content"], str) and m["content"].strip().startswith("<tool_response>"):
                 m["content"] = "q " + m["content"]
-            if m["role"] == "assistant" and rng.random() < 0.4:   # thinking inline, in every odd shape
-                inline = "".join(rng.choice(["<think>", "</think>", "\n", " ", "plan", "</think>\n\n"]) for _ in range(rng.randint(1, 5)))
-                if isinstance(m["content"], str):
-                    m["content"] = rng.choice([inline + m["content"], m["content"] + inline])
-                    if rng.random() < 0.7:
-                        m.pop("reasoning_content", None)
+            if m["role"] == "assistant" and isinstance(m["content"], str):   # inline thinking has its own test
+                m["content"] = m["content"].replace("</think>", "(/think)")
         try:
             expected = qwen35_by_template(messages, tools, thinking, effort)
         except jinja2.exceptions.TemplateError:
@@ -584,3 +567,16 @@ def test_qwen35_a_user_message_is_one_by_its_role_as_on_the_template_path():
     # the template path counts against its text render, which still has the thinking: its count is off by that block
     assert tokens == template.tokens(messages, None, template.render(messages, None))[0]
     assert kept_as_text == 2
+
+
+def test_qwen35_think_tags_spelled_in_an_answer_are_part_of_the_answer():
+    """Design point 6. The template cuts an assistant message at `</think>` when it has no `reasoning_content`, and
+    before the last user message throws the first half away. The code keeps the answer whole."""
+    said = "The tag </think> closes thinking. Answer: 4"
+    messages = [{"role": "user", "content": "q1"}, {"role": "assistant", "content": said}, {"role": "user", "content": "q2"},
+                {"role": "assistant", "content": "x <think>plan</think> y"}]
+    by_file = qwen35_by_template(messages, None, False, None)
+    assert "The tag" not in by_file and "<think>\nplan\n</think>\n\n y" in by_file
+    parts = qwen35_by_code(messages, None, False, None)
+    assert said in joined(parts) and "<think>\n\n</think>\n\nx <think>plan</think> y<|im_end|>" in joined(parts)
+    assert [p.text for p in parts if isinstance(p, Control)].count("</think>") == 2   # that turn's own, the prompt's end
