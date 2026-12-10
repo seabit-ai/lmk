@@ -138,12 +138,32 @@ Status: all six points decided and **built** (owner: "y", 2026-12-09) — `Templ
   fixed, exp05). Tokens that hold more markers than the prompt spells are discarded with a warning
   (`LmkMarkerTextNotSeparated`) and the request is tokenized as before.
 - Added time before admission at ~135k tokens: none measurable on the Qwen tokenizers, 0.06 s on Gemma (exp05).
-- **Requests with images are not covered**: the engine turns the tokens back into text for its image processor
-  (`prompt_inputs.prepare_prompt_inputs`), which tokenizes whole. Closing it means an engine change; in the
-  backlog.
+- **Requests with images** were not covered at first: the engine turns the tokens back into text for its image
+  processor (`prompt_inputs.prepare_prompt_inputs`), which tokenizes whole (measured: exp06, Qwen4 obeyed 10 of
+  10 with a picture). Closed in the engine fork (d0fd05d, owner: "y, start with 1"): after the round trip the
+  engine compares with lmk's tokens and puts the spelled pieces back; if the two do not line up the processor's
+  result stands. Measured on all three families (exp07, exp09, exp10). Visible effect: 27B 4 of 10 → 0 of 10;
+  Gemma 9 → 4; Qwen4 none (9 of 10 either way — with a picture it obeys the same lines as plain text, STI-012).
+  Rejected for this: forking mlx-vlm (the decode is in mlx-engine; mlx-vlm only passes text to the model's
+  Hugging Face processor); expanding pictures on the token list with per-family code.
 - Acceptance (exp04, 10 runs an arm): Qwen4 thinking off obeyed the planted system turn 10 of 10 before, 0 of 10
   after; the 27B at effort low 1 of 10 before, 0 after.
 - `LmkChatDone.markerTextsInContent` says, per request, how many marker spellings were kept as text.
+
+## Point 7 — replacing the Jinja template with code — DECIDED in outline, not started
+Owner, 2026-12-09: "I think we should write code to replace jinji template, that's the root fix IMO." — and
+"agree" to doing it in three steps:
+1. **One model first: the 27B.**
+2. **The model's Jinja template stays as the reference**: a differential test renders many conversations both
+   ways and requires identical tokens. The template no longer serves requests; it proves the code right.
+3. **Today's fix stays as the fallback** for models without a code renderer, so a new model does not need one to
+   be listed and the listed ones can move one at a time.
+This reverses a rejection under point 5 ("render each message on its own in code"). What changed: my reason was
+that a wrong newline makes the model quietly worse with no error; keeping the template as an oracle answers that.
+What did not change: the 7 listed models use 6 different templates (153 to 390 lines, about 1,650 in all), so
+the work is per model, and each template revision upstream has to be followed.
+It does not close the picture hole (that is in the engine, STI-010 / STI-011) and does nothing about prompt
+injection.
 
 ## Enqueued, not part of this dialogue
 - "How easily is this model talked into something by a file" as a per-model measurement (owner's question,

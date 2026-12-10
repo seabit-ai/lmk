@@ -379,8 +379,10 @@ keep working and yours can do better:
   prompt into the cache and generates nothing.
 - **What is in a message is text.** `<|im_start|>`, `<think>`, `<tool_call>` and the model's other control
   markers, when they appear inside a message — a source file about chat templates, a log, a web page — reach the
-  model as plain characters, on every model. Only the markers lmk itself writes around the messages are markers.
-  (Not yet for messages with images.)
+  model as plain characters, on every model, with or without pictures in the conversation. Only the markers lmk
+  itself writes around the messages are markers. This stops a file from posing as the system by spelling a marker;
+  it does not stop a file from persuading a model in plain words — how easily differs by model, see each model's
+  Known issues.
 - **The context size is on `GET /v1/models`**, as `context_length` and `max_model_len` (the same number under
   the two names agents read): the context in use on this Mac, the one `lmk status` shows.
 - **A conversation longer than the context** is refused before anything is sent, streaming or not: HTTP 400
