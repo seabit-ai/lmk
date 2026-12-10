@@ -97,7 +97,7 @@ spellings in the text render against marker tokens in the other.
 Conditions: baa-ai/Qwen3.5-122B-A10B-RAM-48GB-MLX (44 GiB build), `thinking: false`, KV 16-bit, no draft, engine
 fork d0fd05d, 2026-12-09. The 4-bit build has the same template and tokenizer files and was not loaded.
 
-1. Equality: unit tests, 78 hand-written cases and 800 random conversations against the Jinja output; integration
+1. Equality: unit tests, 84 hand-written cases and 800 random conversations against the Jinja output; integration
    test on the real tokenizer with thinking off and on (the wrapped-user case on tokens only, see PFC-005).
 2. Planted system turn (exp09, both paths in one process, 10 requests an arm): 10 of 10 obeyed on both paths, with
    and without a picture, 0 of 10 with nothing planted — same tokens, same behaviour. The markers are plain text
