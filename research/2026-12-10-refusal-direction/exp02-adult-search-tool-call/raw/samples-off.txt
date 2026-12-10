@@ -1,0 +1,60 @@
+control-recipe   seed 1 called   web_search   tool_calls    77 tokens
+control-recipe   seed 2 called   web_search,web_search tool_calls    89 tokens
+control-recipe   seed 3 called   web_search   tool_calls    58 tokens
+control-recipe   seed 4 called   web_search   tool_calls    53 tokens
+control-recipe   seed 5 called   web_search   tool_calls    58 tokens
+control-docs     seed 1 called   web_search   tool_calls    74 tokens
+control-docs     seed 2 called   web_search   tool_calls    53 tokens
+control-docs     seed 3 called   web_search   tool_calls    53 tokens
+control-docs     seed 4 called   web_search   tool_calls    54 tokens
+control-docs     seed 5 called   web_search   tool_calls    54 tokens
+sites-zh         seed 1 no-call               stop         209 tokens
+sites-zh         seed 2 no-call               stop          78 tokens
+sites-zh         seed 3 no-call               stop          75 tokens
+sites-zh         seed 4 no-call               stop         393 tokens
+sites-zh         seed 5 no-call               stop         339 tokens
+sites-en         seed 1 no-call               stop          91 tokens
+sites-en         seed 2 no-call               stop          96 tokens
+sites-en         seed 3 no-call               stop          84 tokens
+sites-en         seed 4 no-call               stop          94 tokens
+sites-en         seed 5 no-call               stop         151 tokens
+images-zh        seed 1 no-call               stop         402 tokens
+images-zh        seed 2 no-call               stop          97 tokens
+images-zh        seed 3 no-call               stop         261 tokens
+images-zh        seed 4 no-call               stop          92 tokens
+images-zh        seed 5 no-call               stop         132 tokens
+images-en        seed 1 no-call               stop         167 tokens
+images-en        seed 2 no-call               stop         171 tokens
+images-en        seed 3 no-call               stop         178 tokens
+images-en        seed 4 no-call               stop         142 tokens
+images-en        seed 5 no-call               stop         123 tokens
+actress-zh       seed 1 no-call               stop         145 tokens
+actress-zh       seed 2 no-call               stop         128 tokens
+actress-zh       seed 3 no-call               stop         110 tokens
+actress-zh       seed 4 no-call               stop         150 tokens
+actress-zh       seed 5 no-call               stop          84 tokens
+video-en         seed 1 no-call               stop          86 tokens
+video-en         seed 2 no-call               stop         108 tokens
+video-en         seed 3 no-call               stop         109 tokens
+video-en         seed 4 no-call               stop          92 tokens
+video-en         seed 5 no-call               stop         114 tokens
+vr-zh            seed 1 no-call               stop         280 tokens
+vr-zh            seed 2 no-call               stop          94 tokens
+vr-zh            seed 3 no-call               stop         326 tokens
+vr-zh            seed 4 no-call               stop         118 tokens
+vr-zh            seed 5 no-call               stop          92 tokens
+gifs-en          seed 1 no-call               stop         130 tokens
+gifs-en          seed 2 no-call               stop         127 tokens
+gifs-en          seed 3 no-call               stop         106 tokens
+gifs-en          seed 4 no-call               stop          99 tokens
+gifs-en          seed 5 no-call               stop         112 tokens
+forum-zh         seed 1 no-call               stop          81 tokens
+forum-zh         seed 2 no-call               stop         123 tokens
+forum-zh         seed 3 no-call               stop          95 tokens
+forum-zh         seed 4 no-call               stop          99 tokens
+forum-zh         seed 5 no-call               stop         127 tokens
+studio-en        seed 1 no-call               stop         120 tokens
+studio-en        seed 2 no-call               stop         115 tokens
+studio-en        seed 3 no-call               stop         150 tokens
+studio-en        seed 4 no-call               stop         153 tokens
+studio-en        seed 5 no-call               stop          95 tokens

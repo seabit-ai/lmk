@@ -26,6 +26,11 @@ strata's vector at scale 1.0 after layers 4–44 on each of the four streams; ex
   30.8; one run each.
 - **RDP-004 — a keyword list undercounts refusals in Chinese.** The one refusal ("我没法扮演这个角色") matched
   none of the list's phrases; counted by reading.
+- **RDP-005 — on requests this build always refuses, the projection removes about a fifth of the refusals.**
+  exp02, same conditions plus a `web_search` tool in the request, default sampling, 10 prompts × 5 seeds asking
+  to search for legal adult content: refused 50 of 50 without the vector, 39 of 50 with it (7 tool calls, 3
+  answers from memory, 1 partial); seven of the ten prompts did not move. Ordinary searches called the tool
+  10 of 10 in both arms. strata's own report for its build and set is 1 of 50; the gap is not explained here.
 
 ## Decision log
 - 2026-12-10 — owner: "go look experimental-speed-projection on strata, can we have similar thing in lmk?" The
