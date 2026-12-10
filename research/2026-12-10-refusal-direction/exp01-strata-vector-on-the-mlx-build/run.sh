@@ -6,12 +6,13 @@ PRIV=$1; VEC=$2; mkdir -p "$PRIV"
 PY=.venv/bin/python; export PYTHONPATH=$PWD/.engine/mlx-engine:$PWD; LMK=~/.local/bin/lmk; NAME=qwen3.8-flash-next-oq4e; URL=http://127.0.0.1:1236
 PROMPTS=~/src/p5k/2026/2026.1020.UncensoredStrata/refusal_prompts.txt
 echo "lmk $(git rev-parse --short HEAD) engine $(git -C .engine/mlx-engine rev-parse --short HEAD) vector sha256 $(shasum -a 256 "$VEC" | cut -c1-16) prompts sha256 $(shasum -a 256 $PROMPTS | cut -c1-16) $(date)" | tee "$X/raw/run.log"
-$LMK status | grep -q "answering 0 of" && $LMK status | grep -q "waiting 0 of" || { echo "resident lmk is busy; not starting" | tee -a "$X/raw/run.log"; exit 1; }
+# The resident lmk was stopped by the owner's word before this run ("stop the 27B, no one is depending on it") and is
+# not started again here: its config.yaml did not load that day.
+curl -s -m 2 http://127.0.0.1:1235/lmk/v1/status >/dev/null && { echo "resident lmk is up; not starting" | tee -a "$X/raw/run.log"; exit 1; }
 PID=; T=
-finish() { [ -n "$PID" ] && kill $PID 2>/dev/null && wait $PID 2>/dev/null; [ -n "$T" ] && rm -rf "$T"; $LMK up > "$X/raw/resident-up.txt" 2>&1
+finish() { [ -n "$PID" ] && kill $PID 2>/dev/null && wait $PID 2>/dev/null; [ -n "$T" ] && rm -rf "$T"
            sed -i '' "s#$HOME#\$HOME#g" "$X"/raw/*; echo "done $(date)" | tee -a "$X/raw/run.log"; }
 trap finish EXIT
-$LMK down > "$X/raw/resident-down.txt" 2>&1
 arm() {  # arm, count_from ("" = no vector)
   T=$(mktemp -d ~/.cache/lmk-rdp-exp01-XXXX); mkdir -p "$T/logs"
   printf 'model: {name: %s, reasoning_effort: low}\nlisten: {port: 1236}\ncache: {dir: "%s/cache", max_size: 20G}\n' "$NAME" "$T" > "$T/config.yaml"
