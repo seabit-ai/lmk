@@ -1,0 +1,11 @@
+lmk 10fdbb3 engine d0fd05d model b1fed839da5132038abb0e09ebf626064b7f8e21 Thu Dec 10 01:03:56 PST 2026
+resident down exit 0
+copy exit 0 01:04:39
+up 01:05:20
+loaded: rss 10.8 GiB · phys_footprint: 71 GB · memory pressure: normal · 78% of 96.0 GB free · lmk holds 70.6 GB · 29.8 GB of the model stays on SSD (its n-gram table; automatic: the whole model does not fit this Mac)
+bench exit 0 01:05:57
+after-bench: rss 11.4 GiB · phys_footprint: 72 GB · memory pressure: normal · 20% of 96.0 GB free · lmk holds 70.9 GB · 29.8 GB of the model stays on SSD (its n-gram table; automatic: the whole model does not fit this Mac)
+after-reads: rss 19.4 GiB · phys_footprint: 73 GB · memory pressure: normal · 17% of 96.0 GB free · lmk holds 72.0 GB · 29.8 GB of the model stays on SSD (its n-gram table; automatic: the whole model does not fit this Mac)
+tasks: {"rounds": 5, "t1": 5, "t2": 5, "t3": 5}
+after-tasks: rss 19.5 GiB · phys_footprint: 72 GB · memory pressure: normal · 19% of 96.0 GB free · lmk holds 70.8 GB · 29.8 GB of the model stays on SSD (its n-gram table; automatic: the whole model does not fit this Mac)
+done 01:11:50

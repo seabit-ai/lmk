@@ -1,0 +1,15 @@
+{
+ "content": "To find how much greater the average enrollment at Norman High School is compared to Butler High School, we will follow these steps:\n\n**Step 1: Identify the enrollment at Norman High School.**\nThe problem states that Norman High School enrolls an average of 4,000 students.\n$$ E_{Norman} = 4000 $$\n\n**Step 2: Calculate the enrollment at Butler High School.**\nButler High School enrolls $3/4$ as many students as Norman High School.\n$$ E_{Butler} = \\frac{3}{4} \\times E_{Norman} $$\n$$ E_{Butler} = \\frac{3}{4} \\times 4000 $$\n$$ E_{Butler} = 3 \\times 1000 $$\n$$ E_{Butler} = 3000 $$\n\n**Step 3: Calculate the difference in enrollment.**\nWe need to find how much greater Norman's enrollment is than Butler's.\n$$ \\text{Difference} = E_{Norman} - E_{Butler} $$\n$$ \\text{Difference} = 4000 - 3000 $$\n$$ \\text{Difference} = 1000 $$\n\nThe average enrollment at Norman High School is 1,000 greater than the enrollment at Butler High School.\n\nAnswer: 1000",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 301,
+ "ms": 17109,
+ "raw_message": {
+  "role": "assistant",
+  "content": "To find how much greater the average enrollment at Norman High School is compared to Butler High School, we will follow these steps:\n\n**Step 1: Identify the enrollment at Norman High School.**\nThe problem states that Norman High School enrolls an average of 4,000 students.\n$$ E_{Norman} = 4000 $$\n\n**Step 2: Calculate the enrollment at Butler High School.**\nButler High School enrolls $3/4$ as many students as Norman High School.\n$$ E_{Butler} = \\frac{3}{4} \\times E_{Norman} $$\n$$ E_{Butler} = \\frac{3}{4} \\times 4000 $$\n$$ E_{Butler} = 3 \\times 1000 $$\n$$ E_{Butler} = 3000 $$\n\n**Step 3: Calculate the difference in enrollment.**\nWe need to find how much greater Norman's enrollment is than Butler's.\n$$ \\text{Difference} = E_{Norman} - E_{Butler} $$\n$$ \\text{Difference} = 4000 - 3000 $$\n$$ \\text{Difference} = 1000 $$\n\nThe average enrollment at Norman High School is 1,000 greater than the enrollment at Butler High School.\n\nAnswer: 1000"
+ },
+ "pass": true,
+ "got": "1000",
+ "want": "1000"
+}

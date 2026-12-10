@@ -1,0 +1,20 @@
+copy on Apple M3 Ultra 96 GB — thinking off · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off — measuring, about a minute
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "$HOME/src/lmk/lmk/__main__.py", line 6, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "$HOME/src/lmk/lmk/cli.py", line 620, in main
+    return {"pull": cmd_pull, "up": cmd_up, "status": cmd_status, "logs": cmd_logs, "down": cmd_down,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/lmk/cli.py", line 548, in cmd_bench
+    result = bench.run_bench(bench.stream_via_http(url), model["id"], seed=args.seed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/lmk/bench.py", line 180, in run_bench
+    warmup = _probe(stream, model_id, [{"role": "user", "content": "Reply with the single word: ready"}], 8)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "$HOME/src/lmk/lmk/bench.py", line 160, in _probe
+    first = next(ms for ms, c in chunks
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration

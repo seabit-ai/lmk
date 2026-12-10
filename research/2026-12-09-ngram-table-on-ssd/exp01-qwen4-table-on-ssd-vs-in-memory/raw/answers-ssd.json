@@ -1,0 +1,32 @@
+{
+ "prose": {
+  "content": "The sky appears blue because of a phenomenon called Rayleigh scattering. When sunlight reaches Earth's atmosphere, it encounters gas molecules that are much smaller than the wavelengths of visible light. Shorter wavelengths of light—such as blue and violet—scatter more strongly off these molecules than longer wavelengths like red and yellow. Although violet light actually scatters even more than blue, the sky appears blue rather than violet because the sun emits less violet light, the human eye is far more sensitive to blue, and some violet is absorbed by the upper atmosphere. The net result is that when you look at the sky away from the sun, your eyes receive scattered light that is dominated by short blue wavelengths, giving the sky its characteristic blue color.",
+  "tool_calls": [],
+  "completion_tokens": 145
+ },
+ "code": {
+  "content": "```python\ndef merge_sorted_lists(list1, list2):\n    \"\"\"Merge two sorted lists into a single sorted list.\"\"\"\n    merged = []\n    i, j = 0, 0\n\n    while i < len(list1) and j < len(list2):\n        if list1[i] <= list2[j]:\n            merged.append(list1[i])\n            i += 1\n        else:\n            merged.append(list2[j])\n            j += 1\n\n    # Append any remaining elements\n    while i < len(list1):\n        merged.append(list1[i])\n        i += 1\n    while j < len(list2):\n        merged.append(list2[j])\n        j += 1\n\n    return merged\n```",
+  "tool_calls": [],
+  "completion_tokens": 162
+ },
+ "list": {
+  "content": "Here are the eight planets of the solar system, each with a key fact:\n\n1. **Mercury** – It has virtually no atmosphere, so temperatures swing from 430°C during the day to −180°C at night.\n2. **Venus** – It rotates in the opposite direction to most planets, meaning the Sun rises in the west and sets in the east.\n3. **Earth** – It is the only known planet to harbor life, and about 71% of its surface is covered by water.\n4. **Mars** – It hosts the tallest volcano in the solar system, Olympus Mons, which stands roughly 21 km high.\n5. **Jupiter** – Its Great Red Spot is a massive storm that has been raging for at least 350 years and is wide enough to swallow Earth.\n6. **Saturn** – Its average density is so low that it would float in water if",
+  "tool_calls": [],
+  "completion_tokens": 200
+ },
+ "chinese": {
+  "content": "长江是中国第一长河，全长约6300公里，也是世界第三长河，自西向东横贯中国大陆，最终注入东海。它流经青藏高原、四川盆地、长江中下游平原等地形区，滋养了广袤的农田与城市，孕育了璀璨的中华文明。作为中华民族的母亲河之一，长江至今仍是数亿人民生活、灌溉、交通与生态维系的重要命脉。",
+  "tool_calls": [],
+  "completion_tokens": 84
+ },
+ "tools": {
+  "content": null,
+  "tool_calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \"wc -l README.md\"}"
+   }
+  ],
+  "completion_tokens": 30
+ }
+}

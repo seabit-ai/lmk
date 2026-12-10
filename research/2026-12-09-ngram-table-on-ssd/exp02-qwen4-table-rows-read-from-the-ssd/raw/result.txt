@@ -1,0 +1,7 @@
+original files (method check): 10.73 GiB of 10.73 GiB of the table in memory (100.0%)
+copy, before load: 0.00 GiB of 10.73 GiB of the table in memory (0.0%)
+copy, after load: 0.00 GiB of 10.73 GiB of the table in memory (0.0%)
+read-A {"promptTokens": 33954, "cachedTokens": 0, "completionTokens": 16, "totalMs": 68012}
+copy, after read A: 5.61 GiB of 10.73 GiB of the table in memory (52.3%)
+read-B {"promptTokens": 33954, "cachedTokens": 0, "completionTokens": 16, "totalMs": 25803}
+copy, after read B: 5.22 GiB of 10.73 GiB of the table in memory (48.7%)

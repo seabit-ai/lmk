@@ -1,0 +1,10 @@
+lmk 765fc86 engine d0fd05d Wed Dec  9 22:48:57 PST 2026
+prepare exit 0
+ 25G	$HOME/.cache/lmk-ngt-exp01-noWP/model
+memory loaded: rss 30.7 GiB · phys_footprint: 31 GB · memory pressure: normal · 62% of 96.0 GB free · lmk holds 30.3 GB
+memory bench exit 0
+memory after-30k-read: rss 30.8 GiB · phys_footprint: 33 GB · memory pressure: normal · 61% of 96.0 GB free · lmk holds 31.6 GB
+ssd loaded: rss 19.9 GiB · phys_footprint: 20 GB · memory pressure: normal · 94% of 96.0 GB free · lmk holds 19.6 GB
+ssd bench exit 0
+ssd after-30k-read: rss 25.3 GiB · phys_footprint: 22 GB · memory pressure: normal · 72% of 96.0 GB free · lmk holds 20.9 GB
+done 22:51:22

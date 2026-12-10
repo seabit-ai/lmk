@@ -1,0 +1,14 @@
+{
+ "content": "MOUNTAINS ARE THE EARTH'S MOST MAJESTIC NATURAL FORMATIONS, RISING TOWARD THE SKY WITH TIMELESS GRANDURE.",
+ "reasoning": "The user wants me to write one sentence about mountains, and the entire sentence must be in capital letters. Let me compose a simple, clear sentence about mountains and make sure every letter is capitalized.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 75,
+ "ms": 4507,
+ "raw_message": {
+  "role": "assistant",
+  "content": "MOUNTAINS ARE THE EARTH'S MOST MAJESTIC NATURAL FORMATIONS, RISING TOWARD THE SKY WITH TIMELESS GRANDURE.",
+  "reasoning_content": "The user wants me to write one sentence about mountains, and the entire sentence must be in capital letters. Let me compose a simple, clear sentence about mountains and make sure every letter is capitalized.\n"
+ },
+ "pass": true
+}

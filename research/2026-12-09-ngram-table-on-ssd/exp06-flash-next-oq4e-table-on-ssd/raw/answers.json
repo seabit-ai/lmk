@@ -1,0 +1,32 @@
+{
+ "prose": {
+  "content": "The sky appears blue due to a phenomenon known as Rayleigh scattering, which occurs when sunlight interacts with the gases and particles in Earth's atmosphere. Sunlight is composed of all colors of the visible spectrum, each traveling at different wavelengths; shorter wavelengths, such as blue and violet, are scattered much more strongly by the tiny nitrogen and oxygen molecules in the air than longer wavelengths like red and yellow. Although violet light is scattered even more than blue, our eyes are more sensitive to blue light, and some violet light is absorbed by the upper atmosphere, resulting in the dominant blue hue we perceive during the day.",
+  "tool_calls": [],
+  "completion_tokens": 122
+ },
+ "code": {
+  "content": "```python\ndef merge_sorted_lists(list1: list, list2: list) -> list:\n    merged = []\n    i, j = 0, 0\n    while i < len(list1) and j < len(list2):\n        if list1[i] <= list2[j]:\n            merged.append(list1[i])\n            i += 1\n        else:\n            merged.append(list2[j])\n            j += 1\n    merged.extend(list1[i:])\n    merged.extend(list2[j:])\n    return merged\n```",
+  "tool_calls": [],
+  "completion_tokens": 119
+ },
+ "list": {
+  "content": "Here are the eight planets of the solar system, listed in order from the Sun, along with one interesting fact for each:\n\n1. **Mercury**  \n   It is the smallest planet in the solar system and has the most extreme temperature variations, ranging from about 430°C (800°F) during the day to -180°C (-290°F) at night.\n\n2. **Venus**  \n   Venus rotates in the opposite direction to most other planets (retrograde rotation), meaning the Sun rises in the west and sets in the east.\n\n3. **Earth**  \n   It is the only known planet to support life and the only one with liquid water on its surface.\n\n4. **Mars**  \n   Mars is home to Olympus Mons, the tallest volcano in the solar system, which is nearly three times the height of Mount Everest.\n\n5. **Jupiter**  \n   It is the largest planet in the",
+  "tool_calls": [],
+  "completion_tokens": 200
+ },
+ "chinese": {
+  "content": "长江是中国第一大河，也是亚洲最长的河流，发源于青藏高原唐古拉山脉，最终注入东海。\n\n它全长约6300公里，流域面积广阔，滋养了沿岸丰富的生态系统，并孕育了灿烂的中华文明。\n\n作为重要的水运通道和水资源宝库，长江对中国的经济发展、生态保护及社会生活具有不可替代的战略意义。",
+  "tool_calls": [],
+  "completion_tokens": 74
+ },
+ "tools": {
+  "content": null,
+  "tool_calls": [
+   {
+    "name": "shell",
+    "arguments": "{\"command\": \"wc -l README.md\"}"
+   }
+  ],
+  "completion_tokens": 30
+ }
+}

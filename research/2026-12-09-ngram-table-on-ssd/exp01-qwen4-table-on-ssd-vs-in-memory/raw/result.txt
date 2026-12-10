@@ -1,0 +1,7 @@
+memory answers written {'prose': 145, 'code': 162, 'list': 200, 'chinese': 84, 'tools': 30}
+ssd answers written {'prose': 145, 'code': 162, 'list': 200, 'chinese': 84, 'tools': 30}
+answers prose same
+answers code same
+answers list same
+answers chinese same
+answers tools same

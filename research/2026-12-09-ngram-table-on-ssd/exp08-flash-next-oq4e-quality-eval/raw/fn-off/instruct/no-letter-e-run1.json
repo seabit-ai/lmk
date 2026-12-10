@@ -1,0 +1,13 @@
+{
+ "content": "Blue waters swirl wildly. A salty vastness surrounds us.",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 13,
+ "ms": 1207,
+ "raw_message": {
+  "role": "assistant",
+  "content": "Blue waters swirl wildly. A salty vastness surrounds us."
+ },
+ "pass": false
+}

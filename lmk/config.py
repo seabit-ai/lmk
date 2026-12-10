@@ -14,7 +14,7 @@ from typing import Optional
 import yaml
 
 from lmk.memory import get_current_memory
-from lmk.models import DEFAULT_MODEL_NAME, TESTED_MODELS, auto_kv_cache_bits, mac_memory_gb
+from lmk.models import DEFAULT_MODEL_NAME, TESTED_MODELS, auto_kv_cache_bits, mac_memory_gb, table_on_ssd
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 1235
@@ -58,7 +58,7 @@ class ModelSource:
 
 KV_CACHE_BITS = (16, 8, 4)  # what the engine's batched path quantizes to; 16 means no quantization
 MODEL_KEYS = {"name", "repo", "path", "context_length", "thinking", "reasoning_effort", "kv_cache_bits",
-              "speculative_decoding", "draft", "draft_weights", "draft_tokens", "id"}  # id: refused with its own message below
+              "speculative_decoding", "draft", "draft_weights", "draft_tokens", "ngram_table", "id"}  # id: refused with its own message below
 DRAFT_KINDS = ("mtp", "dflash2")
 
 
@@ -75,6 +75,8 @@ class ModelConfig:
     draft: Optional[str] = None         # which drafter: mtp (the model's own head) / dflash2; None: the model page's default
     draft_weights: Optional[str] = None  # repo / path models only: model (None) / official / a repo / a folder; design 2026-10-20-draft-for-any-model
     draft_tokens: Optional[int] = None  # tokens drafted per round; None: the draft model's own setting
+    ngram_table: Optional[str] = None   # Qwen4-family models: ssd / memory; None (model.repo / model.path left to choose): on SSD when the whole model does not fit (lmk.ngramtable)
+    ngram_table_auto: bool = True       # not set in config.yaml
 
     def template_kwargs(self) -> dict:
         kwargs = {}
@@ -213,10 +215,24 @@ def load_config(path: Optional[Path] = None) -> LmkConfig:
     if draft_tokens is not None and (isinstance(draft_tokens, bool) or not isinstance(draft_tokens, int)
                                      or not 1 <= draft_tokens <= 16):
         raise ConfigError(f"model.draft_tokens must be a whole number from 1 to 16 (tokens drafted per round) — got {draft_tokens!r}")
+    ngram_table = model.get("ngram_table")
+    if ngram_table == "auto":
+        ngram_table = None
+    if ngram_table is not None and ngram_table not in ("ssd", "memory"):
+        raise ConfigError("model.ngram_table must be auto, ssd or memory (where a Qwen4-family model's n-gram embedding table "
+                          f"is kept; auto = in memory when the whole model fits, on SSD when it does not) — got {ngram_table!r}")
+    ngram_table_auto = ngram_table is None
+    if ngram_table is None and source.kind == "name":
+        # a tested model follows the same line as the README's table (models.table_on_ssd): on SSD only where
+        # its page lists it that way and the whole model would leave no useful context. The listed Qwen4 is not
+        # listed that way — it was accepted on SSD on one 96 GB Mac, where it fits anyway (NGT-004)
+        tested = TESTED_MODELS[source.value]
+        ngram_table = "ssd" if table_on_ssd(tested, mac_memory_gb(get_current_memory().read().total_bytes)) else "memory"
     return LmkConfig(
         model=ModelConfig(id=_default_model_id(source), source=source,
                           context_length=context_length, thinking=thinking, reasoning_effort=effort,
-                          kv_cache_bits=int(kv_bits), kv_cache_bits_auto=kv_bits_auto, speculative_decoding=speculative, draft=draft, draft_weights=draft_weights, draft_tokens=draft_tokens),
+                          kv_cache_bits=int(kv_bits), kv_cache_bits_auto=kv_bits_auto, speculative_decoding=speculative, draft=draft, draft_weights=draft_weights, draft_tokens=draft_tokens,
+                          ngram_table=ngram_table, ngram_table_auto=ngram_table_auto),
         host=str(listen.get("host") or DEFAULT_HOST),
         port=int(listen.get("port") or DEFAULT_PORT),
         cache_dir=Path(str(cache.get("dir") or lmk_home() / "cache")).expanduser(),

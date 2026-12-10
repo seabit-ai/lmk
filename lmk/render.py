@@ -66,7 +66,7 @@ def model_choices(names: list[str], mac_gb: int, label: str, states: dict[str, s
                   other_bit_widths: Optional[dict[str, list[str]]] = None) -> str:
     """What `lmk up` asks on its first run and with --choose (design 2026-12-08-model-list): newest on top, the
     recommendation marked on its own row. `states`: name -> downloaded / partly downloaded / not downloaded."""
-    from lmk.models import context_on
+    from lmk.models import context_on, table_on_ssd
 
     width = max(len(n) for n in names)
     ctx = {n: f"{context_on(TESTED_MODELS[n], mac_gb) // 1000:,}k" for n in names}
@@ -77,9 +77,13 @@ def model_choices(names: list[str], mac_gb: int, label: str, states: dict[str, s
         notes = [m.good_for.split(";")[0].replace("`", "")]
         if states.get(name, "not downloaded") != "not downloaded":
             notes.append(states[name])
+        in_memory = m.size_gb
+        if table_on_ssd(m, mac_gb):   # the column is what the model holds in memory; the download is larger
+            in_memory -= m.ngram_table_gb
+            notes.append(f"a {round(m.size_gb)} GB download, {round(m.ngram_table_gb)} GB of it stays on SSD")
         if name == recommended:
             notes.append(f"recommended for {label}")
-        rows.append(f"  {i:>2}  {name:<{width}}   {round(m.size_gb):>2} of {mac_gb} GB   {ctx[name]:>{ctx_width}} context   "
+        rows.append(f"  {i:>2}  {name:<{width}}   {round(in_memory):>2} of {mac_gb} GB   {ctx[name]:>{ctx_width}} context   "
                     + " · ".join(notes))
     also = ["      also: " + ", ".join(f"{o} ({round(TESTED_MODELS[o].size_gb)} GB)" for o in others)
             + f" — {name.rsplit('-', 1)[0]} in heavier files; type a name to pick one"
@@ -226,6 +230,10 @@ def status_block(status: dict, url: str) -> str:
     if memory:
         lines.append(f"  memory     pressure: {memory['pressure']} · {memory['free_percent']}% of "
                      f"{human_bytes(memory['total_bytes'])} free · lmk holds {human_bytes(memory['lmk_gpu_bytes'])}")
+        on_ssd = model.get("ngram_table_on_ssd_bytes")
+        if on_ssd:
+            why = f"automatic for a {model['mac_memory_gb']} GB Mac" if model.get("ngram_table_auto") and model.get("mac_memory_gb") else "set in config"
+            lines[-1] += f" · {human_bytes(on_ssd)} of the model stays on SSD (its n-gram table; {why})"
     cache, totals = status.get("cache"), status.get("totals") or {}
     if cache:
         # cache.max_size is one limit for every model's records: the first pair is the whole directory,

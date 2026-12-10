@@ -53,9 +53,9 @@ def serve() -> int:
         except DraftNotDownloaded as e:
             log.error("LmkDraftMissing", f"{e} — run `lmk pull`, then `lmk up`")
             return EXIT_WILL_NOT_FIX_ITSELF
-    from lmk.modelfit import why_it_does_not_fit
+    from lmk.modelfit import ngram_table_on_ssd_bytes, why_it_does_not_fit
 
-    too_big = why_it_does_not_fit(resolved.path)
+    too_big = why_it_does_not_fit(resolved.path, ngram_table=cfg.model.ngram_table)
     if too_big:
         log.error("LmkModelDoesNotFit", too_big.replace("\n  ", " "), path=str(resolved.path))
         return EXIT_WILL_NOT_FIX_ITSELF
@@ -71,7 +71,9 @@ def serve() -> int:
         return EXIT_WILL_NOT_FIX_ITSELF
 
     draft_weights = (cfg.model.draft_weights or drafts.OWN) if draft_path is not None and cfg.model.source.kind != "name" else None
+    table_on_ssd = ngram_table_on_ssd_bytes(resolved.path, cfg.model.ngram_table)
     log.info("LmkStarting", "loading the resident model", model=cfg.model.id, path=str(resolved.path),
+             ngramTableOnSsdBytes=table_on_ssd, ngramTableSetting=cfg.model.ngram_table or "auto", ngramTableAuto=cfg.model.ngram_table_auto,
              requestedContextLength=cfg.model.context_length, build=build_id(),
              kvCacheBits=cfg.model.kv_cache_bits, kvCacheBitsAuto=cfg.model.kv_cache_bits_auto,
              speculativeDecoding=cfg.model.speculative_decoding,
@@ -82,7 +84,8 @@ def serve() -> int:
                        cache_max_bytes=cfg.cache_max_bytes, repo=cfg.model.source.repo, revision=resolved.revision,
                        max_parallel=cfg.requests.max_parallel, template_kwargs=cfg.model.template_kwargs(),
                        kv_cache_bits=cfg.model.kv_cache_bits, draft_path=draft_path, draft_kind=draft_kind, draft_weights=draft_weights,
-                       draft_tokens=cfg.model.draft_tokens)
+                       draft_tokens=cfg.model.draft_tokens, ngram_table_view=lmk_home() / "model-view",
+                       ngram_table_on_ssd_bytes=table_on_ssd)
     try:
         # a value the template rejects (Qwen3.8 accepts exactly xhigh / medium / low for reasoning_effort; Qwen4
         # xhigh / high / low, and no effort at all next to thinking: false)
@@ -104,7 +107,8 @@ def serve() -> int:
     try:
         server = LmkServer(engine, cfg.host, cfg.port, build=build_id(),
                            config_fingerprint=fingerprint(cfg, resolved.revision), requests=cfg.requests,
-                           kv_cache_bits_auto=cfg.model.kv_cache_bits_auto)
+                           kv_cache_bits_auto=cfg.model.kv_cache_bits_auto,
+                           ngram_table_auto=cfg.model.ngram_table_auto)
     except OSError as e:
         if e.errno != errno.EADDRINUSE:
             raise

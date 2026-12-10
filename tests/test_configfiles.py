@@ -96,3 +96,57 @@ def test_a_config_lmk_cannot_edit_by_text_is_left_exactly_as_it_was(tmp_path, mo
     with pytest.raises(CannotEditConfig):
         set_model_name(path, "gemma-4-e4b-4bit")
     assert path.read_text() == "model: {path: /somewhere}\n"
+
+
+@pytest.fixture
+def mac():
+    from lmk.memory import MemoryReading, get_current_memory, set_current_memory
+
+    class Fixed:
+        def __init__(self, gb): self.gb = gb
+        def read(self): return MemoryReading("normal", 80, self.gb * 1024**3)
+
+    before = get_current_memory()
+    yield lambda gb: set_current_memory(Fixed(gb))
+    set_current_memory(before)
+
+
+def test_choosing_a_model_with_an_ngram_table_writes_where_the_table_goes_and_why(tmp_path, mac):
+    """Owner, 2026-12-10: the choice is written into config.yaml with its reason, not left to a default
+    nobody sees."""
+    from lmk.config import load_config
+
+    mac(32)
+    path = tmp_path / "a" / "config.yaml"
+    seed_config(path, "qwen4-35b-a3b-4bit")
+    line = next(l for l in path.read_text().splitlines() if l.strip().startswith("ngram_table:"))
+    assert line.startswith("  ngram_table: ssd ") and "12 GB lookup table is read from SSD" in line
+    assert "whole model (32 GB) would leave no room for a conversation on this 32 GB Mac" in line
+    model = load_config(path).model
+    assert (model.ngram_table, model.ngram_table_auto) == ("ssd", False)
+
+    mac(96)
+    path = tmp_path / "b" / "config.yaml"
+    seed_config(path, "qwen4-35b-a3b-4bit")
+    line = next(l for l in path.read_text().splitlines() if l.strip().startswith("ngram_table:"))
+    assert line.startswith("  ngram_table: memory ") and "the whole model (32 GB) is loaded on this 96 GB Mac" in line
+
+    path = tmp_path / "c" / "config.yaml"
+    seed_config(path, "qwen3.8-27b-4bit")       # no such table: no line
+    assert not any(l.strip().startswith("ngram_table:") for l in path.read_text().splitlines())
+
+
+def test_choosing_again_replaces_the_table_line_with_the_new_models(tmp_path, mac):
+    mac(96)
+    path = tmp_path / "config.yaml"
+    seed_config(path, "qwen4-35b-a3b-4bit")
+    set_model_name(path, "qwen3.8-flash-next-oq4e")
+    lines = path.read_text().splitlines()
+    table = [l for l in lines if l.strip().startswith("ngram_table:")]
+    assert len(table) == 1 and table[0].startswith("  ngram_table: ssd ") and "32 GB lookup table" in table[0]
+    assert lines[lines.index(table[0]) - 1].strip() == "name: qwen3.8-flash-next-oq4e"
+    set_model_name(path, "qwen3.8-27b-4bit")
+    assert not any(l.strip().startswith("ngram_table:") for l in path.read_text().splitlines())
+    path.write_text("listen:\n  port: 1300\n")
+    set_model_name(path, "qwen4-35b-a3b-4bit")
+    assert path.read_text().startswith("model:\n  name: qwen4-35b-a3b-4bit\n  ngram_table: memory ")

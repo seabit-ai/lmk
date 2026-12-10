@@ -1,0 +1,13 @@
+{
+ "content": "{\n  \"name\": \"Alex Chen\",\n  \"age\": 28,\n  \"city\": \"Seattle\"\n}",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 30,
+ "ms": 2160,
+ "raw_message": {
+  "role": "assistant",
+  "content": "{\n  \"name\": \"Alex Chen\",\n  \"age\": 28,\n  \"city\": \"Seattle\"\n}"
+ },
+ "pass": true
+}

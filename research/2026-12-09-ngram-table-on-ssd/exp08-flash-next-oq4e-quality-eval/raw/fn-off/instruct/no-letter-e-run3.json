@@ -1,0 +1,13 @@
+{
+ "content": "Blue waters hold many fish. Salt flows in a vast pool.",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 14,
+ "ms": 1103,
+ "raw_message": {
+  "role": "assistant",
+  "content": "Blue waters hold many fish. Salt flows in a vast pool."
+ },
+ "pass": false
+}

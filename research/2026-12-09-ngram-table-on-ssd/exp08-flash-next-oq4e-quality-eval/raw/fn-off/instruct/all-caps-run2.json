@@ -1,0 +1,13 @@
+{
+ "content": "MOUNTAINS ARE MIGHTY.",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 9,
+ "ms": 854,
+ "raw_message": {
+  "role": "assistant",
+  "content": "MOUNTAINS ARE MIGHTY."
+ },
+ "pass": false
+}

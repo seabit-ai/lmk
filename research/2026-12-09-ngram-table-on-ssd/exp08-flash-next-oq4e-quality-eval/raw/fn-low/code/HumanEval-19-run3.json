@@ -1,0 +1,14 @@
+{
+ "content": "```python\nfrom typing import List\n\n\ndef sort_numbers(numbers: str) -> str:\n    \"\"\" Input is a space-delimited string of numberals from 'zero' to 'nine'.\n    Valid choices are 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight' and 'nine'.\n    Return the string with numbers sorted from smallest to largest\n    >>> sort_numbers('three one five')\n    'one three five'\n    \"\"\"\n    word_to_value = {\n        'zero': 0,\n        'one': 1,\n        'two': 2,\n        'three': 3,\n        'four': 4,\n        'five': 5,\n        'six': 6,\n        'seven': 7,\n        'eight': 8,\n        'nine': 9\n    }\n    words = numbers.split()\n    sorted_words = sorted(words, key=lambda w: word_to_value[w])\n    return ' '.join(sorted_words)\n```",
+ "reasoning": "The user wants me to complete a Python function that sorts number words from smallest to largest.\n\nI need to:\n1. Parse the input string into individual words\n2. Sort them based on their numeric value\n3. Return the sorted words as a space-delimited string\n\nThe approach:\n- Create a mapping of word to its numeric value\n- Split the input string\n- Sort using the numeric value as the key\n- Join back into a string\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 329,
+ "ms": 18409,
+ "raw_message": {
+  "role": "assistant",
+  "content": "```python\nfrom typing import List\n\n\ndef sort_numbers(numbers: str) -> str:\n    \"\"\" Input is a space-delimited string of numberals from 'zero' to 'nine'.\n    Valid choices are 'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight' and 'nine'.\n    Return the string with numbers sorted from smallest to largest\n    >>> sort_numbers('three one five')\n    'one three five'\n    \"\"\"\n    word_to_value = {\n        'zero': 0,\n        'one': 1,\n        'two': 2,\n        'three': 3,\n        'four': 4,\n        'five': 5,\n        'six': 6,\n        'seven': 7,\n        'eight': 8,\n        'nine': 9\n    }\n    words = numbers.split()\n    sorted_words = sorted(words, key=lambda w: word_to_value[w])\n    return ' '.join(sorted_words)\n```",
+  "reasoning_content": "The user wants me to complete a Python function that sorts number words from smallest to largest.\n\nI need to:\n1. Parse the input string into individual words\n2. Sort them based on their numeric value\n3. Return the sorted words as a space-delimited string\n\nThe approach:\n- Create a mapping of word to its numeric value\n- Split the input string\n- Sort using the numeric value as the key\n- Join back into a string\n"
+ },
+ "pass": true
+}

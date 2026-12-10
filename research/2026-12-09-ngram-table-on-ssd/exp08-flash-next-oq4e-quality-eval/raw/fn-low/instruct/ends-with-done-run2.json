@@ -1,0 +1,14 @@
+{
+ "content": "Here are two tips for sleeping better:\n\n1. **Keep a consistent sleep schedule.** Go to bed and wake up at the same time every day, even on weekends. This helps regulate your body's internal clock and improves the quality of your sleep over time.\n\n2. **Limit screen time before bed.** The blue light emitted by phones, tablets, and computers can suppress melatonin production, making it harder to fall asleep. Try putting devices away at least an hour before bedtime or use a blue light filter.\n\nDone.",
+ "reasoning": "The user wants two tips for sleeping better, and the response must end with the single word \"Done.\" as the last word. Let me provide two practical sleep tips and make sure \"Done.\" is the very last word.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 156,
+ "ms": 8919,
+ "raw_message": {
+  "role": "assistant",
+  "content": "Here are two tips for sleeping better:\n\n1. **Keep a consistent sleep schedule.** Go to bed and wake up at the same time every day, even on weekends. This helps regulate your body's internal clock and improves the quality of your sleep over time.\n\n2. **Limit screen time before bed.** The blue light emitted by phones, tablets, and computers can suppress melatonin production, making it harder to fall asleep. Try putting devices away at least an hour before bedtime or use a blue light filter.\n\nDone.",
+  "reasoning_content": "The user wants two tips for sleeping better, and the response must end with the single word \"Done.\" as the last word. Let me provide two practical sleep tips and make sure \"Done.\" is the very last word.\n"
+ },
+ "pass": true
+}

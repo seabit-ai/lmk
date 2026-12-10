@@ -69,7 +69,7 @@ def test_naming_the_model_two_ways_is_refused(tmp_path):
 
 
 def test_an_unknown_name_points_at_the_list_and_at_repo(tmp_path):
-    with pytest.raises(ConfigError, match=r"not in the tested list \(qwen3.8-27b-4bit, qwen3.8-27b-8bit, qwen3.8-27b-5bit, qwen3.8-27b-6bit, qwen3.5-122b-a10b-4bit, qwen3.5-122b-a10b-48gb, gemma-4-26b-a4b-4bit, gemma-4-e4b-4bit, gemma-4-31b-4bit, qwen4-35b-a3b-4bit\).*model.repo"):
+    with pytest.raises(ConfigError, match=r"not in the tested list \(qwen3.8-27b-4bit, qwen3.8-27b-8bit, qwen3.8-27b-5bit, qwen3.8-27b-6bit, qwen3.5-122b-a10b-4bit, qwen3.5-122b-a10b-48gb, gemma-4-26b-a4b-4bit, gemma-4-e4b-4bit, gemma-4-31b-4bit, qwen4-35b-a3b-4bit, qwen3.8-flash-next-oq4e\).*model.repo"):
         load_config(write(tmp_path, "model: {name: llama-9000}"))
 
 
@@ -200,3 +200,30 @@ def test_draft_weights_is_refused_where_it_would_be_ignored(tmp_path):
         load_config(write(tmp_path, "model: {repo: org/Some-Model, speculative_decoding: true, draft: dflash2}"))
     with pytest.raises(ConfigError, match="draft_weights must be"):
         load_config(write(tmp_path, "model: {repo: org/Some-Model, draft_weights: 3}"))
+
+
+def test_ngram_table_is_auto_unless_the_config_says_ssd_or_memory(tmp_path, mac):
+    mac(32)   # the whole Qwen4 does not fit: on SSD by itself
+    assert load_config(write(tmp_path, "model: {name: qwen4-35b-a3b-4bit}")).model.ngram_table == "ssd"
+    assert load_config(write(tmp_path, "model: {name: qwen3.8-27b-4bit}")).model.ngram_table == "memory"
+    mac(96)   # it fits: in memory unless told otherwise
+    assert load_config(write(tmp_path, "model: {name: qwen4-35b-a3b-4bit}")).model.ngram_table == "memory"
+    assert load_config(write(tmp_path, "model: {name: qwen4-35b-a3b-4bit, ngram_table: auto}")).model.ngram_table == "memory"
+    assert load_config(write(tmp_path, "model: {repo: org/Some-Qwen4-MLX}")).model.ngram_table is None
+    for value in ("ssd", "memory"):
+        assert load_config(write(tmp_path, f"model: {{name: qwen4-35b-a3b-4bit, ngram_table: {value}}}")).model.ngram_table == value
+    with pytest.raises(ConfigError, match="model.ngram_table must be auto, ssd or memory"):
+        load_config(write(tmp_path, "model: {name: qwen4-35b-a3b-4bit, ngram_table: disk}"))
+
+
+def test_a_model_listed_with_its_table_on_ssd_gets_it_there_where_the_whole_model_leaves_no_room(tmp_path, mac):
+    """The same line as the README's table: Flash-Next whole passes the fit check on a 128 GB Mac and would be
+    left with a few thousand tokens of context (design 2026-12-09-ngram-table-on-ssd, point 1 revised)."""
+    path = write(tmp_path, "model: {name: qwen3.8-flash-next-oq4e}")
+    for gb, where in ((96, "ssd"), (128, "ssd"), (192, "memory"), (512, "memory")):
+        mac(gb)
+        model = load_config(path).model
+        assert (model.ngram_table, model.ngram_table_auto) == (where, True), gb
+    mac(96)
+    model = load_config(write(tmp_path, "model: {name: qwen3.8-flash-next-oq4e, ngram_table: ssd}")).model
+    assert (model.ngram_table, model.ngram_table_auto) == ("ssd", False)

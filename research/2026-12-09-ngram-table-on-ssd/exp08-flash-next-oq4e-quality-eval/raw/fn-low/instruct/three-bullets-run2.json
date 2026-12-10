@@ -1,0 +1,14 @@
+{
+ "content": "- Data loss from hardware failure, corruption, or accidental deletion becomes permanent and unrecoverable.\n- A security breach such as ransomware encryption or malicious tampering can destroy all data with no way to restore it.\n- Human errors like a mistaken DROP TABLE or a failed migration cannot be undone, leading to irreversible data loss.",
+ "reasoning": "The user wants exactly three bullet points about risks of running a database without backups. Each bullet must start with '- ' and nothing else should be included in my response.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 104,
+ "ms": 6378,
+ "raw_message": {
+  "role": "assistant",
+  "content": "- Data loss from hardware failure, corruption, or accidental deletion becomes permanent and unrecoverable.\n- A security breach such as ransomware encryption or malicious tampering can destroy all data with no way to restore it.\n- Human errors like a mistaken DROP TABLE or a failed migration cannot be undone, leading to irreversible data loss.",
+  "reasoning_content": "The user wants exactly three bullet points about risks of running a database without backups. Each bullet must start with '- ' and nothing else should be included in my response.\n"
+ },
+ "pass": true
+}

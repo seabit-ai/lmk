@@ -1,0 +1,54 @@
+{
+ "pass": true,
+ "steps": [
+  {
+   "content": "",
+   "reasoning": "",
+   "tool_calls": [
+    {
+     "id": "call_cf366f59427441e5",
+     "type": "function",
+     "function": {
+      "name": "file_read",
+      "arguments": "{\"path\": \"todo.md\"}"
+     }
+    }
+   ],
+   "finish": "tool_calls",
+   "tokens": 26,
+   "ms": 2707
+  },
+  {
+   "content": "",
+   "reasoning": "",
+   "tool_calls": [
+    {
+     "id": "call_93f7afda3589413d",
+     "type": "function",
+     "function": {
+      "name": "file_edit",
+      "arguments": "{\"path\": \"todo.md\", \"old_text\": \"- pay rent\", \"new_text\": \"- pay rent\\n- call the dentist\"}"
+     }
+    }
+   ],
+   "finish": "tool_calls",
+   "tokens": 60,
+   "ms": 3763
+  },
+  {
+   "content": "Done! The todo list now reads:\n\n```\n- water plants\n- pay rent\n- call the dentist\n```",
+   "reasoning": "",
+   "tool_calls": [],
+   "finish": "stop",
+   "tokens": 26,
+   "ms": 2338
+  }
+ ],
+ "tokens": 112,
+ "ms": 8808,
+ "finish": "stop",
+ "final_files": {
+  "todo.md": "- water plants\n- pay rent\n- call the dentist\n"
+ },
+ "content": "Done! The todo list now reads:\n\n```\n- water plants\n- pay rent\n- call the dentist\n```"
+}

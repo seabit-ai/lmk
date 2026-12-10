@@ -1,0 +1,15 @@
+{
+ "content": "To find how much greater the average enrollment at Norman High School is compared to Butler High School, we will follow these steps:\n\n**Step 1: Determine the average enrollment at Norman High School.**\nAccording to the problem, Norman High School enrolls an average of 4000 students.\n$$N = 4000$$\n\n**Step 2: Calculate the average enrollment at Butler High School.**\nButler High School enrolls $\\frac{3}{4}$ as many students as Norman High School.\n$$B = \\frac{3}{4} \\times N$$\n$$B = \\frac{3}{4} \\times 4000$$\n$$B = 3 \\times \\frac{4000}{4}$$\n$$B = 3 \\times 1000$$\n$$B = 3000$$\nSo, Butler High School enrolls an average of 3000 students.\n\n**Step 3: Calculate the difference between the two enrollments.**\nWe need to find how much greater Norman's enrollment is than Butler's. This is done by subtracting Butler's enrollment from Norman's enrollment.\n$$\\text{Difference} = N - B$$\n$$\\text{Difference} = 4000 - 3000$$\n$$\\text{Difference} = 1000$$\n\nAlternatively, we can calculate the difference directly using the fraction. Since Butler is $\\frac{3}{4}$ of Norman, the difference is $1 - \\frac{3}{4} = \\frac{1}{4}$ of Norman's enrollment.\n$$\\text{Difference} = \\frac{1}{4} \\times 4000 = 1000$$\n\nAnswer: 1000",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 384,
+ "ms": 21542,
+ "raw_message": {
+  "role": "assistant",
+  "content": "To find how much greater the average enrollment at Norman High School is compared to Butler High School, we will follow these steps:\n\n**Step 1: Determine the average enrollment at Norman High School.**\nAccording to the problem, Norman High School enrolls an average of 4000 students.\n$$N = 4000$$\n\n**Step 2: Calculate the average enrollment at Butler High School.**\nButler High School enrolls $\\frac{3}{4}$ as many students as Norman High School.\n$$B = \\frac{3}{4} \\times N$$\n$$B = \\frac{3}{4} \\times 4000$$\n$$B = 3 \\times \\frac{4000}{4}$$\n$$B = 3 \\times 1000$$\n$$B = 3000$$\nSo, Butler High School enrolls an average of 3000 students.\n\n**Step 3: Calculate the difference between the two enrollments.**\nWe need to find how much greater Norman's enrollment is than Butler's. This is done by subtracting Butler's enrollment from Norman's enrollment.\n$$\\text{Difference} = N - B$$\n$$\\text{Difference} = 4000 - 3000$$\n$$\\text{Difference} = 1000$$\n\nAlternatively, we can calculate the difference directly using the fraction. Since Butler is $\\frac{3}{4}$ of Norman, the difference is $1 - \\frac{3}{4} = \\frac{1}{4}$ of Norman's enrollment.\n$$\\text{Difference} = \\frac{1}{4} \\times 4000 = 1000$$\n\nAnswer: 1000"
+ },
+ "pass": true,
+ "got": "1000",
+ "want": "1000"
+}

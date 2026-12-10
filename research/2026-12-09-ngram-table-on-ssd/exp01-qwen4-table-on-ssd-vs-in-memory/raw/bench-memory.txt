@@ -1,0 +1,11 @@
+6a3a6ed7b4200b658fb10b690d869272e93cb598 on Apple M3 Ultra 96 GB — thinking off · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off — measuring, about a minute
+  answer           matches the reference   (1, 2, 3, 4, 5… 20)
+  next step        0.04 s to continue a 4,045-token conversation (reading it the first time took 2.8 s; now it comes back from disk)
+  prefill             1424 tokens/s
+  cached prefill     1348k tokens/s   (4,044 of 4,045 from disk; first token 0.04 s incl. the last partial block)
+  decode, prose       69.1 tokens/s
+  decode, code        68.7 tokens/s
+  answers start    prose '# The Keeper of Solace Point Maren had not spoke…' · code '# LRU Cache Implementation in Python ```python f…'
+
+  seed 728650   ·   row for docs/benchmarks.md:
+| Apple M3 Ultra | 96 GB | 6a3a6ed7b4200b658fb10b690d869272e93cb598 | 1,033,216 | 1424 tok/s (4,045 tokens) | 1348k tok/s (4,044 cached; first token 0.04 s) | 69.1 tok/s prose · 68.7 code | dev | d0fd05d | 2026-12-09 |

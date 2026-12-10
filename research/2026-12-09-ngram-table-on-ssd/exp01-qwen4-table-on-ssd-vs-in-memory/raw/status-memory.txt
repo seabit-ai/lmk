@@ -1,0 +1,17 @@
+✓ lmk is up    http://127.0.0.1:1299/v1   (OpenAI-compatible)
+  model      6a3a6ed7b4200b658fb10b690d869272e93cb598 · text, image in · 1,033,216 tokens (asked for 1,048,576; lowered to fit this Mac's memory)
+  settings   thinking off · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off
+  sampling   temp 1.0 · top_p 0.95 · top_k 20   (the model's generation_config; a request may override)
+  memory     pressure: normal · 61% of 96.0 GB free · lmk holds 30.5 GB
+  cache      5.5 GB of 20.0 GB in ~/.cache/lmk-ngt-exp01-noWP/home-memory/cache · since start 9% of prompt tokens came from it (4,044 of 42,581)
+  requests   answering 0 of 2 · waiting 0 of 16 · tokens in memory 0 of 1,860,602
+  since start  12 answered · 0 refused · 0 failed · 0 cancelled · up 54s · build dev
+
+  idle — no requests
+
+  just finished
+  ngt-exp01-memory-tools    250 prompt (0 cached) · first token 0.2s · 30 tokens at 71/s · tool call · 0s ago
+  ngt-exp01-memory-chinese  29 prompt (0 cached) · first token 0.1s · 84 tokens at 70/s · stop · 0s ago
+  ngt-exp01-memory-list     35 prompt (0 cached) · first token 0.1s · 200 tokens at 70/s · length · 2s ago
+  ngt-exp01-memory-code     36 prompt (0 cached) · first token 0.1s · 162 tokens at 70/s · stop · 5s ago
+  ngt-exp01-memory-prose    34 prompt (0 cached) · first token 0.1s · 145 tokens at 70/s · stop · 7s ago

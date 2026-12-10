@@ -1,0 +1,7 @@
+lmk 8f76a6e engine d0fd05d Wed Dec  9 23:07:43 PST 2026
+resident down exit 0
+copy exit 0 23:07:55
+ballast pinned: System-wide memory free percentage: 27% · Pages free: 0.2 GiB · Pages wired 68.7 GiB · File-backed pages: 15.5 GiB · Pages occupied 0.6 GiB · Swapouts: 11541212 176.1 GiB ·  swap  used =
+up 23:08:43
+loaded: System-wide memory free percentage: 12% · Pages free: 0.1 GiB · Pages wired 68.7 GiB · File-backed pages: 3.4 GiB · Pages occupied 14.3 GiB · Swapouts: 12440060 189.8 GiB ·  swap  used =
+done 23:11:42

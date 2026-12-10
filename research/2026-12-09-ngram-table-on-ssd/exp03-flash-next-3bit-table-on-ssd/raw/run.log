@@ -1,0 +1,11 @@
+lmk d619dff engine d0fd05d model 1d53b5c6729653c594121764e25e2b261c7a170a Wed Dec  9 23:48:12 PST 2026
+resident down exit 0
+copy exit 0 23:48:46
+up 23:49:21
+loaded: rss 23.8 GiB · phys_footprint: 60 GB · memory pressure: normal · 94% of 96.0 GB free · lmk holds 59.5 GB · 23.8 GB of the model stays on SSD (its n-gram table; automatic: the whole model does not fit this Mac)
+bench exit 1 23:49:23
+after-bench: rss 23.8 GiB · phys_footprint: 61 GB · memory pressure: normal · 31% of 96.0 GB free · lmk holds 59.7 GB · 23.8 GB of the model stays on SSD (its n-gram table; automatic: the whole model does not fit this Mac)
+after-reads: rss 33.2 GiB · phys_footprint: 62 GB · memory pressure: normal · 30% of 96.0 GB free · lmk holds 60.8 GB · 23.8 GB of the model stays on SSD (its n-gram table; automatic: the whole model does not fit this Mac)
+tasks: {"rounds": 5, "t1": 0, "t2": 5, "t3": 0}
+after-tasks: rss 33.1 GiB · phys_footprint: 61 GB · memory pressure: normal · 31% of 96.0 GB free · lmk holds 59.8 GB · 23.8 GB of the model stays on SSD (its n-gram table; automatic: the whole model does not fit this Mac)
+done 23:53:43

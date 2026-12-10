@@ -1,0 +1,14 @@
+{
+ "content": "```python\ndef solve(s):\n    \"\"\"You are given a string s.\n    if s[i] is a letter, reverse its case from lower to upper or vise versa, \n    otherwise keep it as it is.\n    If the string contains no letters, reverse the string.\n    The function should return the resulted string.\n    Examples\n    solve(\"1234\") = \"4321\"\n    solve(\"ab\") = \"AB\"\n    solve(\"#a@C\") = \"#A@c\"\n    \"\"\"\n    if not any(c.isalpha() for c in s):\n        return s[::-1]\n    return ''.join(c.swapcase() if c.isalpha() else c for c in s)\n```",
+ "reasoning": "Let me analyze this problem:\n\n1. If a character is a letter, reverse its case (lower→upper, upper→lower)\n2. If a character is not a letter, keep it as is\n3. If the string contains no letters at all, reverse the entire string\n\nSo the logic is:\n- First check if the string has any letters\n- If no letters: reverse the string\n- If it has letters: swap the case of each letter, keep non-letters as is\n\nLet me write this:\n\n```python\ndef solve(s):\n    if not any(c.isalpha() for c in s):\n        return s[::-1]\n    return ''.join(c.swapcase() if c.isalpha() else c for c in s)\n```\n\nThis handles all cases correctly. Let me verify with the examples:\n- \"1234\" → no letters → reverse → \"4321\" ✓\n- \"ab\" → has letters → swap case → \"AB\" ✓\n- \"#a@C\" → has letters → \"#A@c\" ✓\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 392,
+ "ms": 22545,
+ "raw_message": {
+  "role": "assistant",
+  "content": "```python\ndef solve(s):\n    \"\"\"You are given a string s.\n    if s[i] is a letter, reverse its case from lower to upper or vise versa, \n    otherwise keep it as it is.\n    If the string contains no letters, reverse the string.\n    The function should return the resulted string.\n    Examples\n    solve(\"1234\") = \"4321\"\n    solve(\"ab\") = \"AB\"\n    solve(\"#a@C\") = \"#A@c\"\n    \"\"\"\n    if not any(c.isalpha() for c in s):\n        return s[::-1]\n    return ''.join(c.swapcase() if c.isalpha() else c for c in s)\n```",
+  "reasoning_content": "Let me analyze this problem:\n\n1. If a character is a letter, reverse its case (lower→upper, upper→lower)\n2. If a character is not a letter, keep it as is\n3. If the string contains no letters at all, reverse the entire string\n\nSo the logic is:\n- First check if the string has any letters\n- If no letters: reverse the string\n- If it has letters: swap the case of each letter, keep non-letters as is\n\nLet me write this:\n\n```python\ndef solve(s):\n    if not any(c.isalpha() for c in s):\n        return s[::-1]\n    return ''.join(c.swapcase() if c.isalpha() else c for c in s)\n```\n\nThis handles all cases correctly. Let me verify with the examples:\n- \"1234\" → no letters → reverse → \"4321\" ✓\n- \"ab\" → has letters → swap case → \"AB\" ✓\n- \"#a@C\" → has letters → \"#A@c\" ✓\n"
+ },
+ "pass": true
+}
