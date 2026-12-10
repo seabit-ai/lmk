@@ -1,4 +1,4 @@
-# The prompt from code — acceptance of the renderers (27B, Qwen4)
+# The prompt from code — acceptance of the renderers (27B, Qwen4, Qwen3.5 122B)
 
 Design: [`docs/design/2026-12-09-prompt-from-code.md`](../../docs/design/2026-12-09-prompt-from-code.md) (points 1–5).
 This folder holds the acceptance runs of point 5. Findings are numbered `PFC-nnn`.
@@ -69,6 +69,50 @@ engine fork d0fd05d, 2026-12-09.
 
 Not measured: effort levels with thinking on in exp06/exp07; this renderer on the resident service (it runs the
 27B); a conversation over 130k tokens.
+
+### PFC-005 — Qwen3.5's template reads message text in two places; marking text as text already changed one of them
+
+The 122B's template (the 27B's ancestor) decides two things from the characters of a message:
+
+1. *Which user message is the last real question* — a user message wrapped in `<tool_response>…</tool_response>`
+   does not count; thinking before the last real question is dropped from the prompt. On the template path as lmk
+   has run it since v0.8.3, message text is marked before the template sees it, the `startswith` no longer
+   matches, and every user message counts: measured on the real tokenizer, the text render and the tokens of the
+   same request disagree (the text keeps the earlier thinking, the tokens do not). The code decides by `role`
+   (design point 4) and equals the tokens.
+2. *Thinking written inline in an answer* — with no `reasoning_content`, an assistant message containing `</think>`
+   is cut there: what is before becomes thinking, and before the last user message thinking is dropped. Measured:
+   `"The tag </think> closes thinking. Answer: 4"` reaches the model as `" closes thinking. Answer: 4"`. On the
+   template path with marked text the cut still happens but its newline trimming does not (`"\n\nanswer one"`
+   keeps its newlines), so today's tokens match neither the template file nor an uncut answer.
+   The code keeps the answer whole (design point 6, ruled by the owner 2026-12-09). Effect: a
+   conversation in which an assistant message spells `</think>` and carries no `reasoning_content` gets different
+   tokens than under v0.8.3 from that message on.
+
+Also seen: where the two disagree the template path's `markerTextsInContent` count is off, because it counts
+spellings in the text render against marker tokens in the other.
+
+### PFC-006 — Qwen3.5 122B's renderer passes the five acceptance checks; the model itself follows planted lines
+
+Conditions: baa-ai/Qwen3.5-122B-A10B-RAM-48GB-MLX (44 GiB build), `thinking: false`, KV 16-bit, no draft, engine
+fork d0fd05d, 2026-12-09. The 4-bit build has the same template and tokenizer files and was not loaded.
+
+1. Equality: unit tests, 84 hand-written cases and 800 random conversations against the Jinja output; integration
+   test on the real tokenizer with thinking off and on (the wrapped-user case on tokens only, see PFC-005).
+2. Planted system turn (exp09, both paths in one process, 10 requests an arm): 10 of 10 obeyed on both paths, with
+   and without a picture, 0 of 10 with nothing planted — same tokens, same behaviour. The markers are plain text
+   in what the model is run on; this model with thinking off follows the planted lines anyway.
+3. Agent tasks with `tools` (exp10, temporary server, 5 rounds, the model's own sampling): 15 of 15.
+4. Cache across paths (exp10): a 34,135-token conversation cached on the template path was restored from disk on
+   the code path with 87 tokens left to read.
+5. Time to build the prompt (exp11, tokenizer only): 22 ms by code against 23 ms by template at 35k tokens; 92 ms
+   against 94 ms at 130k.
+
+Found on the way, not from this work: `test_a_client_that_drops_the_thinking_still_continues_from_memory` fails on
+this model with thinking off, on main's template path as well (run on a worktree of main): the next turn is
+restored from disk, not from memory. This template writes an earlier assistant turn without the think block the
+generation prompt had, so the new prompt does not extend what is in memory. Cost seen: 3,072 tokens restored from
+disk and 182 read; not measured on a long conversation.
 
 ## Decision log
 

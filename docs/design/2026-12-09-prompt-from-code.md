@@ -138,8 +138,32 @@ Rejected.
   and every key is one more combination to test.
 - **Off by default, turn on after watching** (agent listed, did not recommend). Nobody would turn it on.
 
+## Point 6 — think tags spelled in an assistant message (Qwen3.5's template) — DECIDED (no cut)
+
+Facts (research `2026-12-09-prompt-from-code`, PFC-005). Qwen3.5 122B's template, when an assistant message has no
+`reasoning_content` and its text contains `</think>`, cuts the text there and treats what is before as thinking; thinking before
+the last user message is not written at all. So an answer that merely mentions the tag loses its first half:
+`"The tag </think> closes thinking. Answer: 4"` reaches the model as `" closes thinking. Answer: 4"`. Three candidates, each
+with different tokens for such a message: the template file's reading (cut, trim newlines), the template path as released (cut,
+the trimming defeated by the text marking), and no cut. No candidate keeps the released tokens without copying an accident.
+
+Ruling (owner: "agree, 不切"). An assistant message's thinking is its `reasoning_content`; its text is its text, whatever it
+spells. A second deliberate departure from a template, after point 4, on the same principle: structure decides, not characters.
+Locked by a unit test.
+
+Cost, accepted: a client that sends thinking back inline, as one string with the answer, has it shown to the model as answer
+text (lmk's own responses carry thinking separately, so a client that returns them as received is unaffected); and a
+conversation in which an assistant message spells `</think>` without `reasoning_content` gets different tokens than under
+v0.8.3 from that message on — one cold read.
+
+Rejected.
+- **Cut as the template file does** (agent listed, did not recommend). Keeps a way to lose what the assistant said, to serve
+  a calling style lmk's own responses do not produce.
+- **Reproduce the released path's tokens** (agent listed, did not recommend). They come from the text marking breaking the
+  template's own trimming — an accident, not a behaviour anyone chose.
+
 ## Not decided here
 
-- The remaining templates. Each is its own piece of work and its own go. Done: the 27B's, then Qwen4's (owner: "next to qw4",
-  2026-12-09; research `2026-12-09-prompt-from-code`, PFC-002 and PFC-004). Gemma last (point 2).
+- The remaining templates. Each is its own piece of work and its own go. Done: the 27B's, Qwen4's and Qwen3.5 122B's (owner, 2026-12-09; research
+  `2026-12-09-prompt-from-code`, PFC-002, PFC-004, PFC-006). Gemma last (point 2).
 - Where the code lives and what it is called: an implementation matter, settled when building starts.

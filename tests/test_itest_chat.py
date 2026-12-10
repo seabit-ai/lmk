@@ -503,6 +503,9 @@ def test_the_prompt_built_by_code_has_the_templates_tokens(server):
     readme = (Path(__file__).parent.parent / "README.md").read_text(encoding="utf-8")
     qwen4 = fmt._code.__name__ == "qwen4"
     conversations = cases_of.QWEN4_CONVERSATIONS if qwen4 else cases_of.CONVERSATIONS
+    # Qwen3.5's template, rendered as text, takes a user message wrapped in <tool_response> for a tool result; as
+    # tokens (message text marked as text) it does not, and neither does the code (PFC-005): tokens only there
+    tokens_only = cases_of.CONVERSATIONS[cases_of.WRAPPED] if fmt._code.__name__ == "qwen35" else None
     random_conversation = cases_of._qwen4_random_conversation if qwen4 else cases_of._random_conversation
     cases = [(messages, tools) for messages in conversations.values() for tools in (None, RENDER_TOOLS)]
     rng = random.Random(20261209)
@@ -523,8 +526,10 @@ def test_the_prompt_built_by_code_has_the_templates_tokens(server):
             prompt = by_template.render(messages, tools)
         except Exception:  # noqa: BLE001 - a conversation the template refuses: nothing to compare
             continue
-        assert fmt.render(messages, tools) == prompt
+        assert messages is tokens_only or fmt.render(messages, tools) == prompt
         # content that spells markers included: this repo's README and the planted lines do
-        assert fmt.tokens(messages, tools, prompt) == by_template.tokens(messages, tools, prompt), messages
+        mine, theirs = fmt.tokens(messages, tools, prompt), by_template.tokens(messages, tools, prompt)
+        # (the template path counts kept spellings against its text render, which is off where the two disagree)
+        assert mine[0] == theirs[0] and (messages is tokens_only or mine[1] == theirs[1]), messages
         compared += 1
     assert compared > 150

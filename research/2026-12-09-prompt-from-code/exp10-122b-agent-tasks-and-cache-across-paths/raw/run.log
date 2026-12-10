@@ -1,0 +1,5 @@
+branch 0456558 main c239ae5 engine d0fd05d Wed Dec  9 22:04:39 PST 2026
+{"time_ms": 1796882703191, "level": "INFO", "event": "LmkPromptRenderer", "msg": "the prompt is built by the model's chat template", "renderer": "template", "templateSha256": "a4aee8afcf2e0711942cf848
+{"time_ms": 1796882785596, "level": "INFO", "event": "LmkPromptRenderer", "msg": "the prompt is built by lmk's own code for this template", "renderer": "code", "templateSha256": "a4aee8afcf2e0711942cf
+tasks: {"rounds": 5, "t1": 5, "t2": 5, "t3": 5}
+done 22:06:56
