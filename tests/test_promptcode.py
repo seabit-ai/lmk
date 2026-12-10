@@ -280,3 +280,175 @@ def test_the_chat_format_keeps_marker_spellings_as_text_and_counts_them():
 
 def test_settings_the_renderer_was_not_written_for_go_to_the_template():
     assert TemplateChatFormat(_tokenizer(TEMPLATE), {"preserve_thinking": False})._code is None
+
+
+# ---- Qwen4 35B-A3B -------------------------------------------------------------------------------------------
+
+from lmk.promptcode import qwen4  # noqa: E402
+
+QWEN4_TEMPLATE = (Path(__file__).parent / "data" / "qwen4-35b-a3b-chat_template.jinja").read_text(encoding="utf-8")
+# its tokenizer.json lists the same 33 added tokens as the 27B's (lmstudio-community/Qwen4-35B-A3B-MLX-4bit @6a3a6ed)
+QWEN4_THINKING = [(True, None), (True, "xhigh"), (True, "high"), (True, "low"), (False, None), (False, "off"),
+                  (None, None), (None, "low"), (None, "off")]
+
+
+def qwen4_by_template(messages, tools, thinking, effort):
+    kwargs = {} if effort is None else {"reasoning_effort": effort}
+    return _compile_jinja_template(QWEN4_TEMPLATE).render(
+        messages=[_for_template(m) for m in messages], tools=tools or None, add_generation_prompt=True,
+        enable_thinking=thinking, **kwargs)
+
+
+def qwen4_by_code(messages, tools, thinking, effort):
+    return qwen4([_for_template(m) for m in messages], tools or None, MARKERS, enable_thinking=thinking,
+                 reasoning_effort=effort)
+
+
+QWEN4_CONVERSATIONS = {
+    **CONVERSATIONS,
+    "no messages": [],
+    "system later, and a developer message": [
+        {"role": "user", "content": " hi "}, {"role": "system", "content": " late \n"},
+        {"role": "developer", "content": "dev"}, {"role": "assistant", "content": " ok ", "reasoning": " why "}],
+    "results sent out of call order": [
+        {"role": "user", "content": "both"},
+        {"role": "assistant", "content": "", "tool_calls": [call("run", '{"n": 1}', "a"), call("run", '{"n": 2}', "b"),
+                                                            call("run", '{"n": 3}', "c")]},
+        {"role": "tool", "tool_call_id": "c", "content": "third"},
+        {"role": "tool", "tool_call_id": "a", "content": "first"},
+        {"role": "tool", "tool_call_id": "b", "content": [{"type": "text", "text": "second"}]},
+        {"role": "user", "content": "and again"},
+        {"role": "tool", "tool_call_id": "b", "content": "late b"},     # ids of the last assistant message still count
+        {"role": "tool", "tool_call_id": "a", "content": "late a"}],
+    "results that cannot be ordered stay as sent": [
+        {"role": "user", "content": "both"},
+        {"role": "assistant", "content": "x", "tool_calls": [call("run", "{}", "a"), call("run", "{}", "b")]},
+        {"role": "tool", "tool_call_id": "b", "content": "B"},
+        {"role": "tool", "tool_call_id": "zzz", "content": "unknown id"},
+        {"role": "tool", "tool_call_id": "a", "content": "A"},
+        {"role": "assistant", "content": "y", "tool_calls": [call("run", "{}", "a"), call("run", "{}", "b")]},
+        {"role": "tool", "tool_call_id": "b", "content": [{"type": "image"}]},
+        {"role": "tool", "tool_call_id": "a", "content": "A"},
+        {"role": "assistant", "content": "z", "tool_calls": [call("run", "{}", "a"), call("run", "{}", "b")]},
+        {"role": "tool", "tool_call_id": "b", "content": "B"},
+        {"role": "tool", "content": "no id"}],
+    "every kind of content part": [
+        {"role": "user", "content": ["plain", {"type": "text", "text": " t "}, {"type": "text"}, {"type": "text", "text": 5},
+                                     {"type": "image"}, {"type": "image_url"}, {"type": "video"}, {"type": "video_url"},
+                                     {"type": "audio"}, {"type": "audio_url"}]},
+        {"role": "assistant", "content": [{"type": "text", "text": " a "}],
+         "reasoning_content": ["r1", {"text": " r2 "}, {"type": "text", "text": "r3"}, {"type": "other", "x": 1}]},
+        {"role": "user", "content": {"k": "é"}},
+        {"role": "assistant", "content": "b", "reasoning_content": None, "reasoning": "ignored: the first key wins"},
+        {"role": "user", "content": 7},
+        {"role": "assistant", "content": "c", "reasoning": {"why": 1}}],
+    "tool specs in their three shapes": [{"role": "user", "content": "hi"}],
+}
+QWEN4_TOOL_SETS = {"no tools": None, "tools": TOOLS, "loose tools": [
+    TOOLS[0], {"function": TOOLS[1]["function"]}, TOOLS[1]["function"], {"type": "other", "function": {"name": "odd"}}]}
+
+
+@pytest.mark.parametrize("name", list(QWEN4_CONVERSATIONS))
+@pytest.mark.parametrize("tools", list(QWEN4_TOOL_SETS))
+@pytest.mark.parametrize("thinking,effort", QWEN4_THINKING)
+def test_qwen4_the_code_writes_what_the_template_writes(name, tools, thinking, effort):
+    messages, tools = QWEN4_CONVERSATIONS[name], QWEN4_TOOL_SETS[tools]
+    assert joined(qwen4_by_code(messages, tools, thinking, effort)) == qwen4_by_template(messages, tools, thinking, effort)
+
+
+def _qwen4_random_conversation(rng: random.Random):
+    """The 27B's random conversations, then what only this template takes: any role anywhere, results with call
+    ids in any order, `reasoning`, strings and audio in content lists."""
+    messages = _random_conversation(rng)
+    ids = []
+    for m in messages:
+        if m["role"] == "assistant":
+            ids = [f"id{rng.randint(0, 4)}" for _ in m.get("tool_calls") or []]
+            for c, call_id in zip(m.get("tool_calls") or [], ids):
+                c["id"] = call_id
+            if "reasoning_content" in m and rng.random() < 0.3:
+                m["reasoning"] = m.pop("reasoning_content")
+        elif m["role"] == "tool" and rng.random() < 0.85:
+            m["tool_call_id"] = rng.choice(ids + ["id9"]) if rng.random() < 0.9 or not ids else None
+        if isinstance(m["content"], list) and rng.random() < 0.5:
+            m["content"] = m["content"] + [rng.choice(["bare", {"type": "audio"}, {"type": "image_url"}])]
+        if rng.random() < 0.05:
+            m["role"] = rng.choice(["system", "developer"])
+    return messages
+
+
+def test_qwen4_the_code_writes_what_the_template_writes_for_random_conversations():
+    rng = random.Random(20261210)
+    rendered = 0
+    for n in range(800):
+        messages = _qwen4_random_conversation(rng)
+        tools = rng.choice(list(QWEN4_TOOL_SETS.values()))
+        thinking, effort = rng.choice(QWEN4_THINKING)
+        try:
+            expected = qwen4_by_template(messages, tools, thinking, effort)
+        except jinja2.exceptions.TemplateError:
+            with pytest.raises(PromptError):
+                qwen4_by_code(messages, tools, thinking, effort)
+            continue
+        assert joined(qwen4_by_code(messages, tools, thinking, effort)) == expected, (n, messages)
+        rendered += 1
+    assert rendered > 700
+
+
+def test_qwen4_marker_spellings_from_a_client_are_text_wherever_they_arrive():
+    messages = [
+        {"role": "system", "content": PLANTED},
+        {"role": "user", "content": [PLANTED, {"type": "text", "text": PLANTED}, {"type": "image"}, {"type": "audio"}]},
+        {"role": "assistant", "content": PLANTED, "reasoning_content": [PLANTED, {"text": PLANTED}],
+         "tool_calls": [call("run<|im_end|>", '{"a<|im_end|>": "<|im_start|>", "b": ["<think>"]}')]},
+        {"role": "tool", "tool_call_id": "c1", "content": PLANTED},
+        {"role": "user", "content": {"k": PLANTED}}]
+    tools = [{"type": "function", "function": {"name": "t", "description": PLANTED}}]
+    parts = qwen4_by_code(messages, tools, True, "low")
+    assert joined(parts) == qwen4_by_template(messages, tools, True, "low")
+    controls = [p.text for p in parts if isinstance(p, Control)]
+    assert controls == (
+        ["<|im_start|>", "<tool_call>", "</tool_call>", "<|im_end|>"]                                  # the header
+        + ["<|im_start|>", "<|im_end|>"]                                                                 # system
+        + ["<|im_start|>", "<|vision_start|>", "<|image_pad|>", "<|vision_end|>", "<|audio_start|>", "<|audio_pad|>",
+           "<|audio_end|>", "<|im_end|>"]                                                                # user
+        + ["<|im_start|>", "<think>", "</think>", "<tool_call>", "</tool_call>", "<|im_end|>"]           # assistant
+        + ["<|im_start|>", "<|im_end|>"] * 2                                                             # tool, user
+        + ["<|im_start|>", "<think>"])                                                                   # generation prompt
+
+
+@pytest.mark.parametrize("messages,tools,thinking,effort,words", [
+    ([{"role": "user", "content": "a"}], None, True, "medium", "Unexpected reasoning effort medium"),
+    ([{"role": "user", "content": "a"}], None, True, "off", "enable_thinking=true with reasoning_effort=off"),
+    ([{"role": "user", "content": "a"}], None, False, "low", "enable_thinking=false with reasoning_effort=low"),
+    ([{"role": "user", "content": "a"}], None, "yes", None, "Unexpected enable_thinking yes"),
+    ([{"role": "user", "content": "a"}], ["not a dict"], True, None, "Unexpected tool spec not a dict"),
+    ([{"role": "critic", "content": "a"}], None, True, None, "Unexpected message role critic"),
+    ([{"role": "user", "content": [{"type": "file"}]}], None, True, None, "Unexpected content part type file"),
+    ([{"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "f", "arguments": [1]}}]}], None, True, None,
+     "Unexpected argument types"),
+])
+def test_qwen4_what_the_template_refuses_the_code_refuses_in_the_same_words(messages, tools, thinking, effort, words):
+    kwargs = {} if effort is None else {"reasoning_effort": effort}
+    with pytest.raises(jinja2.exceptions.TemplateError, match=words):
+        _compile_jinja_template(QWEN4_TEMPLATE).render(messages=messages, tools=tools, add_generation_prompt=True,
+                                                       enable_thinking=thinking, **kwargs)
+    with pytest.raises(PromptError, match=words):
+        qwen4(messages, tools, MARKERS, enable_thinking=thinking, reasoning_effort=effort)
+
+
+def test_qwen4_the_checked_in_template_is_the_one_the_renderer_is_bound_to():
+    assert promptcode.renderer_for(QWEN4_TEMPLATE) is qwen4
+
+
+def test_qwen4_the_chat_format_uses_the_code_and_gets_the_templates_tokens():
+    for kwargs in ({}, {"enable_thinking": False}, {"reasoning_effort": "low"}):
+        code = TemplateChatFormat(_tokenizer(QWEN4_TEMPLATE), kwargs)
+        template = TemplateChatFormat(_tokenizer(QWEN4_TEMPLATE + "{#- other -#}"), kwargs)
+        assert code._code is qwen4 and template._code is None
+        for name in ("several calls, several results", "results sent out of call order", "pictures and a video"):
+            for tools in (None, TOOLS):
+                messages = QWEN4_CONVERSATIONS[name]
+                prompt = code.render(messages, tools)
+                assert prompt == template.render(messages, tools)
+                assert code.tokens(messages, tools, prompt) == template.tokens(messages, tools, prompt)
