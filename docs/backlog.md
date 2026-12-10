@@ -19,7 +19,7 @@
 | `lmk bench` 金丝雀校验 + `lmk report`（一块可贴的 Markdown：机器/构建/引擎/配置/status/金丝雀答案/最近事件） | 完成，已合 main | README Benchmarks 节 |
 | kitten 调用方身份头（`X-Lmk-Purpose` / `X-Lmk-Ref-Id`），kitten 集成测试从 `/lmk/v1/status` 读回名字 | 完成，已合 kitten main | kitten `merge cce7615` |
 | repo | `github.com/seabit-ai/lmk`，公开（2026-09-22 起，v0.1.0），MIT；当前 `v0.7.1`。`brew install seabit-ai/tap/lmk` 或 `curl \| sh`；owner 机器 `make install` 部署，launchd 常驻 | — |
-| n-gram 嵌入表留在 SSD（`model.ngram_table`，Qwen4 家族）+ 上表 `qwen3.8-flash-next-oq4e`（96 GB 起，表自动留 SSD） | 分支 `ngram-table-on-ssd`，`make test`/`lint`/`itest` 过，已 `make install` 到 owner 机器；**未合 main**（等 owner） | `docs/design/2026-12-09-ngram-table-on-ssd.md`、`research/2026-12-09-ngram-table-on-ssd/` |
+| n-gram 嵌入表留在 SSD（`model.ngram_table`，Qwen4 家族）+ 上表 `qwen3.8-flash-next-oq4e`（96 GB 起，表自动留 SSD） | 完成，已合 main（2026-12-10）；96 GB 以外的机器都没实测 | `docs/design/2026-12-09-ngram-table-on-ssd.md`、`research/2026-12-09-ngram-table-on-ssd/` |
 
 测试：单测 214、跳过 8（`make test`，468ed98）。集成测试与真机验收的数字按功能分散记在各自 `research/` 里，不在此复述。
 
