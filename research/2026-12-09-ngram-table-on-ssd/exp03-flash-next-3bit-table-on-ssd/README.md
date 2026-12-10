@@ -40,3 +40,33 @@ None on this machine: the model has not run here. For scale: Qwen4 35B-A3B 4-bit
 
 ## Run
 `./run.sh`
+
+## Result (2026-12-09, lmk d619dff, engine d0fd05d) — it loads and fits; what it writes is garbage
+
+| | |
+|---|---|
+| lmk decided for SSD by itself | yes: "23.8 GB of the model stays on SSD (… automatic: the whole model does not fit this Mac)" |
+| time to load | 35 s |
+| lmk holds after load · after the two reads | 59.5 GB · 60.8 GB |
+| context lmk offers | 262,144 (the model's maximum) |
+| table bytes in memory after load · after read A · after read B | 0.0 · 9.91 · 9.47 GiB of 23.85 |
+| read A (34,099 tokens, rows from the SSD) | 168.9 s |
+| read B (same rows) | 52.6 s — about 650 tok/s |
+| `lmk bench` | stopped at its first probe: the model's reply had no content |
+| five answers at temperature 0 | none is an answer (`raw/answers.json`: fragments of words, stray `</think>`) |
+| agent tasks | no tool call in 15 of 15; the script's "5 right" are the task whose right answer is *no* tool call, counted right for text that is not an answer |
+
+Against the expectations:
+1. First half held (lmk chose SSD, built the directory, the server came up). Second half **failed**: the
+   answer does not match anything.
+2. **Failed**, on the low side: 59.5 GB, expected 64–67. I added the non-table file sizes in GB and read them
+   as if lmk printed GB; it prints GiB (65.2 GB = 60.7 GiB).
+3, 4, 6: no data — the output is not text, so speeds and scores of it mean nothing.
+5. Read A minus read B: 116 s, expected 35–55 s. **Failed.** More than twice the pages of exp02 came in
+   (9.9 GiB against 5.6), and each second of a read B is slower here too; I did not separate the two.
+7. **Failed**: lmk offered the full 262,144.
+
+Before the run mlx-vlm's own manifest builder turned out not to find this build's table at all: it spells the
+shards `shard_N`, the builder looks for `shards.N` (NGT-005). lmk writes the manifest itself since d619dff.
+
+Why the output is garbage is exp05. It is not the table.

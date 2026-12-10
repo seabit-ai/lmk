@@ -41,6 +41,17 @@ The machine swapped heavily before the first read finished and I stopped it. The
 else on the machine into the remainder too, so it shows nothing about a real 32 GB Mac. Nothing is claimed
 for Qwen4 below the size where the whole model fits.
 
+### NGT-005 — mlx-vlm's manifest builder does not find a table spelled `shard_N`
+TensorFold's Flash-Next builds keep the official names (`…ngram_embedding.shard_7.weight`); mlx-vlm's loader
+renames them, its manifest builder looks for `shards.7` only and reports "no PLE shards". lmk writes the
+manifest itself and reads both spellings (`ngramtable._manifest`).
+
+### NGT-006 — Flash-Next 3-bit (TensorFold) loads in 59.5 GB with the table on SSD, and writes garbage (exp03, exp05)
+90.8 GB build on the 96 GB Mac: lmk chose SSD by itself, loaded in 35 s, held 59.5 GB, offered 262,144 tokens.
+Nothing it wrote was an answer. The cause is not the table: rows from SSD equal the file's bit for bit, and
+with the table zeroed it is garbage still, where the listed Qwen4 with a zeroed table still answers. Mlx's
+3-bit kernels check out against CPU references. Open: the build, or mlx-vlm 0.8.3 on any Flash-Next.
+
 ### What it would take to ship (read, not built)
 - mlx-vlm's layout list lacks group size 64 (one line; ours to carry in a patch or to send upstream).
 - Somebody has to prepare the directory: hard links + manifest + a changed `config.json`, 25 GB of links, a

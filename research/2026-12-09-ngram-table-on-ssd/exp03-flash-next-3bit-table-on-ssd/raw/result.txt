@@ -1,0 +1,6 @@
+after load: 0.00 GiB of 23.85 GiB of the table in memory (0.0%)
+read-A {"promptTokens": 34099, "cachedTokens": 0, "completionTokens": 16, "totalMs": 168878}
+after read A: 9.91 GiB of 23.85 GiB of the table in memory (41.6%)
+read-B {"promptTokens": 34099, "cachedTokens": 0, "completionTokens": 8, "totalMs": 52607}
+after read B: 9.47 GiB of 23.85 GiB of the table in memory (39.7%)
+flash-next answers written {'prose': 84, 'code': 13, 'list': 13, 'chinese': 4, 'tools': 43}
