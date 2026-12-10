@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, Callable, Optional, Protocol
 
-from lmk import log
+from lmk import log, promptcode
 from lmk.splitter import Markers
 
 
@@ -150,11 +150,28 @@ class TemplateChatFormat:
             self._hf.chat_control_tokens = list(added)
             self._marker_ids = frozenset(added.values())
             self._marker_pattern = re.compile("|".join(re.escape(t) for t in sorted(added, key=len, reverse=True)))
+        # the prompt from code when this is a template a renderer was written from, the template itself otherwise
+        # (design 2026-12-09-prompt-from-code, point 2)
+        self._code = None
+        if (self._marker_ids is not None and hasattr(self._hf, "_encode_without_added_tokens")
+                and set(self._template_kwargs) <= {"enable_thinking", "reasoning_effort"}
+                and getattr(tokenizer, "_thinking_kwarg", "enable_thinking") == "enable_thinking"):
+            self._code = promptcode.renderer_for(template)
+        log.info("LmkPromptRenderer", "the prompt is built by lmk's own code for this template" if self._code else
+                 "the prompt is built by the model's chat template", renderer="code" if self._code else "template",
+                 templateSha256=promptcode.template_sha256(template), dialect=self.dialect.name)
         if self.dialect is PLAIN:
             log.warn("LmkTemplateDialectUnknown", "this chat template is not one lmk knows: no thinking will be "
                      "split out of the answer; tool calls follow mlx-lm's parser if any", toolParser=parser_type)
 
+    def _parts(self, messages, tools) -> list:
+        # mlx-lm's wrapper passes its own thinking default when none is configured; so does this
+        kwargs = {"enable_thinking": bool(getattr(self._tokenizer, "has_thinking", True)), **self._template_kwargs}
+        return self._code(self.dialect.for_template(messages), tools or None, self._marker_pattern, **kwargs)
+
     def render(self, messages, tools):
+        if self._code:
+            return promptcode.joined(self._parts(messages, tools))
         return self._tokenizer.apply_chat_template(
             self.dialect.for_template(messages), tools=tools or None,
             tokenize=False, add_generation_prompt=True, **self._template_kwargs)
@@ -168,6 +185,20 @@ class TemplateChatFormat:
         2026-12-09-marker-text-in-content, exp01 / exp02)."""
         if self._marker_ids is None:
             return None, 0   # not a transformers tokenizer with added tokens: the engine tokenizes, as before
+        if self._code:
+            ids, kept_as_text = [], 0
+            for part in self._parts(messages, tools):
+                if isinstance(part, promptcode.Control):
+                    ids.append(self._hf.added_tokens_encoder[part.text])
+                    continue
+                # the fast encoder gives the same tokens whenever it finds no marker in the text; only text that
+                # spells one needs the slower encoding that knows no markers
+                piece = self._hf.encode(part.text, add_special_tokens=False)
+                if not self._marker_ids.isdisjoint(piece):
+                    piece = self._hf._encode_without_added_tokens(part.text)
+                    kept_as_text += len(self._marker_pattern.findall(part.text))
+                ids.extend(piece)
+            return ids, kept_as_text
         try:
             # through the same object as render(): mlx-lm's wrapper adds its own template arguments (thinking on
             # unless told), and a prompt rendered without them is a different prompt (same research, exp03: Gemma)
