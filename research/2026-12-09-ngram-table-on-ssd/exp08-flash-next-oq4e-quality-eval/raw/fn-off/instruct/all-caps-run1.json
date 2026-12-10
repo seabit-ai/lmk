@@ -1,0 +1,13 @@
+{
+ "content": "MOUNTAINS STAND AS SENTINELS OF THE SKY.",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 14,
+ "ms": 1180,
+ "raw_message": {
+  "role": "assistant",
+  "content": "MOUNTAINS STAND AS SENTINELS OF THE SKY."
+ },
+ "pass": true
+}

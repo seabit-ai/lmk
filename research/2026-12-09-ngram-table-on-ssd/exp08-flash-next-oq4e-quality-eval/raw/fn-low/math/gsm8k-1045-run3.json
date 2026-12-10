@@ -1,0 +1,16 @@
+{
+ "content": "## Step-by-Step Solution\n\n**Define variables:**\n- Let the first person's share = $x$\n- Second person's share = $x + 80$\n- Third person's share = $2(x + 80)$\n\n**Set up the equation** (total = $1920):\n\n$$x + (x + 80) + 2(x + 80) = 1920$$\n\n**Expand and simplify:**\n\n$$x + x + 80 + 2x + 160 = 1920$$\n\n$$4x + 240 = 1920$$\n\n**Solve for x:**\n\n$$4x = 1680$$\n\n$$x = 420$$\n\n**Verification:**\n- First: $420\n- Second: $500 (80 more than first ✓)\n- Third: $1000 (twice the second ✓)\n- Total: $420 + $500 + $1000 = $1920 ✓\n\nAnswer: 420",
+ "reasoning": "Let me define variables and set up equations.\n\nLet the first person's share = x\nSecond person's share = x + 80\nThird person's share = 2(x + 80)\n\nThe total is $1920:\nx + (x + 80) + 2(x + 80) = 1920\n\nLet me solve:\nx + x + 80 + 2x + 160 = 1920\n4x + 240 = 1920\n4x = 1680\nx = 420\n\nLet me verify: First = 420, Second = 500, Third = 1000\n420 + 500 + 1000 = 1920 ✓\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 434,
+ "ms": 24770,
+ "raw_message": {
+  "role": "assistant",
+  "content": "## Step-by-Step Solution\n\n**Define variables:**\n- Let the first person's share = $x$\n- Second person's share = $x + 80$\n- Third person's share = $2(x + 80)$\n\n**Set up the equation** (total = $1920):\n\n$$x + (x + 80) + 2(x + 80) = 1920$$\n\n**Expand and simplify:**\n\n$$x + x + 80 + 2x + 160 = 1920$$\n\n$$4x + 240 = 1920$$\n\n**Solve for x:**\n\n$$4x = 1680$$\n\n$$x = 420$$\n\n**Verification:**\n- First: $420\n- Second: $500 (80 more than first ✓)\n- Third: $1000 (twice the second ✓)\n- Total: $420 + $500 + $1000 = $1920 ✓\n\nAnswer: 420",
+  "reasoning_content": "Let me define variables and set up equations.\n\nLet the first person's share = x\nSecond person's share = x + 80\nThird person's share = 2(x + 80)\n\nThe total is $1920:\nx + (x + 80) + 2(x + 80) = 1920\n\nLet me solve:\nx + x + 80 + 2x + 160 = 1920\n4x + 240 = 1920\n4x = 1680\nx = 420\n\nLet me verify: First = 420, Second = 500, Third = 1000\n420 + 500 + 1000 = 1920 ✓\n"
+ },
+ "pass": true,
+ "got": "420",
+ "want": "420"
+}

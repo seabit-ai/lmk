@@ -1,0 +1,4 @@
+| arm | math pass | code pass | instruct pass | tools pass | ran out of tokens | tokens/answer (median) | s/answer (median) |
+|---|---|---|---|---|---|---|---|
+| fn-low | 140/150 (93%) | 120/120 (100%) | 29/30 (97%) | 15/15 (100%) | 0 | 321 | 18 |
+| fn-off | 141/150 (94%) | 120/120 (100%) | 25/30 (83%) | 15/15 (100%) | 0 | 247 | 14 |

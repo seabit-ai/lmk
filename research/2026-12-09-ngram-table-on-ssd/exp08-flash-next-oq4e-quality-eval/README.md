@@ -35,3 +35,47 @@ Not the same day and not the same lmk commit; the 27B control held between Septe
 
 ## Run
 `./run.sh`
+
+## Result (2026-12-10 01:26–03:17, lmk ffa9af8 plus the uncommitted model-list entry, engine d0fd05d)
+
+Served by name, lmk left the table on SSD by itself and offered 72,448 tokens (`status-fn-off.txt`).
+
+**As the harness graded it** (`grade.txt`)
+
+| arm | math | code | instruct | tools | over the token limit | median tokens / s per answer |
+|---|---|---|---|---|---|---|
+| fn-off | 141/150 | 120/120 | 25/30 | 15/15 | 0 | 247 / 14 |
+| fn-low | 140/150 | 120/120 | 29/30 | 15/15 | 0 | 321 / 18 |
+
+**After reading the failed answers**, with exp15's two corrections (the 4 disputed math items left out;
+`regrade_code.py`: no unclosed code block in either arm) and one more: fn-off's `all-caps` run 2 answered
+"MOUNTAINS ARE MIGHTY." — right, and failed by the harness's own rule of at least four words.
+
+| arm | math, the 4 disputed items left out | code | instruct | tools |
+|---|---|---|---|---|
+| fn-off | 137/138 | 120/120 | 26/30 | 15/15 |
+| fn-low | 137/138 | 120/120 | 29/30 | 15/15 |
+| 27B at low (exp15, 2026-12-07) | 138/138 | 120/120 | 30/30 | 15/15 |
+| Qwen4 off (exp15) | 137/138 | 113/120 | 25/30 | 15/15 |
+
+The real misses: `gsm8k-505` once in each arm; fn-off "no letter e" 0 of 3 and "exactly five words" once
+(six words); fn-low "ALL CAPITALS" once (first two words in capitals, the rest not).
+
+`lmk bench` (`bench-fn-off.txt`, rows in the file cache): answer matches; prefill 675 tok/s at 4,034 tokens;
+next step 0.07 s; decode 30.8 prose · 32.2 code.
+
+**Against the expectations**
+1. Held.
+2. Held: 141 and 140.
+3. Held: 120 and 120.
+4. Held: 25 and 29; tools 15/15.
+5. Held: 14 s off, 18 s at low — slower than the 27B's 11 s.
+6. Prefill 675 against 658: held, barely — the first read of these rows was not what made exp06's bench
+   slow. Decode 30.8: held.
+
+**What it supports**: on these four small categories Flash-Next oQ4e is level with the 27B at low and not
+above it — the test is at its ceiling for both — and takes about 1.5 times as long per answer. Against
+Qwen4 it is better on code (120 against 113). `low` follows format constraints better than off (29 against
+26 of 30) for 4 s more per answer: `low` goes on the page.
+**What it does not**: anything harder than a HumanEval function; xhigh (the template's default) and medium
+were not run; 3 runs per item; the comparison rows are from another day and another lmk commit.

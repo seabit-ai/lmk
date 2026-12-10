@@ -1,0 +1,13 @@
+{
+ "content": "Keep a consistent sleep schedule and limit screen time before bed. Done.",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 15,
+ "ms": 1173,
+ "raw_message": {
+  "role": "assistant",
+  "content": "Keep a consistent sleep schedule and limit screen time before bed. Done."
+ },
+ "pass": true
+}

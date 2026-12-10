@@ -1,0 +1,14 @@
+{
+ "content": "- Permanent data loss due to hardware failure, corruption, or accidental deletion with no way to recover the lost information.\n- Extended business downtime and significant revenue loss when a disaster occurs and data cannot be restored quickly.\n- Legal and compliance violations if regulations require data retention and recovery capabilities, potentially resulting in fines or litigation.",
+ "reasoning": "The user wants exactly three bullet points about risks of running a database without backups, each starting with '- ', and nothing else.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 94,
+ "ms": 5971,
+ "raw_message": {
+  "role": "assistant",
+  "content": "- Permanent data loss due to hardware failure, corruption, or accidental deletion with no way to recover the lost information.\n- Extended business downtime and significant revenue loss when a disaster occurs and data cannot be restored quickly.\n- Legal and compliance violations if regulations require data retention and recovery capabilities, potentially resulting in fines or litigation.",
+  "reasoning_content": "The user wants exactly three bullet points about risks of running a database without backups, each starting with '- ', and nothing else.\n"
+ },
+ "pass": true
+}

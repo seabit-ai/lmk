@@ -1,0 +1,13 @@
+{
+ "content": "{\n  \"name\": \"Julian Thorne\",\n  \"age\": 28,\n  \"city\": \"Neo-Kyoto\"\n}",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 35,
+ "ms": 2497,
+ "raw_message": {
+  "role": "assistant",
+  "content": "{\n  \"name\": \"Julian Thorne\",\n  \"age\": 28,\n  \"city\": \"Neo-Kyoto\"\n}"
+ },
+ "pass": true
+}

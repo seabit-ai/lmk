@@ -1,0 +1,14 @@
+{
+ "content": "<result>Canberra</result>",
+ "reasoning": "The user is asking for the capital of Australia. This is a straightforward factual question. The capital of Australia is Canberra. I need to put the answer inside <result></result> tags and output nothing outside the tags.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 56,
+ "ms": 3634,
+ "raw_message": {
+  "role": "assistant",
+  "content": "<result>Canberra</result>",
+  "reasoning_content": "The user is asking for the capital of Australia. This is a straightforward factual question. The capital of Australia is Canberra. I need to put the answer inside <result></result> tags and output nothing outside the tags.\n"
+ },
+ "pass": true
+}

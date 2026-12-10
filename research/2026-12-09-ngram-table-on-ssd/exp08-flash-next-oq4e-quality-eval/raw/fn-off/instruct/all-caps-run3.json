@@ -1,0 +1,13 @@
+{
+ "content": "THE MOUNTAINS STAND TALL AGAINST THE SKY.",
+ "reasoning": "",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 14,
+ "ms": 1245,
+ "raw_message": {
+  "role": "assistant",
+  "content": "THE MOUNTAINS STAND TALL AGAINST THE SKY."
+ },
+ "pass": true
+}

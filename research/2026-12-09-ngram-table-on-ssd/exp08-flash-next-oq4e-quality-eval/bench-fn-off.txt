@@ -1,0 +1,11 @@
+qwen3.8-flash-next-oq4e on Apple M3 Ultra 96 GB — thinking off · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off — measuring, about a minute
+  answer           matches the reference   (1, 2, 3, 4, 5… 20)
+  next step        0.07 s to continue a 4,034-token conversation (reading it the first time took 6.0 s; now it comes back from disk)
+  prefill              675 tokens/s
+  cached prefill     4033k tokens/s   (4,033 of 4,034 from disk; first token 0.07 s incl. the last partial block)
+  decode, prose       30.8 tokens/s
+  decode, code        32.2 tokens/s
+  answers start    prose 'Elias had not spoken a word in three years. The …' · code '```python from collections import OrderedDict fr…'
+
+  seed 663597   ·   row for docs/benchmarks.md:
+| Apple M3 Ultra | 96 GB | qwen3.8-flash-next-oq4e (n-gram table on SSD) | 72,448 | 675 tok/s (4,034 tokens) | 4033k tok/s (4,033 cached; first token 0.07 s) | 30.8 tok/s prose · 32.2 code | dev | d0fd05d | 2026-12-10 |
