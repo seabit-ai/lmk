@@ -1,0 +1,7 @@
+renderer: code
+rounds 20: messages 42 · tokens 58765 · equal False
+   code     median    50.0 ms · min    48.9 ms
+   template median    47.0 ms · min    44.1 ms
+rounds 88: messages 178 · tokens 252858 · equal False
+   code     median   243.8 ms · min   242.8 ms
+   template median   175.2 ms · min   171.5 ms

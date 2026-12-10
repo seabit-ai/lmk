@@ -191,12 +191,18 @@ class TemplateChatFormat:
                 if isinstance(part, promptcode.Control):
                     ids.append(self._hf.added_tokens_encoder[part.text])
                     continue
-                # the fast encoder gives the same tokens whenever it finds no marker in the text; only text that
-                # spells one needs the slower encoding that knows no markers
-                piece = self._hf.encode(part.text, add_special_tokens=False)
+                encode = lambda text: self._hf.encode(text, add_special_tokens=False)  # noqa: E731
+                piece = encode(part.text)
                 if not self._marker_ids.isdisjoint(piece):
-                    piece = self._hf._encode_without_added_tokens(part.text)
-                    kept_as_text += len(self._marker_pattern.findall(part.text))
+                    # this text spells a marker. Each spelling is encoded on its own as plain characters and the
+                    # text around it as usual: the tokens the template path gives, so a conversation it cached is
+                    # still found (research 2026-12-09-prompt-from-code, PFC-001)
+                    piece, at = [], 0
+                    for found in self._marker_pattern.finditer(part.text):
+                        piece += encode(part.text[at:found.start()]) + self._hf._encode_without_added_tokens(found.group())
+                        at = found.end()
+                        kept_as_text += 1
+                    piece += encode(part.text[at:])
                 ids.extend(piece)
             return ids, kept_as_text
         try:

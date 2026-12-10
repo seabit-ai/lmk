@@ -508,18 +508,19 @@ def test_the_prompt_built_by_code_has_the_templates_tokens(server):
                        {"id": "c1", "type": "function", "function": {"name": "file_read",
                                                                      "arguments": json.dumps({"path": "README.md"})}}]},
                    {"role": "tool", "tool_call_id": "c1", "content": readme * 3}], TOOLS))
+    design = (Path(__file__).parent.parent / "docs" / "design" / "2026-12-08-message-text-is-text.md").read_text(encoding="utf-8")
+    assert "<|im_start|>" in design   # a text that spells the markers many times, next to every kind of character
+    cases.append(([{"role": "user", "content": "Read it."}, {"role": "tool", "content": design},
+                   {"role": "assistant", "content": design[:3000], "reasoning_content": design[3000:6000]},
+                   {"role": "user", "content": [{"type": "text", "text": design[6000:9000]}]}], RENDER_TOOLS))
     compared = 0
     for messages, tools in cases:
         try:
             prompt = by_template.render(messages, tools)
         except Exception:  # noqa: BLE001 - a conversation the template refuses: nothing to compare
             continue
-        if fmt._marker_pattern.search(prompt.replace("<|im_start|>", "").replace("<|im_end|>", "")) and any(
-                fmt._marker_pattern.search(json.dumps(m, ensure_ascii=False)) for m in messages):
-            continue   # content that spells a marker is where the two paths may differ by design
         assert fmt.render(messages, tools) == prompt
-        tokens, kept_as_text = fmt.tokens(messages, tools, prompt)
-        assert kept_as_text == 0
-        assert tokens == by_template.tokens(messages, tools, prompt)[0], messages
+        # content that spells markers included: this repo's README and the planted lines do
+        assert fmt.tokens(messages, tools, prompt) == by_template.tokens(messages, tools, prompt), messages
         compared += 1
     assert compared > 150
