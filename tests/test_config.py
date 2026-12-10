@@ -202,8 +202,11 @@ def test_draft_weights_is_refused_where_it_would_be_ignored(tmp_path):
         load_config(write(tmp_path, "model: {repo: org/Some-Model, draft_weights: 3}"))
 
 
-def test_ngram_table_is_auto_unless_the_config_says_ssd_or_memory(tmp_path):
-    # a tested model not listed with its table on SSD keeps it in memory unless told otherwise
+def test_ngram_table_is_auto_unless_the_config_says_ssd_or_memory(tmp_path, mac):
+    mac(32)   # the whole Qwen4 does not fit: on SSD by itself
+    assert load_config(write(tmp_path, "model: {name: qwen4-35b-a3b-4bit}")).model.ngram_table == "ssd"
+    assert load_config(write(tmp_path, "model: {name: qwen3.8-27b-4bit}")).model.ngram_table == "memory"
+    mac(96)   # it fits: in memory unless told otherwise
     assert load_config(write(tmp_path, "model: {name: qwen4-35b-a3b-4bit}")).model.ngram_table == "memory"
     assert load_config(write(tmp_path, "model: {name: qwen4-35b-a3b-4bit, ngram_table: auto}")).model.ngram_table == "memory"
     assert load_config(write(tmp_path, "model: {repo: org/Some-Qwen4-MLX}")).model.ngram_table is None

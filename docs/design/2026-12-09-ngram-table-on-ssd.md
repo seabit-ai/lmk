@@ -23,7 +23,7 @@ loads exactly as before, and the only new behaviour is that some models that wer
 `model.ngram_table: ssd | memory` overrides it; `auto` or nothing is the rule above. `lmk status` says on its
 memory line how much of the model stays on SSD and whether that was automatic or set.
 
-One exception, for honesty about what was measured: **a tested model is left to choose only if its page lists
+(Withdrawn for Qwen4 by the owner on 2026-12-10, point 6.) One exception, for honesty about what was measured: **a tested model is left to choose only if its page lists
 it with the table on SSD.** The listed Qwen4 was accepted with the table on SSD on one 96 GB Mac, where the
 whole model fits anyway; what it does on a Mac where it does not fit (32 GB) is unknown — the one attempt to
 imitate that gave no answer (NGT-004). So for `qwen4-35b-a3b-4bit` an unset `ngram_table` means `memory`,
@@ -84,8 +84,20 @@ load from; identity, sampling defaults and everything else still read the model'
 - *A model given by `model.repo`* is still judged by its whole download before downloading: lmk cannot know
   the table's size until the files are here. After the download the rule in point 1 applies to it too.
 
+### 6. Qwen4 on a 32 GB Mac — decided by the owner, 2026-12-10
+"You should allow 32G to use it, and SSD by default." The exception in point 1 for the listed Qwen4 is
+withdrawn: it is listed with its table (`ngram_table_gb`), so on a Mac where the whole model leaves no useful
+context — 32 GB — lmk leaves the table on SSD by itself, and the README lists the model from 32 GB (77k of
+context by the formula). Where the whole fits (48 GB and up) nothing changes: table in memory.
+The agent had recommended keeping 48 GB as the floor until a 32 GB Mac had run it (NGT-004: the one
+simulation gave no answer). That is now a constraint on the page, not on the product: the page says in bold
+that no 32 GB Mac was run and that reading may be slower there.
+The agent's reading of "SSD by default": by default on the Macs where the whole model does not fit, not on
+every Mac (point 1's rejected "always on SSD" stands: on 48 GB and up it would cost the slow first read for
+memory most do not need). The owner's to correct.
+
 ## Outcome (2026-12-10)
-- Qwen4 35B-A3B: the feature is in, off unless `ngram_table: ssd` is written; its page has the measurements.
+- Qwen4 35B-A3B: listed from 32 GB, table on SSD by itself there and in memory from 48 GB (point 6); its page has the measurements.
 - Flash-Next: `qwen3.8-flash-next-oq4e` is listed with its table on SSD by itself on 96 and 128 GB Macs
   (research NGT-007 to NGT-010). In `lmk up`'s list its size column is what it holds in memory (76 GB), with
   the download (108 GB) as a note — decided by the agent: "108 of 96 GB" reads as an error.

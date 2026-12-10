@@ -128,8 +128,8 @@ def test_models_are_grouped_by_the_smallest_mac_with_a_useful_context():
     assert context_on(m27, 96) == 262_144 and context_on(m27, 24) < 32_768 and smallest_mac_gb(m27) == 32
     md = tested_models_markdown()
     assert md.index("### Needs at least 32 GB") < md.index("### Needs at least 48 GB") < md.index("### Needs at least 96 GB")
-    assert "| ctx size on 32 GB / 48 GB / 64 GB / 96 GB |" in md   # up to where every model in the group maxes out
-    assert "| 122k (85k at 16-bit) / 262k (223k at 16-bit) / 262k / 262k tokens |" in md   # the 8-bit recommendation, and what 16-bit gives
+    assert "| ctx size on 32 GB / 48 GB / 64 GB / 96 GB / 128 GB |" in md   # up to where every model in the group maxes out (Qwen4: 1M at 128 GB)
+    assert "| 122k (85k at 16-bit) / 262k (223k at 16-bit) / 262k / 262k / 262k tokens |" in md   # the 8-bit recommendation, and what 16-bit gives
     assert md.rstrip().endswith("Its page says what the setting costs.")
     assert "| 165k / 262k tokens |" in md                                # 96 GB measured, 128 GB from the formula
 
@@ -239,7 +239,8 @@ def test_the_list_is_in_the_order_we_wrote_not_a_ranking_and_the_recommended_mod
     folded = [o for others in OTHER_BIT_WIDTHS.values() for o in others]
     assert sorted(list(LIST_ORDER) + folded) == sorted(TESTED_MODELS), "every tested model is a row or a folded bit width"
     assert models_that_fit(96)[:2] == ["qwen4-35b-a3b-4bit", "qwen3.8-27b-4bit"]
-    assert models_that_fit(32)[0] == "qwen3.8-27b-4bit" and "qwen4-35b-a3b-4bit" not in models_that_fit(32)
+    assert models_that_fit(32)[:2] == ["qwen4-35b-a3b-4bit", "qwen3.8-27b-4bit"]   # Qwen4: its table on SSD there
+    assert "qwen4-35b-a3b-4bit" not in models_that_fit(24)
     for gb in MAC_MEMORY_SIZES_GB:
         assert recommended_model(gb) is None or recommended_model(gb) in models_that_fit(gb)
     assert other_bit_widths_that_fit(32) == {"qwen3.8-27b-4bit": ["qwen3.8-27b-5bit"]}
@@ -255,7 +256,9 @@ def test_a_model_listed_with_its_table_on_ssd_is_grouped_by_what_fits_that_way()
     assert context_on(m, 64) == 0 and "qwen3.8-flash-next-oq4e" not in models_that_fit(64)
     assert table_on_ssd(m, 128) and context_on(m, 128) == m.max_context  # whole, it would have 5k tokens there
     assert not table_on_ssd(m, 192) and context_on(m, 192) == m.max_context
-    assert not any(table_on_ssd(TESTED_MODELS["qwen4-35b-a3b-4bit"], gb) for gb in (16, 32, 48, 96))
+    q4 = TESTED_MODELS["qwen4-35b-a3b-4bit"]     # owner, 2026-12-10: 32 GB Macs get it, table on SSD by itself
+    assert table_on_ssd(q4, 32) and smallest_mac_gb(q4) == 32 and context_on(q4, 32) >= 32_768
+    assert not any(table_on_ssd(q4, gb) for gb in (48, 64, 96)) and context_on(q4, 48) == 129_024
 
 
 def test_the_chooser_shows_what_a_model_with_its_table_on_ssd_holds_in_memory():

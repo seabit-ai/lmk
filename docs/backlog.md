@@ -226,7 +226,7 @@ owner 已同意方向（2026-09-25），SAD 还没开题。引擎侧已有 `json
 - 没量过 / 没查原因：34k 的读速是 4k 的一半（354 对 675 tok/s，NGT-007）；重启后读回 cache 固定约 2.5 秒（NGT-010）；
   加载后第一个请求读得慢（exp09）；`reasoning_effort: low` 下的 itest（只跑了 xhigh 与关）；xhigh / medium 的评测；8-bit KV（能换更长的上下文）；
   模型自带 MTP 头的投机解码；接近 72k 上限的对话；96 GB 以外的任何机器（128 GB 的 262k 是算的，192 GB 起整模型进内存没加载过）。
-- Qwen4 在装不下整模型的 Mac（32 GB）上把表留 SSD：唯一一次模拟没结果（NGT-004），所以实测表里的 Qwen4 不自动留 SSD。要真机。
+- Qwen4 在 32 GB 的 Mac 上自动把表留 SSD、README 从 32 GB 起列它（owner 裁，2026-12-10，设计 §6）。**32 GB 真机没跑过**：唯一一次模拟没结果（NGT-004），模型页用粗体写明了。有真机就跑一遍，把页上的 77k 和速度换成实测。
 - `lmk bench` 在服务端从内存接续（`restoreSource: hot`）时仍印 "now it comes back from disk" 和一个 cached prefill 速度（Flash-Next 上印出 4033k tok/s）。
   benchmarks.md 里 Flash-Next 那行的 cached 数是 exp09 另量的。
 - `lmk up` 列表顺序：Flash-Next 排第三（没动 owner 定的头两行）；要不要按"新的在上"提到第一，owner 定。

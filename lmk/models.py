@@ -121,7 +121,8 @@ TESTED_MODELS: dict[str, TestedModel] = {
         repo="lmstudio-community/Qwen4-35B-A3B-MLX-4bit", size_gb=32.2, max_context=1_048_576, images=True,
         thinking="on by default at effort `high`; **use `thinking: false`** — it tested no worse than `low` and twice as fast as the 27B",
         good_for="the new Qwen4: reads 4x faster than the 27B, less tested; 1M-token ctx; MoE, 3B active; not smarter than the 27B on our tests",
-        fit=MemoryFit(30.33, 25640, 4096, 32, measured_context_on_96gb=1_033_216), speed=Speed(1_424, 98_000, 69.7)),
+        fit=MemoryFit(30.33, 25640, 4096, 32, measured_context_on_96gb=1_033_216, baseline_gib_table_on_ssd=19.60),
+        speed=Speed(1_424, 98_000, 69.7), ngram_table_gb=11.5),  # table on SSD: NGT exp01; owner, 2026-12-10: where the whole does not fit
     # fit: the engine's figures at load with the table on SSD (NGT exp06); the whole in memory was never loaded
     # (it needs a Mac above 128 GB): its baseline is the measured one plus the table's 29.80 GiB. speed: exp08's bench; the cached figure is exp09's (the bench continued from memory)
     "qwen3.8-flash-next-oq4e": TestedModel(

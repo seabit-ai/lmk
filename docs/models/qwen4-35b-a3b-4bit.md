@@ -15,9 +15,9 @@ better on code and format. Pick this model for speed and for long prompts. Read 
 
 | | |
 |---|---|
-| weights in memory | 32 GB |
+| weights in memory | 32 GB; on a 32 GB Mac 21 GB, the other 12 GB stay on SSD |
 | memory when loaded | 30 GiB (measured on the M3 Ultra) |
-| needs at least (expected, not tested) | 48 GB — about 129k of context there; 430k on 64 GB |
+| needs at least (expected, not tested) | 32 GB — about 77k of context there, with the lookup table on SSD; 129k on 48 GB, 430k on 64 GB |
 | context on a 96 GB Mac | 1,033,216 |
 | download | 32.2 GB, `lmk pull` |
 
@@ -34,9 +34,12 @@ up in for every token. With `ngram_table: ssd` under `model:` lmk leaves it in t
 Five answers at temperature 0 came out the same text either way. The cost is the first time a row is
 needed: it comes from the SSD, about a millisecond per token of new text. macOS then keeps what was
 read in its file cache for as long as it has the room (5.6 GB after that 34k-token prompt), so the
-same text again reads at full speed. lmk does not choose this for you on this model: it loads the
-table wherever the whole model fits, and below that (under 48 GB) we have not run it. `lmk status`
-shows where the table is.
+same text again reads at full speed.
+
+lmk loads the table wherever the whole model fits (48 GB and up) and leaves it on SSD by itself
+where it does not: that is how a 32 GB Mac runs this model. **We have not run it on a 32 GB Mac.**
+The numbers above are from a 96 GB Mac, which has room to keep every row it has read; a 32 GB Mac
+has far less, so reading may be slower there — by how much we do not know. `lmk status` shows where the table is.
 
 ## Speed (M3 Ultra, 96 GB — [`docs/benchmarks.md`](../benchmarks.md))
 
@@ -166,8 +169,8 @@ makes every cached conversation cold once.
   runtime's own loop (Known issues) and not built into lmk; `kv_cache_bits: 8` in the config has
   not been run on this model.
 - Any prompt longer than 324k tokens; a conversation that grows that long step by step.
-- Any Mac other than the M3 Ultra 96 GB; the 48 GB and 64 GB figures are computed.
-- `ngram_table: ssd` on a Mac where the whole model does not fit, or with little memory left for
-  the file cache; with thinking on; with more than one request; writing while the rows are still on
+- Any Mac other than the M3 Ultra 96 GB; the 32 GB, 48 GB and 64 GB figures are computed.
+- The table on SSD on a Mac where the whole model does not fit (32 GB — where lmk chooses it by
+  itself), or with little memory left for the file cache; with thinking on; with more than one request; writing while the rows are still on
   the SSD.
 - The model's other quantizations.

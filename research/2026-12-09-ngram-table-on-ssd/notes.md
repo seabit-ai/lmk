@@ -92,3 +92,6 @@ math 137/138 · code 120/120 · format 29/30 · tools 15/15, 18 s an answer; thi
 - 2026-12-10 — agent: in `lmk up`'s list the new row goes third, under the two rows the owner put on top
   (design 2026-12-08-model-list says new goes on top; that order is the owner's, so it was not displaced —
   his to change).
+- 2026-12-10 — owner, on the listed Qwen4 keeping its table in memory by default: "You should allow 32G to use
+  it, and SSD by default." Done (design point 6); the agent's exception for Qwen4 is withdrawn. Still not run
+  on a 32 GB Mac.
