@@ -616,7 +616,11 @@ def main(argv: Optional[list[str]] = None) -> int:
                                             "the cache still holds that prompt (default: a fresh one, so it is cold)")
     sub.add_parser("serve", help=argparse.SUPPRESS)  # what launchd runs
 
-    args = parser.parse_args(argv)
+    args, unknown = parser.parse_known_args(argv)
+    if unknown:
+        # argparse would report this with the top-level usage, which lists no command's options; the command's
+        # own usage shows what it takes (`lmk up --choice` → "usage: lmk up [-h] [--choose]")
+        sub.choices[args.command].error(f"unrecognized arguments: {' '.join(unknown)}")
     try:
         if args.command == "serve":
             from lmk.serve import serve

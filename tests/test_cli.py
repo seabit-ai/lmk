@@ -427,3 +427,10 @@ def test_version_prints_the_installed_build(capsys):
     with pytest.raises(SystemExit) as e:
         cli.main(["--version"])
     assert e.value.code == 0 and capsys.readouterr().out.strip() == f"lmk {build_id()}"
+
+
+def test_a_mistyped_option_is_answered_with_the_commands_own_options(capsys):
+    with pytest.raises(SystemExit) as e:
+        cli.main(["up", "--choice"])
+    err = capsys.readouterr().err
+    assert e.value.code == 2 and "usage: lmk up [-h] [--choose]" in err and "unrecognized arguments: --choice" in err
