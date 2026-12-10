@@ -46,6 +46,16 @@ def test_the_table_is_what_the_headers_say_its_tensors_weigh(tmp_path):
     assert ngramtable.table_bytes(model(tmp_path)) == 2 * 1000 * (128 + 8 + 8)
 
 
+def test_both_spellings_of_a_shard_are_the_table(tmp_path, monkeypatch):
+    # lmstudio-community's Qwen4 writes shards.0, TensorFold's Flash-Next shard_0; mlx-vlm's own builder reads only the first
+    import test_ngramtable as here
+    monkeypatch.setattr(here, "SHARD", "language_model.model.layers.1.ple.ple_embedding.ngram_embedding.shard_{}")
+    m = model(tmp_path)
+    assert ngramtable.table_bytes(m) == 2 * 1000 * (128 + 8 + 8)
+    manifest = ngramtable._manifest(m, tmp_path / "view")
+    assert [s["row_start"] for s in manifest["shards"]] == [0, 1000] and manifest["row_width"] == 256
+
+
 def test_a_model_without_the_table_and_one_whose_table_is_floats_have_nothing_to_leave_on_ssd(tmp_path):
     (tmp_path / "a").mkdir()
     (tmp_path / "a" / "model.safetensors").write_bytes(b"")
