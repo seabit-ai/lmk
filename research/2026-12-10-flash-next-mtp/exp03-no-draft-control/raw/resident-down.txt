@@ -1,0 +1,2 @@
+✓ lmk is stopped and will not start at login.
+  Your model, prompt cache and configuration are kept.  Start again:  lmk up

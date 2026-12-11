@@ -21,6 +21,10 @@ numbered `FMT-nnn`.
   draft in every category: probe medians prose 25.3 vs 30.4 tok/s, code 29.4 vs 31.6; bench 23.9 / 26.3 vs 29.2 / 29.1.
   Held memory +1.7 GB. 0 of 8 greedy answers identical to the no-draft run; no control (off vs off) was run.
   Conditions: M3 Ultra 96 GB, oQ4e, effort low, one request at a time, off measured 20 minutes before on.
+- **FMT-005 (run, exp03)** Control: the no-draft run repeated gives 8 of 8 answers identical to exp01's no-draft run,
+  so the 0 of 8 under the draft (FMT-004) comes from the draft path: greedy output with the head on differs from plain
+  decoding. The no-draft decode medians moved +6–8% between the two runs (30.4 → 32.8 prose, 31.6 → 33.6 code);
+  the draft is slower against either.
 
 ## Decision log
 - 2026-12-10 — agent proposed a probe before any design: split the head, load it with the fork's list of drafter
