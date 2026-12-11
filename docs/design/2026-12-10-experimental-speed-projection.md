@@ -67,5 +67,17 @@ see the link are the people who can use it; the README does not advertise a hack
 - If speculative decoding cannot be projected on all of its paths, the first version refuses the two together
   at start-up with the reason, never a partial projection.
 
-## Open
-Nothing. Implementation waits for the owner's go.
+## Outcome (2026-12-10)
+Implemented on branch `refusal-direction`: engine fork `ad2fd74` (`batched_vision/control_vector.py`), lmk
+`lmk/projection.py` and the config key; page `docs/experimental-speed-projection.md`, linked from the
+Flash-Next model page. Acceptance: `research/2026-12-10-refusal-direction/exp08-acceptance-of-the-product-path`
+(RDP-011) — all of point 6's list except what follows.
+
+Two things beyond the rulings, both so that a partial projection cannot happen:
+- **`speculative_decoding: true` next to the key is refused when the config loads.** Point 6 allowed this
+  if the draft path could not be projected; it could not even be run — lmk has no draft it can load for
+  Flash-Next (its head is inside the main weight files, which lmk cannot split).
+- **`lmk up` says at once when the file is missing**, before starting the service.
+
+Not done: `make install` on the owner's machine (its resident service is down and its config does not load);
+acceptance on a session longer than the agent tasks, and with images.

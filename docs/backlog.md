@@ -20,10 +20,17 @@
 | kitten 调用方身份头（`X-Lmk-Purpose` / `X-Lmk-Ref-Id`），kitten 集成测试从 `/lmk/v1/status` 读回名字 | 完成，已合 kitten main | kitten `merge cce7615` |
 | repo | `github.com/seabit-ai/lmk`，公开（2026-09-22 起，v0.1.0），MIT；当前 `v0.7.1`。`brew install seabit-ai/tap/lmk` 或 `curl \| sh`；owner 机器 `make install` 部署，launchd 常驻 | — |
 | n-gram 嵌入表留在 SSD（`model.ngram_table`，Qwen4 家族）+ 上表 `qwen3.8-flash-next-oq4e`（96 GB 起，表自动留 SSD） | 完成，已合 main（2026-12-10）；96 GB 以外的机器都没实测 | `docs/design/2026-12-09-ngram-table-on-ssd.md`、`research/2026-12-09-ngram-table-on-ssd/` |
+| `model.experimental_speed_projection`（strata 的 control vector 搬到 lmk：一个路径键，Flash-Next 专用，文件用户自己拿） | 分支 `refusal-direction` 实现并验收完（exp08），**未合**；fork `lmk` = `ad2fd74` **未 push**（`ENGINE_COMMIT` 已指向它，owner 要先 push fork）；没在 owner 机器上 `make install` | `docs/design/2026-12-10-experimental-speed-projection.md`、`research/2026-12-10-refusal-direction/` |
 
 测试：单测 214、跳过 8（`make test`，468ed98）。集成测试与真机验收的数字按功能分散记在各自 `research/` 里，不在此复述。
 
 
+
+## 2026-12-10 experimental speed projection：还欠的
+- 没验收的形状：比三个 agent 任务更长的会话、带图片的请求、96 GB 以外的机器、别的向量文件。
+- 与投机解码同配目前直接拒绝启动——Flash-Next 的草稿头在主权重文件里，lmk 拆不出来，这个组合跑不起来；哪天能给 Flash-Next 加载草稿器，要先数投机校验那条路径再放开。
+- owner 的 `~/.lmk/config.yaml` 当天加载不了（`name: qwen3.8-27b-4bit` 与 `draft_weights: official` 同在，10:38 被改过；是不是 `lmk up --choose` 留下的没核实——若是，就是产品 bug：`--choose` 换成实测模型时没清掉 `draft_weights`）。常驻 lmk 当天按 owner 的话停了，没再起。
+- exp01–03 的数是"只在读 prompt 时投影"的包装量出来的（RDP-008），别当成这个功能的数引用。
 
 ## 2026-12-08 上下文上限怎么告诉客户端（已合 main `c71fb5b`；未 push，未发版，未部署到常驻服务）
 - 设计 `docs/design/2026-12-08-context-limit.md`，依据 `research/2026-12-08-context-limit-in-api/`。

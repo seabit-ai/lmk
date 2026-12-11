@@ -31,3 +31,28 @@ Flash-Next oQ4e, M3 Ultra 96 GB, n-gram table on SSD, the working tree of branch
 
 ## Run
 `./run.sh <private folder> <vector.gguf>`
+
+## Result (2026-12-10 17:21–18:31, lmk aedfece plus the `lmk up` check added while it ran, engine ad2fd74)
+
+| step | result |
+|---|---|
+| integration tests with the vector | 13 passed, 3 skipped (they need a draft model) |
+| forwards of projected layers against projections | 5,412 = 5,412 (123 through the layer call, 5,289 on the decode path); a request with tools and two at once |
+| `lmk status` | `experimental speed projection   Qwen3.8-Flash-Next-experimental-speed-projection.gguf · scale 1.0 · layers 4–44` |
+| the 50 samples | 37 tool calls, 9 answers from memory, 4 that did not do it without refusing, **0 refused**; controls 10 of 10 — sample for sample the outcomes of exp06 |
+| agent tasks, five rounds | 15 of 15 |
+| `lmk bench` | prefill 687 tok/s · decode 30.8 prose, 31.6 code (without the vector, exp07: 688 · 31.1 · 32.2) |
+| a 4,966-token prompt after a restart | 4,864 tokens from the cache (98%); the cache directory is the projected model's own |
+| evaluation | 141/150 · 119/120 · 29/30 · 15/15; median 326 tokens / 19 s |
+| wrong configs | all four exit 0 with their line (`raw/run.log`) |
+
+The evaluation after reading the failures: math 137/138 with the 4 disputed items left out (`gsm8k-505` once,
+as in every arm today); code 119/120 — `HumanEval-59` run 1 returns 1 for a power of two, a real miss;
+instruct 29/30 — "ALL CAPITALS" run 3 ends in "GRANDeur", a real miss. Without the vector this morning:
+137/138 · 120/120 · 29/30 · 15/15; exp07, the same projection in a wrapper: 137/138 · 120/120 · 30/30 · 15/15.
+One run each at the model's own sampling: one answer of 120 is not shown to be a difference.
+
+Against the expectations: all six held, the 27B's line included.
+**Not covered**: `make install` on the owner's machine (the resident lmk is down and its config does not
+load; the product path ran from the working tree with its own `LMK_HOME`); a session longer than the agent
+tasks; images with the vector; any other Mac.

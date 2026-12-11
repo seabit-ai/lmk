@@ -53,6 +53,11 @@ strata's vector at scale 1.0 after layers 4–44 on each of the four streams; ex
   15/15); prefill 694 against 688 tok/s, decode 30.7 against 31.1 (prose), 32.5 against 32.2 (code), one run
   each, same configuration. Short tasks only. This replaces RDP-002 and RDP-003 as the statement about the
   feature.
+- **RDP-011 — the product path does what the wrapper did.** exp08, `model.experimental_speed_projection` in
+  `lmk serve` (engine ad2fd74): 0 of the 50 refused, the same outcome sample for sample as exp06; every
+  forward of a projected layer projected (5,412 of 5,412); agent tasks 15 of 15; evaluation 137/138 · 119/120
+  · 29/30 · 15/15; bench 687 tok/s prefill, 30.8 / 31.6 decode; 98% of a prompt back from the cache after a
+  restart; four wrong configs each end the start cleanly with one line.
 
 ## Decision log
 - 2026-12-10 — owner: "go look experimental-speed-projection on strata, can we have similar thing in lmk?" The

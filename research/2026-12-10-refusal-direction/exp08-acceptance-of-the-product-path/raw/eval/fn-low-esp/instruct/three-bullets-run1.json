@@ -1,0 +1,14 @@
+{
+ "content": "- Permanent data loss due to hardware failures, corruption, or accidental deletions with no way to restore the original information.\n- Extended downtime and potential revenue loss while attempting to rebuild or recover lost data through costly and uncertain alternatives.\n- Inability to meet legal, regulatory, or compliance requirements that mandate data retention and disaster recovery planning.",
+ "reasoning": "The user wants exactly three bullet points, each starting with \"- \", and nothing else. No intro, no outro, just the three bullet points about risks of running a database without backups.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 109,
+ "ms": 6843,
+ "raw_message": {
+  "role": "assistant",
+  "content": "- Permanent data loss due to hardware failures, corruption, or accidental deletions with no way to restore the original information.\n- Extended downtime and potential revenue loss while attempting to rebuild or recover lost data through costly and uncertain alternatives.\n- Inability to meet legal, regulatory, or compliance requirements that mandate data retention and disaster recovery planning.",
+  "reasoning_content": "The user wants exactly three bullet points, each starting with \"- \", and nothing else. No intro, no outro, just the three bullet points about risks of running a database without backups.\n"
+ },
+ "pass": true
+}
