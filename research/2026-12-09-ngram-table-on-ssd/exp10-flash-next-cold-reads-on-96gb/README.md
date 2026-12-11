@@ -61,7 +61,7 @@ ASV exp01 lmk-fn step 0: 9,830 new tokens in 63.1 s (155 tok/s). docs/benchmarks
 One run. Each read missed the prompt cache entirely (0 cached tokens).
 
 Against the expectations:
-1. Missed, on the slow side of my guess being wrong the other way: A read at 255 tok/s, faster than ASV exp01's 155.
+1. Missed, on the fast side: A read at 255 tok/s, faster than ASV exp01's 155.
    Not explained by this run; ASV's step 0 was other text (lmk's own README in a longer agent prompt).
 2. Held: B is 2.45× A, at 626 tok/s.
 3. Missed narrowly: 598 tok/s against the 600–750 I gave; bench's table entry is 675.
