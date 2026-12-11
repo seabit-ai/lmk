@@ -40,6 +40,13 @@ numbered `FMT-nnn`.
   differ from the batch-invariant path's (0 of 8 identical), which is why the draft changes greedy output (FMT-005).
   Not measured: blocks larger than 2 (the head's config says 2), and why the forward scales this way (the reading of
   10 more of 512 experts per token per layer is the candidate, not checked).
+- **FMT-009 (estimate, not measured)** From the config, a one-token forward reads about 3 GB of weights (10 of 512
+  experts × 48 layers at ~4.5 bits ≈ 1.3 GB, the rest attention, shared experts and head at 8 bits): about 4 ms at
+  the M3 Ultra's 819 GB/s, against a 32–34 ms step. So weight bandwidth does not set the step time, and "a second
+  token reads 10 more experts" cannot explain the doubling by itself.
+- **FMT-010 (run, exp06; void)** Per-module timing with a synchronization around each module call: the no-draft arm
+  ran on cold weights (no warm-up), and ~200 synchronizations per forward more than doubled the verify. Nothing in it
+  answers the question; recorded so the design is not repeated.
 
 ## Decision log
 - 2026-12-10 — agent proposed a probe before any design: split the head, load it with the fork's list of drafter

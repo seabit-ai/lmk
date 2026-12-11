@@ -26,3 +26,17 @@ Conditions: M3 Ultra 96 GB, Flash-Next oQ4e, n-gram table on SSD, effort low, on
 
 ## Run
 `./run.sh /private/tmp/claude-501/s/011534169002/scratchpad/fn-mtp-draft`
+
+## Result (2026-12-10, run 21:34–21:39) — not usable for the question
+Raw: `raw/timing-*.jsonl`.
+- Arm `off`, 402 one-token forwards: forward 341 ms, `moe` 254 ms of it. The server started right after the resident
+  lmk stopped, with no warm-up request; a one-token forward without instrumentation is 32–34 ms (exp05). In arm `on`
+  the two one-token forwards took 5,084 ms each (`moe` 4,612). Both are reading weights back into memory, not
+  computing; the 1-vs-2 comparison is not possible from this run.
+- Arm `on`, 215 two-token verifies: forward 134.5 ms against 62 ms without instrumentation (exp04): `hyper_connection`
+  62.2 (97 calls), `moe` 26.4 (48), `linear_attention` 21.9 (36), `full_attention` 9.7 (12), `ple_ngram` 6.3 (1).
+  About 200 synchronizations per forward more than double it, so shares here say more about calls than about work.
+### Against the expectations
+None can be read: (1)–(3) need a warm `off` arm; (4) the same. My design error: no warm-up, and a synchronization
+around every module call. The follow-up, exp07, times each forward in two parts only and starts counting after a
+warm-up request.
