@@ -59,6 +59,8 @@ At `low` it followed format instructions better than with thinking off (29 of 30
 was otherwise the same, for 18 s per answer against 14. The model's own default is `xhigh`, which
 we did not evaluate.
 
+An experiment that is off unless you set it up: [experimental speed projection](../experimental-speed-projection.md).
+
 ## Thinking
 
 On by default, at effort `xhigh`. `reasoning_effort: low` or `medium` change the level;

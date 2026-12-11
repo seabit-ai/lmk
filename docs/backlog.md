@@ -25,12 +25,6 @@
 
 
 
-## 2026-12-10 排队：对外怎么讲 lmk 与 strata 的关系（owner 提，未裁）
-owner："later on we should market lmk as strata on apple silicon? The philosophy are on the same direction."
-已知事实：strata（`Niko1221/Strata`，MIT）自己的 v0.2.29 发布里就有 macOS arm64 的安装包和 Metal 引擎包——它本身已经能跑在
-Apple silicon 上，没在本机跑过。agent 的意见（未裁）：这句话字面上会和 strata 自己的 Mac 版撞车，也像在借别人的名字；先在这台
-M3 Ultra 上把 strata 的 Mac 版和 lmk 跑同一个模型量一遍（照 `research/2026-09-20-local-server-survey` 的做法），再决定怎么讲。
-
 ## 2026-12-08 上下文上限怎么告诉客户端（已合 main `c71fb5b`；未 push，未发版，未部署到常驻服务）
 - 设计 `docs/design/2026-12-08-context-limit.md`，依据 `research/2026-12-08-context-limit-in-api/`。
 - 第 1 点已做：超长 prompt 在发出任何字节前拒绝，HTTP 400 + `error.code: context_length_exceeded`（exp03 真机验过，流式与非流式）。

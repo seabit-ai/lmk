@@ -357,6 +357,13 @@ def cmd_up(args) -> int:
     if too_big:
         return _fail(f"✗ {too_big}", 3)
 
+    from lmk import projection
+
+    vector = cfg.model.experimental_speed_projection
+    if vector is not None and not vector.is_file():
+        return _fail(f"✗ {projection.no_file(vector)}\n  docs/experimental-speed-projection.md says where the file comes from; "
+                     f"or remove the line from {render.short_path(str(config_path()))}", 3)
+
     url = render.base_url(cfg.host, cfg.port)
     running = _get_status(cfg)
     if running is not None and running.get("config_fingerprint") == fingerprint(cfg, resolved.revision):
@@ -372,7 +379,8 @@ def cmd_up(args) -> int:
 
     # this model's cache directory appears with its first load: none yet = it has never started on this Mac
     now = model_identity(resolved.path, repo=cfg.model.source.repo, revision=resolved.revision,
-                         kv_cache_bits=cfg.model.kv_cache_bits)
+                         kv_cache_bits=cfg.model.kv_cache_bits,
+                         projection_sha256=None if vector is None else projection.file_sha256(vector))
     first_start = not (cfg.cache_dir / now).is_dir()
 
     if running is not None or service.is_registered():

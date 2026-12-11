@@ -434,3 +434,11 @@ def test_a_mistyped_option_is_answered_with_the_commands_own_options(capsys):
         cli.main(["up", "--choice"])
     err = capsys.readouterr().err
     assert e.value.code == 2 and "usage: lmk up [-h] [--choose]" in err and "unrecognized arguments: --choice" in err
+
+
+def test_up_says_at_once_that_the_projection_file_is_not_there(starting, home, tmp_path, capsys, monkeypatch):
+    (home / "config.yaml").write_text(f"model: {{path: {tmp_path}, experimental_speed_projection: {tmp_path}/nothing.gguf}}\n")
+    monkeypatch.setattr(service, "start", lambda *a: pytest.fail("must not start"))
+    assert cli.main(["up"]) == 3
+    said = capsys.readouterr()
+    assert f"✗ model.experimental_speed_projection: no file at {tmp_path}/nothing.gguf" in said.out + said.err
