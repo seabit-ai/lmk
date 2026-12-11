@@ -45,3 +45,36 @@ ASV exp01 lmk-fn step 0: 9,830 new tokens in 63.1 s (155 tok/s). docs/benchmarks
 
 ## Run
 `./run.sh`
+
+## Result (2026-12-11, lmk 0202a95, engine ad2fd74)
+
+| read | tokens (none cached) | first token | rate | page-ins during it | table in memory after |
+|---|---|---|---|---|---|
+| (before the server started) | | | | | 5.73 GiB (19.2%) |
+| (after load) | | | | | 5.15 GiB (17.3%) |
+| A, dataclasses.py, new | 10,522 | 41.2 s | 255 tok/s | 351,172 | 8.06 GiB (27.0%) |
+| B, the same again | 10,523 | 16.8 s | 626 tok/s | 1,076 | 7.33 GiB |
+| C, bench probe | 4,063 | 6.8 s | 598 tok/s | 2,202 | 7.35 GiB |
+| D, pathlib.py, new | 10,127 | 30.6 s | 331 tok/s | 250,403 | 9.32 GiB (31.3%) |
+| E, dataclasses.py again | 10,523 | 16.6 s | 635 tok/s | 870 | 8.84 GiB |
+
+One run. Each read missed the prompt cache entirely (0 cached tokens).
+
+Against the expectations:
+1. Missed, on the slow side of my guess being wrong the other way: A read at 255 tok/s, faster than ASV exp01's 155.
+   Not explained by this run; ASV's step 0 was other text (lmk's own README in a longer agent prompt).
+2. Held: B is 2.45× A, at 626 tok/s.
+3. Missed narrowly: 598 tok/s against the 600–750 I gave; bench's table entry is 675.
+4. Missed: D was 30% faster than A (331 against 255), with 29% fewer page-ins. Two Python files share many rows.
+5. Missed: E (635) is as fast as B (626). D did not push A's rows out; the file cache kept them.
+6. Held, far beyond: 351k page-ins during A against 1k during B.
+7. Held: at most 31.3% of the table in memory.
+
+Derived, not measured separately:
+- With the rows in memory, Flash-Next reads 10k tokens at about 630 tok/s. All of the difference between A and B
+  (24.4 s) comes with page-ins: about 70 µs per page-in, one after another.
+- 351k page-ins for 10.5k tokens is 33 per token, against 16 rows per token. The table keeps each row's weights,
+  scales and biases in three separate arrays (`ngram-table.json`: `weight`, `scales`, `biases`), so one row can touch
+  three pages. Whether that is the reason for the 2× was not checked.
+- The share of the table in memory grew by less than the pages read (2.9 GiB against ~5.4 GiB at 16 KB a page-in):
+  other pages were dropped meanwhile.
