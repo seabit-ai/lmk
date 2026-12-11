@@ -9,12 +9,18 @@ PY=$L/.venv/bin/python; export PYTHONPATH=$L/.engine/mlx-engine:$L; URL=http://1
 MODEL=$(ls -d ~/.cache/huggingface/hub/models--Jundot--Qwen3.8-Flash-Next-oQ4e-mtp/snapshots/*/ | tail -1); MODEL=${MODEL%/}
 say() { echo "$(date +%T) $*" | tee -a "$R/run.log"; }
 echo "lmk $(git rev-parse --short HEAD) engine $(git -C .engine/mlx-engine rev-parse --short HEAD) model $(basename "$MODEL") $(date)" | tee "$R/run.log"
-$LMK status | grep -q "answering 0 of" && $LMK status | grep -q "waiting 0 of" || { say "resident lmk is busy; not starting"; exit 1; }
+STATUS=$($LMK status 2>&1); WAS_UP=0
+if echo "$STATUS" | grep -q "lmk is up"; then
+  echo "$STATUS" | grep -q "answering 0 of" && echo "$STATUS" | grep -q "waiting 0 of" || { say "resident lmk is busy; not starting"; exit 1; }
+  WAS_UP=1
+else
+  say "resident lmk is not running (it is left as it is at the end)"   # the first try of this script said "busy" here: wrong, nothing ran
+fi
 T=$(mktemp -d ~/.cache/lmk-fmt-exp01-XXXX); PID=
-finish() { [ -n "$PID" ] && kill $PID 2>/dev/null && wait $PID 2>/dev/null; rm -rf "$T"; $LMK up > "$R/resident-up.txt" 2>&1
+finish() { [ -n "$PID" ] && kill $PID 2>/dev/null && wait $PID 2>/dev/null; rm -rf "$T"; [ $WAS_UP = 1 ] && $LMK up > "$R/resident-up.txt" 2>&1
            sed -i '' "s#$HOME#\$HOME#g" "$R"/*.txt "$R"/*.log "$R"/*.jsonl 2>/dev/null; say "done"; }
 trap finish EXIT
-$LMK down > "$R/resident-down.txt" 2>&1; say "resident down exit $?"
+[ $WAS_UP = 1 ] && { $LMK down > "$R/resident-down.txt" 2>&1; say "resident down exit $?"; }
 
 if [ ! -f "$DRAFT/model.safetensors" ]; then
   s=$(date +%s)
