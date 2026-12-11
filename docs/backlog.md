@@ -26,6 +26,14 @@
 
 
 
+## 2026-12-10 Flash-Next 自带的 MTP 头（研究 `FMT`，只有研究，没有产品代码）
+- 能拆、能加载（mlx-vlm 的 `split_qwen4_exp_mtp`；fork 的类型表要加 `qwen4_exp_mtp`，`reset` 不收 `left_padding`）。
+- 原样用更慢（散文 0.89×、代码 0.94×）：mlx-vlm 的 Qwen4-exp 前向在多 token 时逐 token 做投影乘法（`_row_invariant_quantized_projection`），
+  2-token 校验约等于两步。把它换成普通批量乘法后端到端散文 1.18×、代码 1.32×，接受率不变，agent 任务全对（FMT-014）。
+- 开草稿后贪心答案与不开时 8/8 不同（打不打补丁都一样）；质量评测没做。
+- 待 owner 定：做不做成功能、补丁放 fork 还是提上游、拆头放在哪一步、与 speed projection 互斥要不要改。
+- 另欠：`lmk up --choose` 换模型后留下不合适的 `speculative_decoding` / `draft_weights`，服务干净退出起不来（未修）。
+
 ## 2026-12-10 experimental speed projection：还欠的
 - 没验收的形状：比三个 agent 任务更长的会话、带图片的请求、96 GB 以外的机器、别的向量文件。
 - 与投机解码同配目前直接拒绝启动——Flash-Next 的草稿头在主权重文件里，lmk 拆不出来，这个组合跑不起来；哪天能给 Flash-Next 加载草稿器，要先数投机校验那条路径再放开。

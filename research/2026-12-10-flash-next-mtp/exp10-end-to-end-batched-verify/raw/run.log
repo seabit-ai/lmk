@@ -1,0 +1,39 @@
+lmk 970e072 engine ad2fd74 model b1fed839da5132038abb0e09ebf626064b7f8e21 Thu Dec 10 22:32:50 PST 2026
+22:32:52 resident down exit 0
+22:33:34 off up ·  model b1fed839da5132038abb0e09ebf626064b7f8e21 · text, image in · 72,448 tokens (asked for 262,144; lowered to fit this Mac's memory)| settings thinking on, effort low (set in config; model.reasoning_effort also takes medium / xhigh) · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off| memory pressure: normal · 77% of 96.0 GB free · lmk holds 70.6 GB · 29.8 GB of the model stays on SSD (its n-gr
+22:34:15 off bench exit 0
+  answer           matches the reference   (1, 2, 3, 4, 5… 20)
+  prefill              684 tokens/s
+  cached prefill     4061k tokens/s   (4,061 of 4,062 from disk; first token 0.07 s incl. the last partial block)
+  decode, prose       29.6 tokens/s
+  decode, code        30.9 tokens/s
+off prose  requests 4 tokens 1847 decode tok/s median 30.8 (min 30.6 max 31.0) draft accepted 0 of 0
+off code   requests 4 tokens 4002 decode tok/s median 32.7 (min 32.3 max 32.9) draft accepted 0 of 0
+22:37:55 off tasks: {"rounds": 3, "t1": 3, "t2": 3, "t3": 3}
+22:37:55 off tasks draft accepted/drafted before: 0 0 · after: 0 0
+lmk holds 76063931046 peak 77326855135
+22:38:44 on up ·  model b1fed839da5132038abb0e09ebf626064b7f8e21 · text, image in · 72,448 tokens (asked for 262,144; lowered to fit this Mac's memory)| settings thinking on, effort low (set in config; model.reasoning_effort also takes medium / xhigh) · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding on (mtp, head from /private/tmp/claude-501/s/011534169002/scratchpad/fn-mtp-draft)| memory pressure: normal · 19% of
+22:39:27 on bench exit 0
+  answer           matches the reference   (1, 2, 3, 4, 5… 20)
+  prefill              699 tokens/s
+  cached prefill     4061k tokens/s   (4,061 of 4,062 from disk; first token 0.10 s incl. the last partial block)
+  decode, prose       25.5 tokens/s (67% of drafted tokens accepted)
+  decode, code        30.1 tokens/s (86% of drafted tokens accepted)
+on prose  requests 4 tokens 1888 decode tok/s median 27.4 (min 25.1 max 28.7) draft accepted 782 of 1102 = 71%
+on code   requests 4 tokens 4579 decode tok/s median 30.6 (min 30.1 max 31.5) draft accepted 2179 of 2396 = 91%
+22:43:43 on tasks: {"rounds": 3, "t1": 3, "t2": 3, "t3": 3}
+22:43:43 on tasks draft accepted/drafted before: 3386 4036 · after: 3786 4495
+lmk holds 77804901835 peak 78840738940
+22:44:34 onproj up ·  model b1fed839da5132038abb0e09ebf626064b7f8e21 · text, image in · 72,448 tokens (asked for 262,144; lowered to fit this Mac's memory)| settings thinking on, effort low (set in config; model.reasoning_effort also takes medium / xhigh) · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding on (mtp, head from /private/tmp/claude-501/s/011534169002/scratchpad/fn-mtp-draft)| memory pressure: normal · 18% of
+22:45:08 onproj bench exit 0
+  answer           matches the reference   (1, 2, 3, 4, 5… 20)
+  prefill              712 tokens/s
+  cached prefill     2030k tokens/s   (4,061 of 4,062 from disk; first token 0.09 s incl. the last partial block)
+  decode, prose       34.5 tokens/s (64% of drafted tokens accepted)
+  decode, code        39.6 tokens/s (81% of drafted tokens accepted)
+onproj prose  requests 4 tokens 1861 decode tok/s median 36.3 (min 33.9 max 39.8) draft accepted 762 of 1095 = 70%
+onproj code   requests 4 tokens 4528 decode tok/s median 43.3 (min 40.6 max 43.9) draft accepted 2141 of 2383 = 90%
+22:48:16 onproj tasks: {"rounds": 3, "t1": 3, "t2": 3, "t3": 3}
+22:48:16 onproj tasks draft accepted/drafted before: 3316 4028 · after: 3737 4513
+lmk holds 77804468234 peak 78845816436
+22:48:59 done

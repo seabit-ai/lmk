@@ -1,0 +1,15 @@
+lmk dde4000 engine ad2fd74 model b1fed839da5132038abb0e09ebf626064b7f8e21 Thu Dec 10 20:48:25 PST 2026
+20:48:27 resident down exit 0
+20:49:11 off up ·  model b1fed839da5132038abb0e09ebf626064b7f8e21 · text, image in · 72,448 tokens (asked for 262,144; lowered to fit this Mac's memory)| settings thinking on, effort low (set in config; model.reasoning_effort also takes medium / xhigh) · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off| memory pressure: normal · 70% of 96.0 GB free · lmk holds 70.6 GB · 29.8 GB of the model stays on SSD (its n-gr
+20:49:51 off bench exit 0
+  answer           matches the reference   (1, 2, 3, 4, 5… 20)
+  prefill              700 tokens/s
+  cached prefill     1354k tokens/s   (4,061 of 4,062 from disk; first token 0.07 s incl. the last partial block)
+  decode, prose       31.6 tokens/s
+  decode, code        33.7 tokens/s
+off prose  requests 4 tokens 1847 decode tok/s median 32.8 (min 31.1 max 33.0) draft accepted 0 of 0
+off code   requests 4 tokens 4002 decode tok/s median 33.6 (min 32.7 max 33.8) draft accepted 0 of 0
+20:53:24 off tasks: {"rounds": 3, "t1": 3, "t2": 3, "t3": 3}
+20:53:24 off tasks draft accepted/drafted before: 0 0 · after: 0 0
+lmk holds 76063912567 peak 77326855135
+20:54:07 done

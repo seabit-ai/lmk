@@ -1,0 +1,7 @@
+lmk 76fb2b9 engine ad2fd74 model b1fed839da5132038abb0e09ebf626064b7f8e21 Thu Dec 10 21:00:19 PST 2026
+21:00:21 resident down exit 0
+21:01:02 off up ·  model b1fed839da5132038abb0e09ebf626064b7f8e21 · text, image in · 99,072 tokens (asked for 262,144; lowered to fit this Mac's memory)| settings thinking on, effort low (set in config; model.reasoning_effort also takes medium / xhigh) · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off| memory pressure: normal · 72% of 96.0 GB free · lmk holds 69.1 GB · 29.8 GB of the model stays on SSD (its n-gr
+off prose  requests 4 tokens 1820 decode tok/s median 29.2 (min 28.3 max 30.1) draft accepted 0 of 0
+off code   requests 4 tokens 4191 decode tok/s median 30.9 (min 30.2 max 31.2) draft accepted 0 of 0
+lmk holds 74636742530 peak 74598464700
+21:05:15 done

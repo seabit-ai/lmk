@@ -1,0 +1,11 @@
+lmk c484efb engine ad2fd74 model b1fed839da5132038abb0e09ebf626064b7f8e21 Thu Dec 10 21:34:20 PST 2026
+21:34:23 resident down exit 0
+21:36:39 off up ·  model b1fed839da5132038abb0e09ebf626064b7f8e21 · text, image in · 99,072 tokens (asked for 262,144; lowered to fit this Mac's memory)| settings thinking on, effort low (set in config; model.reasoning_effort also takes medium / xhigh) · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off| memory pressure: warning · 44% of 96.0 GB free · lmk holds 69.1 GB · 29.8 GB of the model stays on SSD (its n-g
+off usage {'prompt_tokens': 62, 'completion_tokens': 400, 'total_tokens': 462, 'prompt_tokens_details': {'cached_tokens': 0}}
+lmk holds 74563761404 peak 74557616894
+{"1": {"forwards": 402, "hyper_connection": 39.8, "linear_attention": 25.36, "moe": 253.84, "ple_ngram": 5.35, "full_attention": 7.91, "forward": 341.3, "calls_per_forward": {"hyper_connection": 97.0, "linear_attention": 36.0, "moe": 48.0, "ple_ngram": 1.0, "full_attention": 12.0, "forward": 1.0}}}
+21:38:18 on up ·  model b1fed839da5132038abb0e09ebf626064b7f8e21 · text, image in · 99,072 tokens (asked for 262,144; lowered to fit this Mac's memory)| settings thinking on, effort low (set in config; model.reasoning_effort also takes medium / xhigh) · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding on (mtp, head from /private/tmp/claude-501/s/011534169002/scratchpad/fn-mtp-draft)| memory pressure: normal · 20% of
+on usage {'prompt_tokens': 62, 'completion_tokens': 400, 'total_tokens': 462, 'prompt_tokens_details': {'cached_tokens': 0}}
+lmk holds 76302171871 peak 76285269418
+{"1": {"forwards": 2, "hyper_connection": 190.12, "linear_attention": 209.73, "moe": 4612.09, "ple_ngram": 8.07, "full_attention": 48.79, "forward": 5084.43, "calls_per_forward": {"hyper_connection": 97.0, "linear_attention": 36.0, "moe": 48.0, "ple_ngram": 1.0, "full_attention": 12.0, "forward": 1.0}}, "2": {"forwards": 215, "hyper_connection": 62.19, "linear_attention": 21.91, "moe": 26.43, "ple_ngram": 6.27, "full_attention": 9.71, "forward": 134.54, "calls_per_forward": {"hyper_connection": 97.0, "linear_attention": 36.0, "moe": 48.0, "ple_ngram": 1.0, "full_attention": 12.0, "forward": 1.0}}}
+21:39:35 done
