@@ -32,3 +32,35 @@ Known: lmk on this model, this Mac: 1,424 tok/s reading a 4k prompt (about 1,350
 
 ## Run
 `./run.sh`
+
+## Result (2026-12-11, lmk b3ae033, strata 7db50583b with component 0.1.77)
+
+Tasks: 15/15 on both. One run per arm. No step hit the 1,500-token cap.
+
+| | strata-q4 | lmk-q4 |
+|---|---|---|
+| up | 47 s (after restart 11 s) | 21 s (after restart 6 s) |
+| step 0 wait (~10k new) | 23.3 s (427 tok/s) | **7.4 s** (1,319 tok/s) |
+| steps 1–8 wait, summed (~22k new) | 55.5 s (390–417 tok/s) | **23.8 s** (672–1,201 tok/s) |
+| steps 1–8 time to end, summed | 62.3 s (716 tokens written) | **24.5 s** (244 tokens written) |
+| step 9, after restart | 90.2 s (all 38,694 read again) | **5.6 s** (32,768 restored, 5,458 read) |
+| step 10 | 12.4 s | 4.5 s |
+| decode, steps long enough to time | 96–104 tok/s | 45 tok/s (one step; bench: 70) |
+
+strata read prompts at a flat ~400–430 tok/s on every step, a third of lmk's rate and below its own rate on
+Flash-Next (ASV-001, ~700). Why was not looked into. strata writes faster.
+
+"Time to end" mixes in how much each model wrote: strata's build wrote a sentence of review before most tool calls
+(716 tokens over steps 1–8), lmk's mostly called the tool directly (244). The two wait rows do not have that problem.
+
+The design's rule (an item is won at ≥ 20% better): step 0 wait — lmk (68% shorter); steps 1–8 wait — lmk (57%);
+time to end — lmk (61%, with the caveat above); tasks — tie. **lmk wins three of the four items.**
+
+Against the expectations:
+1. Held: 15/15 each.
+2. lmk's 7.4 s is inside 6–9 s. The split: lmk ≥ 20% shorter, the case I gave 20%. I was wrong about strata: I
+   carried over its Flash-Next prompt rate (~700) and expected more on a smaller model; it read ~420.
+3. Same as 2: lmk ≥ 20% shorter.
+4. Missed: lmk's time to end was shorter, mostly because strata wrote three times as much and read prompts 3× slower.
+5. Missed: lmk won three items, not none.
+6. Held: lmk 5.6 s; strata read all ~39k again (90 s).

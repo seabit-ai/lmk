@@ -30,5 +30,11 @@ With the flag on, nothing was on the SSD at the stop (one empty file) and step 9
 52.4 s, as without it (53.1 s). The SSD tier holds conversations the RAM tier evicts; one session is never evicted.
 So for this shape lmk's restart edge stands: 22–29 s against 52 s (ASV-002). Not measured: sessions with evictions.
 
+### ASV-006 — on Qwen4 35B-A3B lmk is the faster one in an agent session (exp03)
+Thinking off on both, same session as exp01. strata (its Ultra build) read prompts at ~420 tok/s on every step;
+lmk at 670–1,320. Waits: step 0 7.4 s against 23.3 s, steps 1–8 23.8 s against 55.5 s, after a restart 5.6 s
+against 90.2 s. strata decodes faster (~100 against lmk's 45–70 tok/s) and its build wrote more per step. Tasks
+15/15 each. By the rule of docs/design/2026-12-11-lmk-after-strata.md lmk wins three of four items.
+
 ## Decision log
 - 2026-12-11: owner "y, go" for exp01 (three arms: strata Flash-Next, lmk Flash-Next, lmk 27B).

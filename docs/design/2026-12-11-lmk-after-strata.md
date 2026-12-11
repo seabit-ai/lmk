@@ -31,6 +31,12 @@ lmk's own yardstick (CLAUDE.md): who wrote the engine does not matter, what the 
    - lmk wins at least one: lmk narrows to what it wins, and points Flash-Next users to strata.
    - The restart step is reported, but on its own it does not keep lmk (a resident service seldom restarts).
 
+## Outcome (2026-12-11, ASV exp03)
+Qwen4 35B-A3B on this Mac, thinking off: lmk won step 0 wait (7.4 s against 23.3 s), steps 1–8 wait (23.8 s against
+55.5 s) and time to end (24.5 s against 62.3 s, partly because strata's build wrote more); tasks tied 15/15
+(ASV-006). By the rule: **lmk narrows to what it wins, and points Flash-Next users to strata.** What "narrows"
+means in the product is the next design point, open.
+
 ## Rejected
 - **Keep closing the speed gap inside lmk** (parallel row prefetch, fewer per-layer evals, Flash-Next's own MTP
   head): each piece is measured or estimated well short of strata, and the decode gap is in MLX's per-token cost.
