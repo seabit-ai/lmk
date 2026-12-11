@@ -18,3 +18,27 @@ times under cProfile are inflated.
 
 ## Run
 `./run.sh /private/tmp/claude-501/s/011534169002/scratchpad/fn-mtp-draft`
+
+## Result (2026-12-10; 50 forwards of each size, after a warm-up)
+Raw: `raw/timing-off.jsonl.1.txt` (1 token), `raw/timing-on.jsonl.2.txt` (2 tokens, verifies).
+- Python calls per forward: 9,865 at 1 token, 16,696 at 2 tokens (1.69×); built-in calls (mlx ops and the like):
+  4,061 → 7,393 (1.82×).
+- The growth is mostly code that runs only for more than one token, not a loop over tokens. Called per 2-token
+  forward and never per 1-token forward: `quantized_verifier.singleton_quantized_linear` 216, `supports_quantization`
+  264, `_input_dims` 264, `fast_ops.exact_affine_switch_gate_up` 48, `exact_quantized_selected_linear` 48,
+  `gated_delta_update_with_states` 36, cache recording (`record_speculative_states` 36, `record_speculative_window` 38).
+  `language._row_invariant_quantized_projection`: 144 → 216.
+- Read in mlx-vlm 0.8.3 (`qwen4_exp/language.py:44`, `models/quantized_verifier.py`): for an input of more than one
+  token, `_row_invariant_quantized_projection` sends each projection through `singleton_quantized_linear`
+  ("Fuse a runtime-sized batch while retaining singleton qmv arithmetic"): `gather_qmm` with every token as its own
+  one-row product against the weight, so each token is multiplied exactly as a one-token step would multiply it.
+  The MoE does the same per token (`exact_quantized_selected_linear`, `exact_affine_switch_gate_up`).
+  That is the model's design for Qwen4-exp: a multi-token forward computes each token the way decode does.
+  Not measured: that each row reads the weights again on the GPU (the reading of the kernel's behavior is mine).
+
+### Against the expectations
+1. A function's calls double inside one module: **partly** — what grows is mostly a different, per-row code path
+   for more than one token, in every projection, not one module's loop.
+2. Linear attention's Python loop: **missed** — the recording kernel (`gated_delta_update_with_states`) is used, not
+   the fallback loop.
+3. mlx op calls ≥ 1.5×: **held** (1.82×, counted as built-in calls).

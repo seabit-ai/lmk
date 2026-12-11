@@ -50,6 +50,12 @@ numbered `FMT-nnn`.
 - **FMT-011 (run, exp07)** Split of a forward, warm, ordinary path: 1 token builds in 5.8 ms and runs 26.8 ms on the
   GPU; 2 tokens build in 10.7 and run 47.0. Both parts nearly double. Building doubling means the forward's Python
   does per-token work (a loop over tokens somewhere); running at 1 token is ~7× the weight-read estimate (FMT-009).
+- **FMT-012 (run + read, exp08)** For more than one token, mlx-vlm 0.8.3's Qwen4-exp forward multiplies each token
+  through every quantized projection as a separate one-row product (`_row_invariant_quantized_projection` →
+  `singleton_quantized_linear`, and the per-token expert variants in the MoE): "decode-equivalent" arithmetic, so a
+  2-token forward does the work of two 1-token forwards instead of sharing it. Python calls per forward 9,865 → 16,696.
+  Candidate explanation of FMT-008's doubling; the confirming test (swap the per-row products for ordinary batched
+  ones and time the verify) is not run.
 
 ## Decision log
 - 2026-12-10 — agent proposed a probe before any design: split the head, load it with the fork's list of drafter

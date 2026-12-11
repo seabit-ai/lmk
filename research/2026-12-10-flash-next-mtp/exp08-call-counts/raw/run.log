@@ -1,0 +1,13 @@
+lmk 58b60c3 engine ad2fd74 model b1fed839da5132038abb0e09ebf626064b7f8e21 Thu Dec 10 21:44:20 PST 2026
+21:44:23 resident down exit 0
+21:45:04 off up ·  model b1fed839da5132038abb0e09ebf626064b7f8e21 · text, image in · 99,072 tokens (asked for 262,144; lowered to fit this Mac's memory)| settings thinking on, effort low (set in config; model.reasoning_effort also takes medium / xhigh) · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off| memory pressure: normal · 78% of 96.0 GB free · lmk holds 69.1 GB · 29.8 GB of the model stays on SSD (its n-gr
+21:45:13 off warm-up done
+off usage {'prompt_tokens': 62, 'completion_tokens': 400, 'total_tokens': 462, 'prompt_tokens_details': {'cached_tokens': 0}}
+lmk holds 74562505598 peak 74561226878
+$HOME/src/lmk/research/2026-12-10-flash-next-mtp/exp08-call-counts/raw/timing-off.jsonl.1.txt
+21:46:13 on up ·  model b1fed839da5132038abb0e09ebf626064b7f8e21 · text, image in · 99,072 tokens (asked for 262,144; lowered to fit this Mac's memory)| settings thinking on, effort low (set in config; model.reasoning_effort also takes medium / xhigh) · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding on (mtp, head from /private/tmp/claude-501/s/011534169002/scratchpad/fn-mtp-draft)| memory pressure: normal · 20% of
+21:46:19 on warm-up done
+on usage {'prompt_tokens': 62, 'completion_tokens': 400, 'total_tokens': 462, 'prompt_tokens_details': {'cached_tokens': 0}}
+lmk holds 76309792449 peak 76290475647
+$HOME/src/lmk/research/2026-12-10-flash-next-mtp/exp08-call-counts/raw/timing-on.jsonl.2.txt
+21:47:17 done
