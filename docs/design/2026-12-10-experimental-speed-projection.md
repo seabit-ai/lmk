@@ -27,9 +27,15 @@ Rejected:
 Rejected: *a name that says what it does, e.g. `refusal_projection`* (the agent's recommendation, from this
 repo's rule that user-facing words say what happens). The ruling stands as a deliberate exception to that rule.
 
+## 3. The page says once what it does — decided (owner, 2026-12-10)
+The nickname everywhere, and on the page one passage quoting strata's own description (a refusal-direction
+projection; the model declines far fewer requests; removing refusals removes a safety behaviour and the user is
+responsible for what the model writes with it on), with the numbers measured on lmk: 50 refusals of 50 without
+it, 0 with it; speed unchanged. Reason: with the nickname alone a reader takes it for a speed option, and the
+measured speed is the same.
+
 ## Open
 - What the user writes in config: the agent proposed one key whose value is the file's path, with the scale
   (1.0) and the layers (4–44) fixed at the only combination measured, shown in `lmk status`. Not ruled.
-- Whether the page says once, in strata's own words, what the vector does.
 - Where the page lives and what links to it.
 - Where it is implemented (both forward paths, RDP-008), the cache identity, acceptance.
