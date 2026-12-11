@@ -58,7 +58,8 @@ class ModelSource:
 
 KV_CACHE_BITS = (16, 8, 4)  # what the engine's batched path quantizes to; 16 means no quantization
 MODEL_KEYS = {"name", "repo", "path", "context_length", "thinking", "reasoning_effort", "kv_cache_bits",
-              "speculative_decoding", "draft", "draft_weights", "draft_tokens", "ngram_table", "id"}  # id: refused with its own message below
+              "speculative_decoding", "draft", "draft_weights", "draft_tokens", "ngram_table",
+              "experimental_speed_projection", "id"}  # id: refused with its own message below
 DRAFT_KINDS = ("mtp", "dflash2")
 
 
@@ -77,6 +78,7 @@ class ModelConfig:
     draft_tokens: Optional[int] = None  # tokens drafted per round; None: the draft model's own setting
     ngram_table: Optional[str] = None   # Qwen4-family models: ssd / memory; None (model.repo / model.path left to choose): on SSD when the whole model does not fit (lmk.ngramtable)
     ngram_table_auto: bool = True       # not set in config.yaml
+    experimental_speed_projection: Optional[Path] = None  # a control vector file the user fetched (lmk.projection); None: off
 
     def template_kwargs(self) -> dict:
         kwargs = {}
@@ -228,11 +230,21 @@ def load_config(path: Optional[Path] = None) -> LmkConfig:
         # listed that way — it was accepted on SSD on one 96 GB Mac, where it fits anyway (NGT-004)
         tested = TESTED_MODELS[source.value]
         ngram_table = "ssd" if table_on_ssd(tested, mac_memory_gb(get_current_memory().read().total_bytes)) else "memory"
+    projection = model.get("experimental_speed_projection")
+    if projection is not None and (not isinstance(projection, str) or not projection.strip()):
+        raise ConfigError("model.experimental_speed_projection must be the path of the vector file "
+                          f"(docs/experimental-speed-projection.md); remove the line to turn it off — got {projection!r}")
+    if projection is not None and speculative:
+        # design 2026-12-10-experimental-speed-projection, point 6: never a partial projection. The draft path
+        # was not run with a vector loaded (lmk has no draft it can load for the one model the vector fits)
+        raise ConfigError("model.experimental_speed_projection and model.speculative_decoding: true were never run together — "
+                          "remove one of the two lines")
     return LmkConfig(
         model=ModelConfig(id=_default_model_id(source), source=source,
                           context_length=context_length, thinking=thinking, reasoning_effort=effort,
                           kv_cache_bits=int(kv_bits), kv_cache_bits_auto=kv_bits_auto, speculative_decoding=speculative, draft=draft, draft_weights=draft_weights, draft_tokens=draft_tokens,
-                          ngram_table=ngram_table, ngram_table_auto=ngram_table_auto),
+                          ngram_table=ngram_table, ngram_table_auto=ngram_table_auto,
+                          experimental_speed_projection=None if projection is None else Path(projection.strip()).expanduser()),
         host=str(listen.get("host") or DEFAULT_HOST),
         port=int(listen.get("port") or DEFAULT_PORT),
         cache_dir=Path(str(cache.get("dir") or lmk_home() / "cache")).expanduser(),

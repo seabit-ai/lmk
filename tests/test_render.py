@@ -238,3 +238,12 @@ def test_the_model_question_shows_size_context_on_this_mac_and_download_state_an
     assert nothing_yet[2] == "   1  qwen4-35b-a3b-4bit   32G  1M ctx   reads 4x faster than the 27B"
     assert "worked out from its memory" in text and "M3 Ultra with 96 GB" in text and "what the model holds in memory while it runs" in text
     assert render.mac_label("?", 16) == "a 16 GB Mac"
+
+
+def test_a_loaded_projection_is_one_line_with_the_file_the_scale_and_the_layers():
+    assert "experimental speed projection" not in render.status_block(STATUS, "http://127.0.0.1:1235")
+    on = dict(STATUS, model=dict(STATUS["model"], experimental_speed_projection={
+        "file": "Qwen3.8-Flash-Next-experimental-speed-projection.gguf", "sha256": "ef07", "scale": 1.0,
+        "first_layer": 4, "last_layer": 44}))
+    assert ("  experimental speed projection   Qwen3.8-Flash-Next-experimental-speed-projection.gguf · scale 1.0 · layers 4–44"
+            in render.status_block(on, "http://127.0.0.1:1235").splitlines())

@@ -2,7 +2,8 @@
 model lmk itself is configured to serve, found the way lmk finds it.
 LMK_ITEST_KV_BITS=8|4 runs the same acceptance with a quantized KV cache (`model.kv_cache_bits`).
 LMK_ITEST_DRAFT=<dir> runs it with that draft model loaded (`model.speculative_decoding: true`).
-LMK_ITEST_NGRAM_TABLE=ssd runs it with the model's n-gram table left on SSD (`model.ngram_table: ssd`)."""
+LMK_ITEST_NGRAM_TABLE=ssd runs it with the model's n-gram table left on SSD (`model.ngram_table: ssd`).
+LMK_ITEST_PROJECTION=<file> runs it with that vector projected out (`model.experimental_speed_projection`)."""
 import os
 from pathlib import Path
 
@@ -26,6 +27,12 @@ def ngram_table(view_parent: Path) -> dict:
     table = table_bytes(model_dir())
     assert table, "LMK_ITEST_NGRAM_TABLE=ssd, but this model has no n-gram table lmk can leave on SSD"
     return {"ngram_table_view": view_parent / "model-view", "ngram_table_on_ssd_bytes": table}
+
+
+def projection() -> dict:
+    """MlxEngine's argument for LMK_ITEST_PROJECTION; {} otherwise."""
+    path = os.environ.get("LMK_ITEST_PROJECTION")
+    return {"projection_path": Path(path)} if path else {}
 
 
 def model_dir() -> Path:

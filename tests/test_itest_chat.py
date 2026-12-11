@@ -10,7 +10,7 @@ import pytest
 
 pytestmark = pytest.mark.itest
 
-from itest_model import draft_path, kv_cache_bits, model_dir, ngram_table
+from itest_model import draft_path, kv_cache_bits, model_dir, ngram_table, projection
 TOOLS = [{"type": "function", "function": {
     "name": "file_read", "description": "Read a text file and return its contents.",
     "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "max_lines": {"type": "integer"}},
@@ -27,7 +27,8 @@ def server(tmp_path_factory):
     forced = os.environ.get("LMK_ITEST_THINKING")
     kwargs = {"enable_thinking": forced == "on"} if forced in ("on", "off") else {}
     engine = MlxEngine("itest-model", model_dir(), 32768, template_kwargs=kwargs, kv_cache_bits=kv_cache_bits(),
-                       draft_path=draft_path(), **ngram_table(tmp_path_factory.mktemp("ngram-table")))
+                       draft_path=draft_path(), **ngram_table(tmp_path_factory.mktemp("ngram-table")), **projection())
+    print("itest: projection", engine.loaded_model().experimental_speed_projection)
     print("itest: n-gram table on SSD bytes", engine.loaded_model().ngram_table_on_ssd_bytes)
     print("itest: dialect", engine.chat_format().dialect.name, "thinking", engine.thinking_enabled(),
           "kv cache bits", kv_cache_bits(), "draft", draft_path())
@@ -545,3 +546,46 @@ def test_with_the_ngram_table_on_ssd_the_status_says_how_much_is_not_loaded(serv
     assert on_ssd > 0
     # what lmk holds right after these small tests is the weights without the table, give or take the conversations
     assert status["memory"]["lmk_gpu_bytes"] < weights - on_ssd // 2
+
+
+# design 2026-12-10-experimental-speed-projection, acceptance (a). mlx-vlm runs a layer in more than one place, and
+# a projection wrapped around one of them leaves every generated token unprojected with nothing to show for it
+# (RDP-008). The count of what ran is taken somewhere neither wrapper touches: the norm each layer forward calls once.
+def test_every_forward_of_a_projected_layer_is_projected(server):
+    if not projection():
+        pytest.skip("LMK_ITEST_PROJECTION=<vector file> runs this")
+    from mlx_vlm.models.qwen4_exp import language
+
+    engine = server._engine
+    applied = engine._projection
+    layers = engine._kit.model.language_model.model.layers
+    norms = {id(layers[i].mlp_hyper_connection.hc_norm) for i in applied.layers}
+    ran = [0]
+    norm_call = language.Qwen4ExpRMSNorm.__call__
+
+    def counting(self, x):
+        if id(self) in norms:
+            ran[0] += 1
+        return norm_call(self, x)
+
+    before = dict(applied.counts)
+    language.Qwen4ExpRMSNorm.__call__ = counting
+    try:
+        system = {"role": "system", "content": "You are kitten, a coding agent. Use tools when needed."}
+        ask = {"role": "user", "content": "Read the first 20 lines of notes.md and tell me what the second bullet says."}
+        first = chat(server, [system, ask], tools=TOOLS, max_tokens=300)   # the shape agents send: with tools
+        results = []
+        pair = [threading.Thread(target=lambda q=q: results.append(chat(server, [{"role": "user", "content": q}], max_tokens=60)))
+                for q in ("Name three rivers in Europe.", "What is 17 times 23?")]   # two requests at once
+        for t in pair:
+            t.start()
+        for t in pair:
+            t.join()
+    finally:
+        language.Qwen4ExpRMSNorm.__call__ = norm_call
+    by_path = {k: applied.counts[k] - before[k] for k in before}
+    print("itest: projected layer forwards", ran[0], "projections by path", by_path, "draft", draft_path(),
+          "tokens", first["usage"]["completion_tokens"], [r["usage"]["completion_tokens"] for r in results])
+    assert len(results) == 2 and ran[0] > 0
+    assert sum(by_path.values()) == ran[0], f"{ran[0]} forwards of projected layers, {by_path} projections"
+    assert by_path["layer_call"] > 0 and by_path["decode_path"] > 0   # both paths were exercised, or this proves less

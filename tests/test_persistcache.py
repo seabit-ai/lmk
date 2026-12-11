@@ -195,3 +195,12 @@ def test_a_quantized_kv_cache_gets_its_own_directory_and_16_keeps_the_old_one(tm
     eight = model_identity(model, repo="org/m", revision="abc123", kv_cache_bits=8)
     assert eight != plain
     assert model_identity(model, repo="org/m", revision="abc123", kv_cache_bits=4) not in (plain, eight)
+
+
+def test_a_projected_model_gets_its_own_directory_per_vector_and_none_keeps_the_old_one(tmp_path):
+    model = make_model(tmp_path)
+    plain = model_identity(model, repo="org/m", revision="abc123")
+    assert model_identity(model, repo="org/m", revision="abc123", projection_sha256=None) == plain  # nothing moves for existing users
+    one = model_identity(model, repo="org/m", revision="abc123", projection_sha256="aa")
+    assert one != plain
+    assert model_identity(model, repo="org/m", revision="abc123", projection_sha256="bb") not in (plain, one)
