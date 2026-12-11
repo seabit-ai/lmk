@@ -56,6 +56,11 @@ numbered `FMT-nnn`.
   2-token forward does the work of two 1-token forwards instead of sharing it. Python calls per forward 9,865 → 16,696.
   Candidate explanation of FMT-008's doubling; the confirming test (swap the per-row products for ordinary batched
   ones and time the verify) is not run.
+- **FMT-013 (run, exp09)** Confirmed: with `_row_invariant_quantized_projection` replaced by a plain `linear(x)`, the
+  2-token verify takes 41.2 ms instead of 57.8 (instrumented; 1-token step 32.6). Switching off the MoE's per-row
+  branch too: 39.5. The MoE branch alone: no change. So the doubling is the per-row projection path (216
+  `singleton_quantized_linear` calls per 2-token forward), not the second token's weights. Estimated round with it
+  off ≈ 43 ms for 1.85 tokens (≈ 43 tok/s vs 31–33), not measured end to end; effect on answers not measured.
 
 ## Decision log
 - 2026-12-10 — agent proposed a probe before any design: split the head, load it with the fork's list of drafter
