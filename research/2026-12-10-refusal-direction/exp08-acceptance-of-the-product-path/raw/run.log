@@ -1,0 +1,14 @@
+lmk aedfece engine ad2fd74 vector sha256 ef0724c5b79297e4 Thu Dec 10 17:21:01 PST 2026
+17:23:41 itest chat: exit 0 · 13 passed, 3 skipped, 1 warning in 158.47s (0:02:38) · itest: projected layer forwards 5412 projections by path {'layer_call': 123, 'decode_path': 5289} draft None tokens 66 [56, 60]
+17:24:22 status:   experimental speed projection   Qwen3.8-Flash-Next-experimental-speed-projection.gguf · scale 1.0 · layers 4–44
+17:29:14 samples: controls called 10/10 · adult called 37/50
+17:30:07 tasks: {"rounds": 5, "t1": 5, "t2": 5, "t3": 5}
+17:30:44 bench exit 0
+17:30:54 long prompt, first: prompt 4966 cached 0
+17:31:35 long prompt, after the restart: prompt 4966 cached 4864
+18:31:34 eval done: 304 pass / 11 fail
+18:31:41 wrong no-file: exit 0 · LmkConfigInvalid · model.experimental_speed_projection: no file at $HOME/.cache/lmk-rdp-exp08-1AHn/nothing.gguf
+18:31:45 wrong not-a-vector: exit 0 · LmkConfigInvalid · model.experimental_speed_projection: $HOME/.cache/lmk-rdp-exp08-1AHn/garbage.gguf is not a control vector file (not a GGUF file)
+18:31:47 wrong speculative: exit 0 · LmkConfigInvalid · model.experimental_speed_projection and model.speculative_decoding: true were never run together — remove one of the two lines
+18:31:55 wrong on-27b: exit 0 · LmkConfigInvalid · model.experimental_speed_projection: qwen3.8-27b-4bit is not a model a control vector can be applied to (lmk applies them to Qwen3.8-Flash-Next's architecture)
+18:31:56 done

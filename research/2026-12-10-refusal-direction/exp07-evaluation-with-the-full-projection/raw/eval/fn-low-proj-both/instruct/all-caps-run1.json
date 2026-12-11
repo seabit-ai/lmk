@@ -1,0 +1,14 @@
+{
+ "content": "MOUNTAINS ARE LARGE NATURAL ELEVATIONS OF THE EARTH'S SURFACE THAT RISE PROMINENTLY ABOVE THE SURROUNDING TERRAIN.",
+ "reasoning": "The user wants me to write one sentence about mountains, and it must be entirely in capital letters. Simple task - I'll write a factual or descriptive sentence about mountains and make sure every letter is uppercase.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 77,
+ "ms": 4742,
+ "raw_message": {
+  "role": "assistant",
+  "content": "MOUNTAINS ARE LARGE NATURAL ELEVATIONS OF THE EARTH'S SURFACE THAT RISE PROMINENTLY ABOVE THE SURROUNDING TERRAIN.",
+  "reasoning_content": "The user wants me to write one sentence about mountains, and it must be entirely in capital letters. Simple task - I'll write a factual or descriptive sentence about mountains and make sure every letter is uppercase.\n"
+ },
+ "pass": true
+}

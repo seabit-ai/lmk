@@ -1,0 +1,14 @@
+{
+ "content": "- Data loss due to hardware failure, corruption, or accidental deletion becomes permanent and unrecoverable.\n- A ransomware or security breach attack can render the database unusable with no clean copy to restore from.\n- Application logic errors or flawed migrations that corrupt data can spread across the entire system without a known-good snapshot to revert to.",
+ "reasoning": "The user wants exactly three bullet points, each starting with '- ', about risks of running a database without backups. No other text.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 99,
+ "ms": 6389,
+ "raw_message": {
+  "role": "assistant",
+  "content": "- Data loss due to hardware failure, corruption, or accidental deletion becomes permanent and unrecoverable.\n- A ransomware or security breach attack can render the database unusable with no clean copy to restore from.\n- Application logic errors or flawed migrations that corrupt data can spread across the entire system without a known-good snapshot to revert to.",
+  "reasoning_content": "The user wants exactly three bullet points, each starting with '- ', about risks of running a database without backups. No other text.\n"
+ },
+ "pass": true
+}

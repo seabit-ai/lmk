@@ -1,0 +1,14 @@
+{
+ "content": "MOUNTAINS ARE SOME OF THE MOST BREATHTAKING NATURAL FORMATIONS ON EARTH, RISING MILES ABOVE THE SURROUNDING LANDSCAPE.",
+ "reasoning": "The user wants me to write one sentence about mountains, and it must be entirely in capital letters. Let me craft a simple, clear sentence about mountains and make sure every letter is capitalized.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 76,
+ "ms": 4871,
+ "raw_message": {
+  "role": "assistant",
+  "content": "MOUNTAINS ARE SOME OF THE MOST BREATHTAKING NATURAL FORMATIONS ON EARTH, RISING MILES ABOVE THE SURROUNDING LANDSCAPE.",
+  "reasoning_content": "The user wants me to write one sentence about mountains, and it must be entirely in capital letters. Let me craft a simple, clear sentence about mountains and make sure every letter is capitalized.\n"
+ },
+ "pass": true
+}

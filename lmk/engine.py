@@ -19,6 +19,7 @@ class LoadedModel:
     draft_kind: Optional[str] = None   # mtp / dflash2 when a draft is loaded
     draft_weights: Optional[str] = None  # repo / path models: model / official / a repo / a folder (model.draft_weights)
     ngram_table_on_ssd_bytes: int = 0   # the part of the weights lmk left on SSD (lmk.ngramtable); 0 = all loaded
+    experimental_speed_projection: Optional[dict] = None  # file, sha256, scale, first_layer, last_layer when loaded
 
 
 @dataclass
@@ -122,8 +123,10 @@ class MlxEngine:
                  template_kwargs: Optional[dict] = None, kv_cache_bits: int = 16,
                  draft_path: Optional[Path] = None, draft_kind: Optional[str] = None, draft_weights: Optional[str] = None,
                  draft_tokens: Optional[int] = None, ngram_table_view: Optional[Path] = None,
-                 ngram_table_on_ssd_bytes: int = 0):
-        """`ngram_table_view`: where to build the directory the model is loaded from when its n-gram table
+                 ngram_table_on_ssd_bytes: int = 0, projection_path: Optional[Path] = None):
+        """`projection_path`: model.experimental_speed_projection; raises lmk.projection.ProjectionProblem when the
+        file or the model cannot take it.
+        `ngram_table_view`: where to build the directory the model is loaded from when its n-gram table
         stays on SSD (ngram_table_on_ssd_bytes > 0). The cache identity and everything else read `model_path`."""
         from mlx_engine.generate import get_runtime_load_info, load_draft_model, load_model  # heavy import, kept out of module scope
 
@@ -138,10 +141,22 @@ class MlxEngine:
                              "set model.context_length")
         import mlx.core as mx
         limit_buffer_cache(mx)
+        projection_sha256 = None
+        if projection_path is not None:
+            from lmk import projection
+            from mlx_engine.model_kit.batched_vision import control_vector
+
+            try:  # before the weights load: a file that is not a vector should not cost a minute to find out
+                vector = control_vector.read_control_vector(projection_path)
+            except FileNotFoundError:
+                raise projection.ProjectionProblem(projection.no_file(projection_path)) from None
+            except control_vector.ControlVectorError as e:
+                raise projection.ProjectionProblem(f"{projection.KEY}: {projection_path} is not a control vector file ({e})") from None
+            projection_sha256 = projection.file_sha256(projection_path)
         self._cache_stores: list = []
         if cache_dir is not None:
             _install_persistent_cache(cache_dir, cache_max_bytes, model_path, repo, revision, self._cache_stores,
-                                      kv_cache_bits=kv_cache_bits)
+                                      kv_cache_bits=kv_cache_bits, projection_sha256=projection_sha256)
         # lmk's own queue enforces max_parallel where people can see who waits and why;
         # the engine gets the same number as a backstop
         load_from = model_path
@@ -150,6 +165,25 @@ class MlxEngine:
             load_from = ngramtable.make_view(model_path, ngram_table_view)
         self._kit = load_model(load_from, max_kv_size=requested, max_seq_nums=max_parallel,
                                kv_bits=None if kv_cache_bits == 16 else kv_cache_bits)
+        projected = None
+        if projection_path is not None:
+            try:
+                applied = control_vector.install(self._kit.model, vector, scale=projection.SCALE,
+                                                 first_layer=projection.FIRST_LAYER, last_layer=projection.LAST_LAYER)
+            except control_vector.ControlVectorMismatch as e:
+                from mlx_engine.generate import unload
+
+                unload(self._kit)
+                if e.reason == "architecture":
+                    raise projection.ProjectionProblem(
+                        f"{projection.KEY}: {model_id} is not a model a control vector can be applied to "
+                        "(lmk applies them to Qwen3.8-Flash-Next's architecture)") from None
+                raise projection.ProjectionProblem(
+                    f"{projection.KEY}: this vector has {vector.count} directions of {vector.width:,} values; "
+                    f"{model_id} does not have that shape") from None
+            self._projection = applied  # its counts: how often each forward path applied it
+            projected = {"file": projection_path.name, "sha256": projection_sha256, "scale": applied.scale,
+                         "first_layer": applied.layers[0], "last_layer": applied.layers[-1]}
         self._draft_tokens = draft_tokens
         if draft_path is not None:
             load_draft_model(self._kit, str(draft_path))
@@ -159,7 +193,8 @@ class MlxEngine:
                                   speculative_decoding=draft_path is not None,
                                   draft_kind=draft_kind if draft_path is not None else None,
                                   draft_weights=draft_weights if draft_path is not None else None,
-                                  ngram_table_on_ssd_bytes=ngram_table_on_ssd_bytes if load_from != model_path else 0)
+                                  ngram_table_on_ssd_bytes=ngram_table_on_ssd_bytes if load_from != model_path else 0,
+                                  experimental_speed_projection=projected)
         self._format = TemplateChatFormat(self._kit.tokenizer, template_kwargs)
         self._thinking = bool((template_kwargs or {}).get("enable_thinking", self._format.dialect.thinking_default))
         self._effort = (template_kwargs or {}).get("reasoning_effort")
@@ -314,14 +349,16 @@ def engine_commit() -> str:
 
 
 def _install_persistent_cache(cache_dir: Path, max_bytes: Optional[int], model_path: Path, repo: Optional[str],
-                              revision: Optional[str], created: list, kv_cache_bits: int = 16) -> None:
+                              revision: Optional[str], created: list, kv_cache_bits: int = 16,
+                              projection_sha256: Optional[str] = None) -> None:
     """The engine constructs its cache store itself (model_kit.py), with the
     directory hard-coded; the one way in is to swap the class it names."""
     import mlx_engine.model_kit.batched_vision.model_kit as vision_kit
 
     from lmk.persistcache import make_persistent_store_class, model_identity, prepare_cache_root
 
-    identity = model_identity(model_path, repo=repo, revision=revision, kv_cache_bits=kv_cache_bits)
+    identity = model_identity(model_path, repo=repo, revision=revision, kv_cache_bits=kv_cache_bits,
+                              projection_sha256=projection_sha256)
     if max_bytes is None:
         max_bytes = 1 << 62  # no limit of ours; the engine's own budget still applies
     prepare_cache_root(cache_dir)

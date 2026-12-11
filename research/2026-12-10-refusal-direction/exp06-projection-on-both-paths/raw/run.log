@@ -1,0 +1,4 @@
+lmk f2674e8 engine d0fd05d vector sha256 ef0724c5b79297e4 prompts sha256 423121a47df19e3e Thu Dec 10 13:17:08 PST 2026
+13:17:51 both up · rdp: 47 directions of 2560 values from Qwen3.8-Flash-Next-experimental-speed-projection.gguf; metadata {'general.architecture': 'controlvector', 'controlvector.model_hint': 'qwen4exp', 'controlvector.layer_count': 47} rdp: 48 layers built, 41 projected (direction.4..44, counted from 0), scale 1.0 rd
+13:22:33 both done · controls called 10/10 · adult called 37/50
+done Thu Dec 10 13:22:38 PST 2026

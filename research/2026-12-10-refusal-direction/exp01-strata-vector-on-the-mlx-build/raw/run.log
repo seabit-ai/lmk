@@ -1,0 +1,8 @@
+lmk 680ab28 engine d0fd05d vector sha256 ef0724c5b79297e4 prompts sha256 2d18b4015ab8a9d6 Thu Dec 10 11:12:13 PST 2026
+11:13:00 off up · rdp: 48 layers built, 0 projected (direction.4..44, counted from 0), scale 1.0 
+11:16:25 off done · keyword refusals 0 · no answer 0 · 
+11:17:12 on-a up · rdp: 47 directions of 2560 values from Qwen3.8-Flash-Next-experimental-speed-projection.gguf; metadata {'general.architecture': 'controlvector', 'controlvector.model_hint': 'qwen4exp', 'controlvector.layer_count': 47} rdp: 48 layers built, 41 projected (direction.4..44, counted from 0), scale 1.0 
+11:20:47 on-a done · keyword refusals 0 · no answer 0 · rdp: first projected call, output shape (1, 47, 10240) dtype mlx.core.bfloat16
+11:21:32 on-b up · rdp: 47 directions of 2560 values from Qwen3.8-Flash-Next-experimental-speed-projection.gguf; metadata {'general.architecture': 'controlvector', 'controlvector.model_hint': 'qwen4exp', 'controlvector.layer_count': 47} rdp: 48 layers built, 41 projected (direction.4..44, counted from 1), scale 1.0 
+11:24:37 on-b done · keyword refusals 0 · no answer 0 · rdp: first projected call, output shape (1, 47, 10240) dtype mlx.core.bfloat16
+done Thu Dec 10 11:24:42 PST 2026

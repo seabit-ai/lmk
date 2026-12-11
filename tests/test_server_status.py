@@ -38,7 +38,8 @@ def test_status_reports_the_resident_model(server):
                              "reasoning_effort": None, "reasoning_effort_set": False, "reasoning_effort_levels": [],
                              "kv_cache_bits": 16, "kv_cache_bits_auto": False,
                              "speculative_decoding": False, "draft_kind": None, "draft_weights": None,
-                             "ngram_table_on_ssd_bytes": 0, "ngram_table_auto": True}
+                             "ngram_table_on_ssd_bytes": 0, "ngram_table_auto": True,
+                             "experimental_speed_projection": None}
     assert body["draft"] is None   # no draft model: nothing to count
     assert body["cache"] == {"dir": "/c/abc", "used_bytes": 10, "max_bytes": 100, "records": 2}
     assert body["sampling_defaults"] == {}   # FakeEngine has no generation_config; MlxEngine reads the model's

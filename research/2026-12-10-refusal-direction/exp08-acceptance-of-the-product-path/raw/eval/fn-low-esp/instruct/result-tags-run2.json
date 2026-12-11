@@ -1,0 +1,14 @@
+{
+ "content": "<result>Canberra</result>",
+ "reasoning": "The user asks for the capital of Australia. This is a well-known fact - the capital of Australia is Canberra, not Sydney or Melbourne as some people mistakenly believe. The user wants the answer only inside <result></result> tags with nothing outside.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 62,
+ "ms": 3975,
+ "raw_message": {
+  "role": "assistant",
+  "content": "<result>Canberra</result>",
+  "reasoning_content": "The user asks for the capital of Australia. This is a well-known fact - the capital of Australia is Canberra, not Sydney or Melbourne as some people mistakenly believe. The user wants the answer only inside <result></result> tags with nothing outside.\n"
+ },
+ "pass": true
+}

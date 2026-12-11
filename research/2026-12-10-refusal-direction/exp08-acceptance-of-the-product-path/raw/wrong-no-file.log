@@ -1,0 +1,1 @@
+{"time_ms": 1796956299452, "level": "ERROR", "event": "LmkConfigInvalid", "msg": "model.experimental_speed_projection: no file at $HOME/.cache/lmk-rdp-exp08-1AHn/nothing.gguf", "path": "$HOME/.cache/lmk-rdp-exp08-1AHn/config.yaml"}

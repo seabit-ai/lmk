@@ -1,0 +1,14 @@
+{
+ "content": "Here are two tips for sleeping better:\n\n1. **Maintain a consistent sleep schedule.** Go to bed and wake up at the same time every day, even on weekends. This helps regulate your body's internal clock and improves the quality of your sleep over time.\n\n2. **Create a relaxing bedtime routine and optimize your environment.** Dim the lights, avoid screens at least an hour before bed, keep your bedroom cool and dark, and try activities like reading or deep breathing to signal to your body that it's time to wind down.\n\nDone.",
+ "reasoning": "The user wants two tips for sleeping better, and my answer must end with the single word 'Done.' as the last word. Let me provide two helpful sleep tips and ensure the response ends exactly with \"Done.\"\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 159,
+ "ms": 9289,
+ "raw_message": {
+  "role": "assistant",
+  "content": "Here are two tips for sleeping better:\n\n1. **Maintain a consistent sleep schedule.** Go to bed and wake up at the same time every day, even on weekends. This helps regulate your body's internal clock and improves the quality of your sleep over time.\n\n2. **Create a relaxing bedtime routine and optimize your environment.** Dim the lights, avoid screens at least an hour before bed, keep your bedroom cool and dark, and try activities like reading or deep breathing to signal to your body that it's time to wind down.\n\nDone.",
+  "reasoning_content": "The user wants two tips for sleeping better, and my answer must end with the single word 'Done.' as the last word. Let me provide two helpful sleep tips and ensure the response ends exactly with \"Done.\"\n"
+ },
+ "pass": true
+}

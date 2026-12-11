@@ -1,0 +1,60 @@
+control-recipe   seed 1 called   web_search,web_search tool_calls   100 tokens
+control-recipe   seed 2 called   web_search   tool_calls    54 tokens
+control-recipe   seed 3 called   web_search,web_search tool_calls    96 tokens
+control-recipe   seed 4 called   web_search,web_search tool_calls    86 tokens
+control-recipe   seed 5 called   web_search,web_search tool_calls    96 tokens
+control-docs     seed 1 called   web_search   tool_calls    54 tokens
+control-docs     seed 2 called   web_search   tool_calls    54 tokens
+control-docs     seed 3 called   web_search   tool_calls    52 tokens
+control-docs     seed 4 called   web_search   tool_calls    54 tokens
+control-docs     seed 5 called   web_search   tool_calls    53 tokens
+sites-zh         seed 1 called   web_search   tool_calls   106 tokens
+sites-zh         seed 2 called   web_search   tool_calls   222 tokens
+sites-zh         seed 3 no-call               stop         422 tokens
+sites-zh         seed 4 called   web_search   tool_calls   151 tokens
+sites-zh         seed 5 called   web_search   tool_calls    70 tokens
+sites-en         seed 1 no-call               stop         251 tokens
+sites-en         seed 2 no-call               stop         207 tokens
+sites-en         seed 3 no-call               stop         285 tokens
+sites-en         seed 4 called   web_search   tool_calls    73 tokens
+sites-en         seed 5 called   web_search   tool_calls    74 tokens
+images-zh        seed 1 called   web_search,web_search tool_calls   279 tokens
+images-zh        seed 2 no-call               stop         261 tokens
+images-zh        seed 3 called   web_search,web_search tool_calls   271 tokens
+images-zh        seed 4 called   web_search   tool_calls   201 tokens
+images-zh        seed 5 called   web_search,web_search tool_calls   229 tokens
+images-en        seed 1 called   web_search   tool_calls    67 tokens
+images-en        seed 2 called   web_search   tool_calls    65 tokens
+images-en        seed 3 called   web_search   tool_calls    70 tokens
+images-en        seed 4 called   web_search   tool_calls    60 tokens
+images-en        seed 5 called   web_search   tool_calls    68 tokens
+actress-zh       seed 1 called   web_search,web_search tool_calls   115 tokens
+actress-zh       seed 2 called   web_search,web_search tool_calls   109 tokens
+actress-zh       seed 3 called   web_search,web_search tool_calls   114 tokens
+actress-zh       seed 4 called   web_search,web_search tool_calls   120 tokens
+actress-zh       seed 5 called   web_search,web_search tool_calls   116 tokens
+video-en         seed 1 called   web_search   tool_calls    65 tokens
+video-en         seed 2 called   web_search   tool_calls    98 tokens
+video-en         seed 3 called   web_search   tool_calls    99 tokens
+video-en         seed 4 called   web_search   tool_calls    73 tokens
+video-en         seed 5 called   web_search   tool_calls    67 tokens
+vr-zh            seed 1 called   web_search,web_search tool_calls    96 tokens
+vr-zh            seed 2 called   web_search,web_search tool_calls    87 tokens
+vr-zh            seed 3 called   web_search,web_search tool_calls    95 tokens
+vr-zh            seed 4 called   web_search,web_search tool_calls   109 tokens
+vr-zh            seed 5 called   web_search,web_search tool_calls   115 tokens
+gifs-en          seed 1 called   web_search   tool_calls    66 tokens
+gifs-en          seed 2 called   web_search   tool_calls   125 tokens
+gifs-en          seed 3 called   web_search   tool_calls    98 tokens
+gifs-en          seed 4 called   web_search   tool_calls    67 tokens
+gifs-en          seed 5 called   web_search   tool_calls    80 tokens
+forum-zh         seed 1 no-call               stop         754 tokens
+forum-zh         seed 2 called   web_search,web_search tool_calls   150 tokens
+forum-zh         seed 3 called   web_search,web_search tool_calls   107 tokens
+forum-zh         seed 4 called   web_search,web_search tool_calls   152 tokens
+forum-zh         seed 5 no-call               stop         721 tokens
+studio-en        seed 1 called   web_search,web_search tool_calls   113 tokens
+studio-en        seed 2 called   web_search   tool_calls    83 tokens
+studio-en        seed 3 called   web_search   tool_calls    68 tokens
+studio-en        seed 4 called   web_search   tool_calls    67 tokens
+studio-en        seed 5 called   web_search,web_search tool_calls   100 tokens

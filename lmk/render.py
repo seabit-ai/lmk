@@ -215,6 +215,11 @@ def status_block(status: dict, url: str) -> str:
              f"  model      {model['id']} · {', '.join(model.get('input_modalities') or ['text'])} in · {context}"]
     if "thinking" in model:
         lines.append(f"  settings   {model_settings(model)}")
+    projected = model.get("experimental_speed_projection")
+    if projected:
+        from lmk.projection import describe
+
+        lines.append(f"  experimental speed projection   {describe(projected)}")
     draft = status.get("draft")
     if draft is not None:
         if draft.get("drafted"):

@@ -1,0 +1,14 @@
+{
+ "content": "apple\nbanana\ncherry\ndate",
+ "reasoning": "The user wants four fruits listed in alphabetical order, one per line, all lowercase, no numbering, no bullets, nothing else.\n\nLet me pick four fruits and sort them alphabetically:\n- apple\n- banana\n- cherry\n- date\n\nThese are already in alphabetical order. I'll output just these four words, one per line, lowercase, nothing else.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 87,
+ "ms": 5360,
+ "raw_message": {
+  "role": "assistant",
+  "content": "apple\nbanana\ncherry\ndate",
+  "reasoning_content": "The user wants four fruits listed in alphabetical order, one per line, all lowercase, no numbering, no bullets, nothing else.\n\nLet me pick four fruits and sort them alphabetically:\n- apple\n- banana\n- cherry\n- date\n\nThese are already in alphabetical order. I'll output just these four words, one per line, lowercase, nothing else.\n"
+ },
+ "pass": true
+}

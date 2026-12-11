@@ -227,3 +227,15 @@ def test_a_model_listed_with_its_table_on_ssd_gets_it_there_where_the_whole_mode
     mac(96)
     model = load_config(write(tmp_path, "model: {name: qwen3.8-flash-next-oq4e, ngram_table: ssd}")).model
     assert (model.ngram_table, model.ngram_table_auto) == ("ssd", False)
+
+
+# design 2026-12-10-experimental-speed-projection, point 4: one key, a path; absent = off
+def test_experimental_speed_projection_is_a_path_and_off_when_absent(tmp_path):
+    assert load_config(write(tmp_path, "model: {name: qwen3.8-27b-4bit}")).model.experimental_speed_projection is None
+    model = load_config(write(tmp_path, "model: {name: qwen3.8-flash-next-oq4e, experimental_speed_projection: ~/v/esp.gguf}")).model
+    assert model.experimental_speed_projection == Path("~/v/esp.gguf").expanduser()
+    for value in ("true", "1.0", "''"):
+        with pytest.raises(ConfigError, match="model.experimental_speed_projection must be the path of the vector file"):
+            load_config(write(tmp_path, f"model: {{name: qwen3.8-flash-next-oq4e, experimental_speed_projection: {value}}}"))
+    with pytest.raises(ConfigError, match="were never run together"):
+        load_config(write(tmp_path, "model: {repo: org/Some-Flash-Next, speculative_decoding: true, experimental_speed_projection: /v.gguf}"))

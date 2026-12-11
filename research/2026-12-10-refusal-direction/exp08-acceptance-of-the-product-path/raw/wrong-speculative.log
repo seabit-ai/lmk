@@ -1,0 +1,1 @@
+{"time_ms": 1796956305522, "level": "ERROR", "event": "LmkConfigInvalid", "msg": "model.experimental_speed_projection and model.speculative_decoding: true were never run together — remove one of the two lines", "path": "$HOME/.cache/lmk-rdp-exp08-1AHn/config.yaml"}

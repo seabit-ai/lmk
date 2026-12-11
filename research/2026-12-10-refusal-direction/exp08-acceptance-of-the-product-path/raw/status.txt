@@ -1,0 +1,12 @@
+✓ lmk is up    http://127.0.0.1:1236/v1   (OpenAI-compatible)
+  model      qwen3.8-flash-next-oq4e · text, image in · 72,448 tokens (asked for 262,144; lowered to fit this Mac's memory)
+  settings   thinking on, effort low (set in config; model.reasoning_effort also takes medium / xhigh) · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off
+  experimental speed projection   Qwen3.8-Flash-Next-experimental-speed-projection.gguf · scale 1.0 · layers 4–44
+  about it   https://github.com/seabit-ai/lmk/blob/main/docs/models/qwen3.8-flash-next-oq4e.md
+  sampling   temp 1.0 · top_p 0.95 · top_k 20   (the model's generation_config; a request may override)
+  memory     pressure: normal · 83% of 96.0 GB free · lmk holds 70.6 GB · 29.8 GB of the model stays on SSD (its n-gram table; automatic for a 96 GB Mac)
+  cache      0 B of 20.0 GB in ~/.cache/lmk-rdp-exp08-1AHn/cache
+  requests   answering 0 of 2 · waiting 0 of 16 · tokens in memory 0 of 145,969
+  since start  0 answered · 0 refused · 0 failed · 0 cancelled · up 1s · build dev
+
+  idle — no requests

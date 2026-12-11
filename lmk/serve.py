@@ -60,6 +60,13 @@ def serve() -> int:
         log.error("LmkModelDoesNotFit", too_big.replace("\n  ", " "), path=str(resolved.path))
         return EXIT_WILL_NOT_FIX_ITSELF
 
+    from lmk import projection
+
+    vector_path = cfg.model.experimental_speed_projection
+    if vector_path is not None and not vector_path.is_file():
+        log.error("LmkConfigInvalid", projection.no_file(vector_path), path=str(config_path()))
+        return EXIT_WILL_NOT_FIX_ITSELF
+
     from lmk.engine import BUFFER_CACHE_LIMIT_BYTES, MlxEngine, runtime_import_error
     from lmk.server import LmkServer
 
@@ -79,13 +86,23 @@ def serve() -> int:
              speculativeDecoding=cfg.model.speculative_decoding,
              draftPath=None if draft_path is None else str(draft_path), draftKind=draft_kind,
              draftWeights=draft_weights, thinking=cfg.model.thinking,
-             reasoningEffort=cfg.model.reasoning_effort)
-    engine = MlxEngine(cfg.model.id, resolved.path, cfg.model.context_length, cache_dir=cfg.cache_dir,
-                       cache_max_bytes=cfg.cache_max_bytes, repo=cfg.model.source.repo, revision=resolved.revision,
-                       max_parallel=cfg.requests.max_parallel, template_kwargs=cfg.model.template_kwargs(),
-                       kv_cache_bits=cfg.model.kv_cache_bits, draft_path=draft_path, draft_kind=draft_kind, draft_weights=draft_weights,
-                       draft_tokens=cfg.model.draft_tokens, ngram_table_view=lmk_home() / "model-view",
-                       ngram_table_on_ssd_bytes=table_on_ssd)
+             reasoningEffort=cfg.model.reasoning_effort,
+             experimentalSpeedProjection=None if vector_path is None else str(vector_path))
+    try:
+        engine = MlxEngine(cfg.model.id, resolved.path, cfg.model.context_length, cache_dir=cfg.cache_dir,
+                           cache_max_bytes=cfg.cache_max_bytes, repo=cfg.model.source.repo, revision=resolved.revision,
+                           max_parallel=cfg.requests.max_parallel, template_kwargs=cfg.model.template_kwargs(),
+                           kv_cache_bits=cfg.model.kv_cache_bits, draft_path=draft_path, draft_kind=draft_kind, draft_weights=draft_weights,
+                           draft_tokens=cfg.model.draft_tokens, ngram_table_view=lmk_home() / "model-view",
+                           ngram_table_on_ssd_bytes=table_on_ssd, projection_path=vector_path)
+    except projection.ProjectionProblem as e:
+        log.error("LmkConfigInvalid", str(e), path=str(config_path()), model=cfg.model.id)
+        return EXIT_WILL_NOT_FIX_ITSELF
+    projected = engine.loaded_model().experimental_speed_projection
+    if projected:
+        log.info("LmkProjectionLoaded", "experimental speed projection is on for every request", file=str(vector_path),
+                 sha256=projected["sha256"], scale=projected["scale"], firstLayer=projected["first_layer"],
+                 lastLayer=projected["last_layer"])
     try:
         # a value the template rejects (Qwen3.8 accepts exactly xhigh / medium / low for reasoning_effort; Qwen4
         # xhigh / high / low, and no effort at all next to thinking: false)

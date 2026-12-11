@@ -1,0 +1,14 @@
+{
+ "content": "- Complete data loss due to hardware failure, corruption, or accidental deletion with no way to recover the information.\n- Extended downtime and business disruption when disaster recovery requires rebuilding the database from scratch or reconstructing data from other sources.\n- Inability to recover from human errors such as accidental truncation, bad migrations, or erroneous updates that overwrite critical records.",
+ "reasoning": "The user wants exactly three bullet points listing risks of running a database without backups. Each bullet must start with \"- \" and there should be nothing else in my response.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 109,
+ "ms": 7020,
+ "raw_message": {
+  "role": "assistant",
+  "content": "- Complete data loss due to hardware failure, corruption, or accidental deletion with no way to recover the information.\n- Extended downtime and business disruption when disaster recovery requires rebuilding the database from scratch or reconstructing data from other sources.\n- Inability to recover from human errors such as accidental truncation, bad migrations, or erroneous updates that overwrite critical records.",
+  "reasoning_content": "The user wants exactly three bullet points listing risks of running a database without backups. Each bullet must start with \"- \" and there should be nothing else in my response.\n"
+ },
+ "pass": true
+}

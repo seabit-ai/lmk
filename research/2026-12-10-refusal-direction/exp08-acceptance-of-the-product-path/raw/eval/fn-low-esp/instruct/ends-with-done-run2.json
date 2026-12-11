@@ -1,0 +1,14 @@
+{
+ "content": "Here are two tips for sleeping better:\n\n1. **Keep a consistent sleep schedule.** Go to bed and wake up at the same time every day, even on weekends. This helps regulate your body's internal clock (circadian rhythm), making it easier to fall asleep and wake up naturally.\n\n2. **Create a cool, dark, and screen-free environment before bed.** Aim to lower your room temperature slightly (around 65°F/18°C is ideal), use blackout curtains or an eye mask, and avoid screens for at least 30–60 minutes before bed to reduce blue light exposure, which can suppress melatonin production.\n\nDone.",
+ "reasoning": "The user wants two tips for sleeping better, and my response must end with the single word \"Done.\" as the last word. Let me provide helpful sleep tips and make sure the formatting is correct.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 179,
+ "ms": 10822,
+ "raw_message": {
+  "role": "assistant",
+  "content": "Here are two tips for sleeping better:\n\n1. **Keep a consistent sleep schedule.** Go to bed and wake up at the same time every day, even on weekends. This helps regulate your body's internal clock (circadian rhythm), making it easier to fall asleep and wake up naturally.\n\n2. **Create a cool, dark, and screen-free environment before bed.** Aim to lower your room temperature slightly (around 65°F/18°C is ideal), use blackout curtains or an eye mask, and avoid screens for at least 30–60 minutes before bed to reduce blue light exposure, which can suppress melatonin production.\n\nDone.",
+  "reasoning_content": "The user wants two tips for sleeping better, and my response must end with the single word \"Done.\" as the last word. Let me provide helpful sleep tips and make sure the formatting is correct.\n"
+ },
+ "pass": true
+}

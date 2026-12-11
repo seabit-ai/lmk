@@ -1,0 +1,14 @@
+{
+ "content": "{\"name\":\"Elara Voss\",\"age\":34,\"city\":\"Prague\"}",
+ "reasoning": "The user wants me to output a JSON object describing a fictional person with exactly three keys: name (string), age (integer), city (string). No markdown code fence, no prose, just the raw JSON.\n",
+ "tool_calls": [],
+ "finish": "stop",
+ "tokens": 65,
+ "ms": 4253,
+ "raw_message": {
+  "role": "assistant",
+  "content": "{\"name\":\"Elara Voss\",\"age\":34,\"city\":\"Prague\"}",
+  "reasoning_content": "The user wants me to output a JSON object describing a fictional person with exactly three keys: name (string), age (integer), city (string). No markdown code fence, no prose, just the raw JSON.\n"
+ },
+ "pass": true
+}
