@@ -33,9 +33,19 @@ numbered `FMT-nnn`.
   forward, the one that reads prompts. Plain decoding is always the first, verification always the second. Two
   candidate costs, not yet separated: the ordinary path is slower per call, or a second token costs a second read
   of the weights it routes to.
+- **FMT-008 (run, exp05)** A one-token step forced onto the ordinary forward costs 32–34 ms, the same as on the
+  batch-invariant path. The 2-token verify costs 62 ms (FMT-006). So on Flash-Next oQ4e on an M3 Ultra a forward's
+  time grows about in proportion to its tokens from 1 to 2: with a block of 2 a round costs two steps and yields at
+  most two tokens, so the head cannot make decoding faster, whatever its acceptance. The ordinary path's answers
+  differ from the batch-invariant path's (0 of 8 identical), which is why the draft changes greedy output (FMT-005).
+  Not measured: blocks larger than 2 (the head's config says 2), and why the forward scales this way (the reading of
+  10 more of 512 experts per token per layer is the candidate, not checked).
 
 ## Decision log
 - 2026-12-10 — agent proposed a probe before any design: split the head, load it with the fork's list of drafter
   types extended from outside (a wrapper, nothing in the fork or lmk changes), measure per category. Owner: "y, go".
   Why per category: the drafted/accepted counters are per server; a total over prose, code and tool calls hides the
   one that matters to agents (CLAUDE.md, SPD-022/023).
+- 2026-12-10 — after exp05, agent recommends: do not give lmk Flash-Next's own MTP head. On this machine it is
+  slower in every category (FMT-004), the loss is the verify forward costing two steps (FMT-006, FMT-008), and it
+  changes greedy output (FMT-005). No product code was written.

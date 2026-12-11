@@ -20,3 +20,20 @@ Conditions: M3 Ultra 96 GB, Flash-Next oQ4e, effort low, one request at a time.
 
 ## Run
 `./run.sh`
+
+## Result (2026-12-10, run 21:00–21:05)
+| | exp01 / exp03 `off` (batch-invariant path) | exp05 (ordinary path, 1 token) | exp04 verify (ordinary path, 2 tokens) |
+|---|---|---|---|
+| prose decode median | 30.4 / 32.8 tok/s = 33 / 30 ms per token | 29.2 tok/s = 34 ms | 62 ms per forward |
+| code decode median | 31.6 / 33.6 tok/s = 32 / 30 ms | 30.9 tok/s = 32 ms | (same) |
+| answers identical to exp03 | 8 of 8 (exp01) | **0 of 8** | – |
+
+Also seen, not explained: `lmk status` gave 99,072 tokens of context in this run (72,448 in the others) and held 74.6 GB
+(76.1 GB in exp01/03). Nothing in lmk's config changed; the cause is not measured.
+
+### Against the expectations
+1. Ordinary path ≥ 45 ms per token: **missed** (32–34 ms).
+2. ≤ 38 ms, so the second token is the cost: **held**. On this machine and model the forward's time grows about in
+   proportion to its tokens from 1 to 2 (32–34 ms → 62 ms); the path is not what makes verification expensive.
+3. ≥ 6 of 8 identical to exp03: **missed** (0 of 8). The two paths compute different numbers in the last bits, enough
+   to change greedy text; this is also why the draft's answers differ from plain decoding (exp02, FMT-005).
