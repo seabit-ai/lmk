@@ -53,8 +53,19 @@ Rejected:
 else: not the README, not the output of any command. Reason: the vector fits that one model, so the people who
 see the link are the people who can use it; the README does not advertise a hack.
 
+## 6. Errors, the cache, acceptance — decided (owner, 2026-12-10)
+- `lmk status` line: `experimental speed projection   <file name> · scale 1.0 · layers 4–44`.
+- No file at the path, or a vector whose shape the model does not have: `lmk serve` exits cleanly (exit 0, so
+  launchd does not spin) with `model.experimental_speed_projection: no file at <path>` /
+  `… this vector has 47 directions of 2,560 values; <model> does not have that shape`.
+- Cache identity gains the vector's sha256 only when the key is set; without the key every existing cache
+  keeps its identity.
+- Implemented in the engine fork, one commit for the feature.
+- Acceptance: (a) a count of every forward path — the prompt read and each generated token projected, one
+  miss fails (RDP-008); (b) exp02's 50 samples: 0 refused; (c) the quality evaluation level with exp07;
+  (d) the shapes not measured yet: a long session with tools, two requests at once, speculative decoding on.
+- If speculative decoding cannot be projected on all of its paths, the first version refuses the two together
+  at start-up with the reason, never a partial projection.
+
 ## Open
-- Engineering, the agent's proposal, not ruled: implemented in the engine fork on both forward paths, with a
-  check that counts each path (RDP-008); the vector's sha256 in the cache identity; a model the vector does
-  not fit (layer count, width) or an unreadable file makes `lmk serve` exit cleanly with the reason;
-  acceptance includes a long session with tools, two requests at once and speculative decoding on.
+Nothing. Implementation waits for the owner's go.
