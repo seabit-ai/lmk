@@ -25,6 +25,14 @@ numbered `FMT-nnn`.
   so the 0 of 8 under the draft (FMT-004) comes from the draft path: greedy output with the head on differs from plain
   decoding. The no-draft decode medians moved +6–8% between the two runs (30.4 → 32.8 prose, 31.6 → 33.6 code);
   the draft is slower against either.
+- **FMT-006 (run, exp04)** Where a draft round's 66 ms go: the target's verify forward over 2 tokens 62 ms, the
+  head's draft 2.4 ms, everything else 1.3 ms; 1.85 tokens per round. A plain step is 30–33 ms. So the whole loss is
+  the 2-token forward costing two 1-token steps.
+- **FMT-007 (read)** In mlx-vlm 0.8.3 `Qwen3_5LanguageModel.__call__` sends an input of exactly one token through the
+  model's batch-invariant decode forward (`Qwen4ExpBatchInvariantForward`); anything longer goes through the ordinary
+  forward, the one that reads prompts. Plain decoding is always the first, verification always the second. Two
+  candidate costs, not yet separated: the ordinary path is slower per call, or a second token costs a second read
+  of the weights it routes to.
 
 ## Decision log
 - 2026-12-10 — agent proposed a probe before any design: split the head, load it with the fork's list of drafter
