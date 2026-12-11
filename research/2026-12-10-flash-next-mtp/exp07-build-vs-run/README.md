@@ -20,3 +20,19 @@ Conditions: M3 Ultra 96 GB, Flash-Next oQ4e, n-gram table on SSD, effort low, on
 
 ## Run
 `./run.sh /private/tmp/claude-501/s/011534169002/scratchpad/fn-mtp-draft`
+
+## Result (2026-12-10, run 21:40–21:43; counted after a warm-up request)
+| | forwards | build ms | run ms | total ms |
+|---|---|---|---|---|
+| 1 token (arm `off`) | 401 | 5.8 | 26.8 | 32.6 |
+| 2 tokens (arm `on`, verifies) | 215 | 10.7 | 47.0 | 57.8 |
+| ratio 2 / 1 | | 1.85× | 1.75× | 1.77× |
+
+### Against the expectations
+1. Totals close to uninstrumented: **held** (32.6; 57.8 against 62 in exp04).
+2. Building at least half of a 1-token forward: **missed** (5.8 of 32.6 ms; running is 82%).
+3. Running grows more than building in absolute terms: **held** (+20.2 against +4.9 ms).
+Two things stand out. Building nearly doubles with one more token: the Python side of the forward does work per
+token, which means some part of the forward loops over tokens. Running at 1 token (26.8 ms) is about 7× what reading
+the weights would take (FMT-009), so the GPU time is not weight reads; and it grows 20 ms for the second token.
+Where in the forward is the next question (exp08).

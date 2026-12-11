@@ -1,0 +1,5 @@
+{"1": {"forwards": 100, "build_ms": 5.15, "run_ms": 26.66, "total_ms": 31.81}}
+{"1": {"forwards": 200, "build_ms": 5.22, "run_ms": 26.69, "total_ms": 31.91}}
+{"1": {"forwards": 300, "build_ms": 5.25, "run_ms": 26.73, "total_ms": 31.98}}
+{"1": {"forwards": 400, "build_ms": 5.8, "run_ms": 26.78, "total_ms": 32.58}}
+{"1": {"forwards": 401, "build_ms": 5.8, "run_ms": 26.78, "total_ms": 32.58}}

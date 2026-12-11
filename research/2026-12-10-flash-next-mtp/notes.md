@@ -47,6 +47,9 @@ numbered `FMT-nnn`.
 - **FMT-010 (run, exp06; void)** Per-module timing with a synchronization around each module call: the no-draft arm
   ran on cold weights (no warm-up), and ~200 synchronizations per forward more than doubled the verify. Nothing in it
   answers the question; recorded so the design is not repeated.
+- **FMT-011 (run, exp07)** Split of a forward, warm, ordinary path: 1 token builds in 5.8 ms and runs 26.8 ms on the
+  GPU; 2 tokens build in 10.7 and run 47.0. Both parts nearly double. Building doubling means the forward's Python
+  does per-token work (a loop over tokens somewhere); running at 1 token is ~7× the weight-read estimate (FMT-009).
 
 ## Decision log
 - 2026-12-10 — agent proposed a probe before any design: split the head, load it with the fork's list of drafter
