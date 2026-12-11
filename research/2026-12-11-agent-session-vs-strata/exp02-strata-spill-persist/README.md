@@ -29,3 +29,23 @@ exp01, strata arm: step 9 53.1 s (40,145 tokens, 0 cached); step 10 8.7 s.
 
 ## Run
 `./run.sh`
+
+## Result (2026-12-11, lmk 1f8575d, strata 7db50583b)
+
+| step | prompt tokens | cached | first piece | to the end |
+|---|---|---|---|---|
+| 0 | 10,064 | 0 | 13.4 s | 14.1 s |
+| 1–8 | | | 35.3 s summed | 114.7 s summed |
+| 9, after restart | 39,574 | **0** | **52.4 s** | 72.7 s (length) |
+| 10 | 45,208 | 39,569 | 7.9 s | 23.0 s |
+
+The spill folder after each stop: one file, 0 bytes. The engine log at the restart: "kept across restarts: 0
+conversations adopted from the last run, 0 MiB". Tasks 15/15. One run.
+
+Against the expectations:
+1. Held: step 9 read everything again, 52.4 s (exp01: 53.1 s). Nothing was written to the SSD tier.
+2. Not tested: its condition (something written) did not happen.
+3. Held: tasks 15/15; step 0 13.4 s as in exp01, steps 1–8 35.3 s against 36.0 s.
+
+Not measured: a session in which the RAM tier evicts a conversation (more than four parked, or more than 8 GiB),
+which is what the SSD tier is for; whether a later strata writes resident conversations at QUIT.

@@ -25,5 +25,10 @@ strata with `--conversation-spill-persist`, which keeps its SSD cache tier acros
 ### ASV-004 — in the long session every arm sometimes used the whole 1,500-token step on thinking or text (exp01)
 lmk-fn 3 steps, lmk-27b 2, strata 1. The thinking text was not kept; the cause is not known.
 
+### ASV-005 — `--conversation-spill-persist` does not help a single agent session across a restart (exp02)
+With the flag on, nothing was on the SSD at the stop (one empty file) and step 9 read all 39,574 tokens again in
+52.4 s, as without it (53.1 s). The SSD tier holds conversations the RAM tier evicts; one session is never evicted.
+So for this shape lmk's restart edge stands: 22–29 s against 52 s (ASV-002). Not measured: sessions with evictions.
+
 ## Decision log
 - 2026-12-11: owner "y, go" for exp01 (three arms: strata Flash-Next, lmk Flash-Next, lmk 27B).

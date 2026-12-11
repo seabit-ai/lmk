@@ -1,0 +1,4 @@
+strata serve: conversation cache sized from the free RAM: 8192 MiB for up to 4 parked conversations, so an agent's next turn reuses its prompt (--conversation-cache-mib N sets it, 0 turns it off)
+strata serve: conversation cache: SSD tier in $HOME/src/Strata-data/conversation-spill/fp-986fd12a2e748871, up to 32768 MiB, 1 folder of other models or ended engines removed, kept across restarts: 0 conversations adopted from the last run, 0 MiB
+strata serve: conversation cache sized from the free RAM: 8192 MiB for up to 4 parked conversations, so an agent's next turn reuses its prompt (--conversation-cache-mib N sets it, 0 turns it off)
+strata serve: conversation cache: SSD tier in $HOME/src/Strata-data/conversation-spill/fp-986fd12a2e748871, up to 32768 MiB, kept across restarts: 0 conversations adopted from the last run, 0 MiB
