@@ -48,8 +48,12 @@ Rejected:
 - *Scale and layer range as config keys.* Nothing but 1.0 / 4–44 was measured (exp03's other scales ran on a
   wrapper that projected only the prompt read, RDP-008).
 
+## 5. Where the page lives — decided (owner, 2026-12-10)
+`docs/experimental-speed-projection.md`, linked by one line from the Flash-Next model page and from nowhere
+else: not the README, not the output of any command. Reason: the vector fits that one model, so the people who
+see the link are the people who can use it; the README does not advertise a hack.
+
 ## Open
-- Where the page lives and what links to it.
 - Engineering, the agent's proposal, not ruled: implemented in the engine fork on both forward paths, with a
   check that counts each path (RDP-008); the vector's sha256 in the cache identity; a model the vector does
   not fit (layer count, width) or an unreadable file makes `lmk serve` exit cleanly with the reason;
