@@ -61,6 +61,11 @@ numbered `FMT-nnn`.
   branch too: 39.5. The MoE branch alone: no change. So the doubling is the per-row projection path (216
   `singleton_quantized_linear` calls per 2-token forward), not the second token's weights. Estimated round with it
   off ≈ 43 ms for 1.85 tokens (≈ 43 tok/s vs 31–33), not measured end to end; effect on answers not measured.
+- **FMT-014 (run, exp10)** End to end, one session, M3 Ultra 96 GB, oQ4e, effort low, one request at a time: with
+  the draft and the per-row projections off, decode is 36.3 tok/s prose (1.18× no draft) and 43.3 code (1.32×);
+  acceptance unchanged (70% / 90% / tasks 87%); agent tasks 3 of 3; bench answer matches; prefill +4%; +1.7 GB.
+  The draft without the change is slower (27.4, 30.6 against 30.8, 32.7). Greedy answers differ from plain decoding
+  in 8 of 8 either way. FMT-008's "cannot be faster" held only for mlx-vlm's per-row verify path.
 
 ## Decision log
 - 2026-12-10 — agent proposed a probe before any design: split the head, load it with the fork's list of drafter
@@ -70,3 +75,6 @@ numbered `FMT-nnn`.
 - 2026-12-10 — after exp05, agent recommends: do not give lmk Flash-Next's own MTP head. On this machine it is
   slower in every category (FMT-004), the loss is the verify forward costing two steps (FMT-006, FMT-008), and it
   changes greedy output (FMT-005). No product code was written.
+- 2026-12-10 — superseded by FMT-013/014: the recommendation "do not give lmk Flash-Next's own MTP head" rested on
+  FMT-008, which held only with mlx-vlm's per-row projections. With them off the head gives 1.18–1.32×. Whether to
+  build it, and how to carry the change (fork patch vs upstream), is a design question for the owner.
