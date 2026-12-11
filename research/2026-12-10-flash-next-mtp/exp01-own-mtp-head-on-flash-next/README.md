@@ -33,3 +33,29 @@ tokens the model accepts, what the decode speed becomes.
 
 ## Run
 `./run.sh <folder outside this repo for the split draft>`
+
+## Result (2026-12-10, run 20:23–20:35, Apple M3 Ultra 96 GB, Flash-Next oQ4e, thinking on / effort low, n-gram table on SSD)
+Raw: `raw/`. The run stopped at the first request of arm `on`; every number below is from arm `off` except where said.
+
+| | off | on |
+|---|---|---|
+| head split | – | 3 s, 1.4 GB (`config.json`, `model.safetensors`, tokenizer files) |
+| server up with the draft | – | yes (`speculative decoding on (mtp, head from …)`) |
+| `lmk bench` | answer matches; prefill 682 tok/s; decode 29.2 prose / 29.1 code | **exit 1**: every request failed with HTTP 500 |
+| probe, prose (4 requests, 1,847 tokens) | median 30.4 tok/s (28.2–30.5) | – |
+| probe, code (4 requests, 4,002 tokens) | median 31.6 tok/s (31.3–31.7) | – |
+| agent tasks (3 rounds) | t1 3, t2 3, t3 3 | – |
+| memory held | 76.1 GB (peak 77.3) | 76.6 GB (peak 77.6), idle, before any request |
+
+Cause of the 500s (`raw/serve-on.log`): the fork's `speculative.py:689` calls
+`self.drafter.model.reset(self.model, left_padding=...)`, and mlx-vlm's `AutoregressiveMTPDraftModel.reset`
+(`drafters/mtp_base.py:57`, the base of the Qwen4-exp head) is `reset(self, target_model)` — it has no `left_padding`.
+The fork's call was written for the Qwen3.5 head, whose `reset` takes it.
+
+### Against the expectations
+1. Head splits and loads: **held** (60%). The server came up with the draft.
+2. Bench answer matches with the draft on: **not measured** — no request got through.
+3. Acceptance: **not measured**. 4. Speed on vs off: **not measured**. 5. Identical answers: **not measured**.
+6. Memory ≤ 3 GB above off: **held, idle only** (+0.5 GB, with no request run and no draft cache built).
+What surprised: nothing in the load; the failure is one signature mismatch, found at the first round. It is the
+first error and so the finding. Arm `off` numbers are a baseline for the next experiment, not a result about the draft.

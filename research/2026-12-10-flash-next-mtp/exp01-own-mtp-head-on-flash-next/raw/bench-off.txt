@@ -1,0 +1,12 @@
+b1fed839da5132038abb0e09ebf626064b7f8e21 on Apple M3 Ultra 96 GB — thinking on, effort low (set in config; model.reasoning_effort also takes medium / xhigh) · KV cache 16-bit (automatic for a 96 GB Mac) · speculative decoding off — measuring, about a minute
+  answer           matches the reference   (1, 2, 3, 4, 5… 20)
+  next step        0.07 s to continue a 4,062-token conversation (reading it the first time took 6.0 s; now it comes back from disk)
+  prefill              682 tokens/s
+  cached prefill     1354k tokens/s   (4,061 of 4,062 from disk; first token 0.07 s incl. the last partial block)
+  decode, prose       29.2 tokens/s
+  decode, code        29.1 tokens/s
+  answers start    prose "# The Keeper's Bargain Every evening at 6:47, El…" · code ''
+  (the warm-up request took 156 s: the weights had to be paged back in; not counted)
+
+  seed 369379   ·   row for docs/benchmarks.md:
+| Apple M3 Ultra | 96 GB | b1fed839da5132038abb0e09ebf626064b7f8e21 (n-gram table on SSD) | 72,448 | 682 tok/s (4,062 tokens) | 1354k tok/s (4,061 cached; first token 0.07 s) | 29.2 tok/s prose · 29.1 code | dev | ad2fd74 | 2026-12-10 |

@@ -9,6 +9,13 @@ numbered `FMT-nnn`.
   (the drafter model) and `Qwen4ExpMTPSplitter` (`split_qwen4_exp_mtp(source, output)`: writes `config.json` +
   `model.safetensors` of the head only). Its `Qwen4ExpModel.sanitize` drops `mtp.` keys from the base model on
   purpose ("a separate speculative artifact"). The fork's `speculative.py` accepts only `qwen3_5_mtp` as an MTP type.
+- **FMT-002 (run, exp01)** With the type list extended from outside, the Flash-Next head splits (3 s, 1.4 GB) and the
+  fork loads it: the server comes up with `speculative decoding on`, +0.5 GB held while idle. The first request fails:
+  the fork calls `drafter.model.reset(model, left_padding=...)` (`speculative.py:689`); the Qwen4-exp head inherits
+  `reset(self, target_model)` from `AutoregressiveMTPDraftModel`. Nothing about acceptance or speed is known yet.
+- **FMT-003 (run, exp01, arm off)** Baseline on this machine, no draft, effort low: `lmk bench` 682 tok/s prefill,
+  29.2 / 29.1 tok/s decode (prose / code); probe medians 30.4 prose, 31.6 code (4 requests each); agent tasks 3 of 3
+  rounds correct on all three tasks; 76.1 GB held.
 
 ## Decision log
 - 2026-12-10 — agent proposed a probe before any design: split the head, load it with the fork's list of drafter
