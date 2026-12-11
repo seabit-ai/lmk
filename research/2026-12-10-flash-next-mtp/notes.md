@@ -16,6 +16,11 @@ numbered `FMT-nnn`.
 - **FMT-003 (run, exp01, arm off)** Baseline on this machine, no draft, effort low: `lmk bench` 682 tok/s prefill,
   29.2 / 29.1 tok/s decode (prose / code); probe medians 30.4 prose, 31.6 code (4 requests each); agent tasks 3 of 3
   rounds correct on all three tasks; 76.1 GB held.
+- **FMT-004 (run, exp02)** With a shim that ignores `left_padding` in `reset`, the draft runs to the end without an
+  error. Accepted of drafted: prose 71%, code 91%, agent tasks (with tools) 88%. Decode is *slower* than without the
+  draft in every category: probe medians prose 25.3 vs 30.4 tok/s, code 29.4 vs 31.6; bench 23.9 / 26.3 vs 29.2 / 29.1.
+  Held memory +1.7 GB. 0 of 8 greedy answers identical to the no-draft run; no control (off vs off) was run.
+  Conditions: M3 Ultra 96 GB, oQ4e, effort low, one request at a time, off measured 20 minutes before on.
 
 ## Decision log
 - 2026-12-10 — agent proposed a probe before any design: split the head, load it with the fork's list of drafter
