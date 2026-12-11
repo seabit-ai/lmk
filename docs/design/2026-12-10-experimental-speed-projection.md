@@ -34,8 +34,23 @@ responsible for what the model writes with it on), with the numbers measured on 
 it, 0 with it; speed unchanged. Reason: with the nickname alone a reader takes it for a speed option, and the
 measured speed is the same.
 
+## 4. What the user sets — decided (owner, 2026-12-10)
+Three things and no more:
+1. One config key, `model.experimental_speed_projection: <path to the file>`. Absent = off.
+2. Scale 1.0 and layers 4–44, fixed — the values strata's installer writes and the only combination measured
+   here. Not settings.
+3. `lmk status` shows one line naming the loaded file; the start-up log records it once.
+
+Rejected:
+- *Everything strata has* — the agent's reading of the owner's "follow the same practice as strata": also a
+  per-request switch (`"experimental_speed_projection": false` in the API) and a mark on every request. The
+  owner: "that's too much, can we simplify?" Turning it off = removing the line and restarting.
+- *Scale and layer range as config keys.* Nothing but 1.0 / 4–44 was measured (exp03's other scales ran on a
+  wrapper that projected only the prompt read, RDP-008).
+
 ## Open
-- What the user writes in config: the agent proposed one key whose value is the file's path, with the scale
-  (1.0) and the layers (4–44) fixed at the only combination measured, shown in `lmk status`. Not ruled.
 - Where the page lives and what links to it.
-- Where it is implemented (both forward paths, RDP-008), the cache identity, acceptance.
+- Engineering, the agent's proposal, not ruled: implemented in the engine fork on both forward paths, with a
+  check that counts each path (RDP-008); the vector's sha256 in the cache identity; a model the vector does
+  not fit (layer count, width) or an unreadable file makes `lmk serve` exit cleanly with the reason;
+  acceptance includes a long session with tools, two requests at once and speculative decoding on.
