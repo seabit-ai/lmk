@@ -5,7 +5,7 @@
 # usage: run.sh [arm ...]   (default: strata lmk-fn lmk-27b)
 set -u
 X=$(cd "$(dirname "$0")" && pwd); L=$(cd "$X/../../.." && pwd); cd "$L" || exit 1; mkdir -p "$X/raw"; R=$X/raw
-PY=$L/.venv/bin/python; LMK=~/.local/bin/lmk; COMMIT=$(git rev-parse --short main)
+export PYTHONPATH=$L/.engine/mlx-engine:$L; PY=$L/.venv/bin/python; LMK=~/.local/bin/lmk; COMMIT=$(git rev-parse --short main)
 SPY=~/src/Strata/terminal/.venv/bin/python; SSERVER=~/src/Strata/terminal/serve/server.py; SCONF=~/src/Strata/engine/strata-iq3_s.json
 ARMS=${*:-strata lmk-fn lmk-27b}
 say() { echo "$(date +%T) $*" | tee -a "$R/run.log"; }

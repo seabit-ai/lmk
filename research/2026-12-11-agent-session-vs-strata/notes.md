@@ -8,7 +8,22 @@ step, tool calls that come back right, and the first step after a restart. Three
 3. lmk is given up.
 
 ## Findings
-(none yet)
+### ASV-001 — strata reads prompts 2–4× faster than lmk in an agent session (exp01)
+M3 Ultra 96 GB, one request at a time, a 10-step code-review session with tools. strata read new tokens at
+645–753 tok/s on every step. lmk with Flash-Next (table on SSD) read 155 tok/s on the first step and rose to ~310
+as the table's rows came into memory; lmk with the 27B read 233–320. Waiting for the first piece over steps 1–8:
+strata 36 s, lmk-fn 96 s, lmk-27b 89 s.
+
+### ASV-002 — lmk's restart edge is smaller than the restore suggests (exp01)
+After a restart lmk restored ~33.5k tokens of history in 0.5–2.6 s, strata (setup defaults) read all 40k again in
+53 s. But the step also brings ~5k new tokens, so lmk's step took 22–29 s against strata's 53 s. Not measured:
+strata with `--conversation-spill-persist`, which keeps its SSD cache tier across restarts (exp02).
+
+### ASV-003 — all three arms got the agent tasks right (exp01)
+15/15 each. The quality question does not separate them at this size.
+
+### ASV-004 — in the long session every arm sometimes used the whole 1,500-token step on thinking or text (exp01)
+lmk-fn 3 steps, lmk-27b 2, strata 1. The thinking text was not kept; the cause is not known.
 
 ## Decision log
 - 2026-12-11: owner "y, go" for exp01 (three arms: strata Flash-Next, lmk Flash-Next, lmk 27B).
