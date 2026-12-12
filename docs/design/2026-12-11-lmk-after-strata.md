@@ -35,7 +35,14 @@ lmk's own yardstick (CLAUDE.md): who wrote the engine does not matter, what the 
 Qwen4 35B-A3B on this Mac, thinking off: lmk won step 0 wait (7.4 s against 23.3 s), steps 1–8 wait (23.8 s against
 55.5 s) and time to end (24.5 s against 62.3 s, partly because strata's build wrote more); tasks tied 15/15
 (ASV-006). By the rule: **lmk narrows to what it wins, and points Flash-Next users to strata.** What "narrows"
-means in the product is the next design point, open.
+means in the product is the next design point.
+
+### What "narrows" means (owner, 2026-12-12: "both", to this proposal)
+- README's model table drops Flash-Next. Its model page stays and says, with the numbers, that strata runs it faster
+  on this Mac (ASV-001).
+- lmk lists Qwen4 35B-A3B (where it is faster than strata, ASV-006) and the models strata does not run: Qwen3.8 27B
+  and Qwen3.5 122B.
+- A ruling, not a go: the README and model-page changes wait for an explicit go.
 
 ## Rejected
 - **Keep closing the speed gap inside lmk** (parallel row prefetch, fewer per-layer evals, Flash-Next's own MTP
