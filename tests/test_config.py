@@ -25,14 +25,6 @@ def test_no_file_at_all_gives_a_config_that_can_run(tmp_path, monkeypatch):
     assert (cfg.requests.max_parallel, cfg.requests.max_queue, cfg.requests.max_wait_seconds) == (2, 16, 600)
 
 
-def test_the_seeded_all_comment_file_behaves_like_no_file(tmp_path, monkeypatch):
-    from lmk.configfiles import seed_config
-
-    monkeypatch.setenv("LMK_HOME", str(tmp_path))
-    seed_config(tmp_path / "config.yaml")
-    assert load_config() == load_config(tmp_path / "missing.yaml")
-
-
 def test_full_config(tmp_path):
     cfg = load_config(write(tmp_path, """
 model:
@@ -75,7 +67,7 @@ def test_an_unknown_name_points_at_the_list_and_at_repo(tmp_path):
 
 def test_a_scalar_where_a_section_belongs_is_explained(tmp_path):
     with pytest.raises(ConfigError, match="model must be a section"):
-        load_config(write(tmp_path, "model: qwen3.8-27b-4bit"))
+        load_config(write(tmp_path, "model: [qwen3.8-27b-4bit]"))
 
 
 def test_context_length_must_be_positive(tmp_path):

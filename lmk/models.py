@@ -53,6 +53,7 @@ class TestedModel:
     default_draft: Optional[str] = None         # the model page's pick among `drafts`; model.draft in the config overrides
     kv8_tested: bool = False          # passed the listing gate with kv_cache_bits: 8, so the automatic choice may pick 8
     ngram_table_gb: float = 0.0       # the part of the download that is the n-gram table, which lmk leaves on SSD where the whole does not fit
+    listed: bool = True               # in README's table and `lmk up`'s list; False: still loads by name, its page says why not
 
     @property
     def loaded_gib(self) -> float:
@@ -130,7 +131,30 @@ TESTED_MODELS: dict[str, TestedModel] = {
         thinking="on by default at effort `xhigh`; **use `reasoning_effort: low`** — the setting we evaluated",
         good_for="the 180B Flash-Next; 76 GB in memory, its 32 GB lookup table read from SSD; slower than the 27B and not smarter on our tests",
         fit=MemoryFit(100.38, 30768, 5120, 48, measured_context_on_96gb=72_448, baseline_gib_table_on_ssd=70.58),
-        speed=Speed(675, 53_000, 30.8), ngram_table_gb=32.0),
+        speed=Speed(675, 53_000, 30.8), ngram_table_gb=32.0,
+        listed=False),  # strata runs it faster on this Mac (design 2026-12-11-lmk-after-strata, ASV-001)
+}
+
+_EFFORT_LOW_27B = ("  reasoning_effort: low       # its template knows low / medium / xhigh; the default (xhigh) scored worse "
+                   "on every test")
+# Each model page's "Recommended configuration", the lines under `name:` as the page prints them: the model file lmk
+# writes when the model is chosen is that block (design 2026-12-12-per-model-config §1). A test holds each page to it.
+RECOMMENDED_LINES: dict[str, tuple[str, ...]] = {
+    "qwen3.8-27b-4bit": (
+        _EFFORT_LOW_27B,
+        "  speculative_decoding: true  # the model's own draft head (lmk up fetches it): code 1.5x faster when one request is",
+        "                              # being answered; prose 1.15x; scored the same (below), not token-for-token identical",
+        "  kv_cache_bits: auto         # the default: 16 on a Mac with 96 GB or more, 8 below (why: under this block)"),
+    "qwen3.8-27b-5bit": (_EFFORT_LOW_27B,),
+    "qwen3.8-27b-6bit": (_EFFORT_LOW_27B,),
+    "qwen3.8-27b-8bit": (_EFFORT_LOW_27B,),
+    "qwen3.5-122b-a10b-4bit": ("  thinking: false",),
+    "qwen3.5-122b-a10b-48gb": ("  thinking: false",),
+    "gemma-4-26b-a4b-4bit": (),
+    "gemma-4-e4b-4bit": (),
+    "gemma-4-31b-4bit": (),
+    "qwen4-35b-a3b-4bit": ("  thinking: false",),
+    "qwen3.8-flash-next-oq4e": ("  reasoning_effort: low",),
 }
 DEFAULT_MODEL_NAME = "qwen3.8-27b-4bit"   # what config.yaml.example shows, and the model when no config says otherwise
 # What `lmk up` recommends: the first of these that fits this Mac (design 2026-12-07-first-run §D). The 27B is the
@@ -139,7 +163,7 @@ DEFAULT_MODEL_NAME = "qwen3.8-27b-4bit"   # what config.yaml.example shows, and 
 RECOMMENDED_ORDER = ("qwen3.8-27b-4bit", "gemma-4-26b-a4b-4bit", "gemma-4-e4b-4bit")
 # The order `lmk up` lists them in: what is new and people come looking for on top — not a ranking and not the
 # recommendation, which is marked on its own row (owner, design 2026-12-08-model-list).
-LIST_ORDER = ("qwen4-35b-a3b-4bit", "qwen3.8-27b-4bit", "qwen3.8-flash-next-oq4e", "qwen3.5-122b-a10b-4bit", "qwen3.5-122b-a10b-48gb",
+LIST_ORDER = ("qwen4-35b-a3b-4bit", "qwen3.8-27b-4bit", "qwen3.5-122b-a10b-4bit", "qwen3.5-122b-a10b-48gb",
               "gemma-4-26b-a4b-4bit", "gemma-4-31b-4bit", "gemma-4-e4b-4bit")
 # The same model in heavier files is not a row of its own: one line under the list names them.
 OTHER_BIT_WIDTHS = {"qwen3.8-27b-4bit": ("qwen3.8-27b-5bit", "qwen3.8-27b-6bit", "qwen3.8-27b-8bit")}
@@ -278,7 +302,8 @@ def tested_models_markdown() -> str:
     page under docs/models/."""
     tiers: dict[int, list[str]] = {}
     for name, m in TESTED_MODELS.items():
-        tiers.setdefault(smallest_mac_gb(m), []).append(name)
+        if m.listed:
+            tiers.setdefault(smallest_mac_gb(m), []).append(name)
     out = []
     footnote = [False]
     for gb in sorted(tiers):

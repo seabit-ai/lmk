@@ -237,7 +237,8 @@ def test_the_list_is_in_the_order_we_wrote_not_a_ranking_and_the_recommended_mod
                             other_bit_widths_that_fit, recommended_model)
 
     folded = [o for others in OTHER_BIT_WIDTHS.values() for o in others]
-    assert sorted(list(LIST_ORDER) + folded) == sorted(TESTED_MODELS), "every tested model is a row or a folded bit width"
+    listed = sorted(n for n, m in TESTED_MODELS.items() if m.listed)
+    assert sorted(list(LIST_ORDER) + folded) == listed, "every listed tested model is a row or a folded bit width"
     assert models_that_fit(96)[:2] == ["qwen4-35b-a3b-4bit", "qwen3.8-27b-4bit"]
     assert models_that_fit(32)[:2] == ["qwen4-35b-a3b-4bit", "qwen3.8-27b-4bit"]   # Qwen4: its table on SSD there
     assert "qwen4-35b-a3b-4bit" not in models_that_fit(24)

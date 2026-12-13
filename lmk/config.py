@@ -1,5 +1,9 @@
 """~/.lmk/config.yaml — every key is optional (design OOBE §C).
 
+The model's settings live in a file of their own, ~/.lmk/model-configs/<name>.yaml, and config.yaml names it
+in one line, `model: <name>` (design 2026-12-12-per-model-config). The older shape, a `model:` section in
+config.yaml itself, is still read: an upgrade must not stop a running service; `lmk up` moves it over.
+
 Defaults live here, in code. The seeded config.yaml writes every value in use (OOBE C4) —
 copied from these defaults once, then the file is the user's; a missing key still means
 the default here.
@@ -35,8 +39,28 @@ def config_path() -> Path:
     return lmk_home() / "config.yaml"
 
 
+MODEL_CONFIGS = "model-configs"
+
+
+def model_config_path(config: Path, name: str) -> Path:
+    """The file `model: <name>` in this config.yaml points at."""
+    return config.parent / MODEL_CONFIGS / f"{name}.yaml"
+
+
+def model_settings_file(config: Path) -> Path:
+    """Where the model's settings are: its model file, or config.yaml itself in the older shape."""
+    try:
+        raw = yaml.safe_load(config.read_text()) or {}
+    except (OSError, yaml.YAMLError):
+        return config
+    name = raw.get("model") if isinstance(raw, dict) else None
+    return model_config_path(config, name) if isinstance(name, str) else config
+
+
 class ConfigError(Exception):
-    pass
+    def __init__(self, message: str, where: Optional[Path] = None):
+        super().__init__(message)
+        self.where = where   # the file the mistake is in; None: config.yaml
 
 
 @dataclass(frozen=True)
@@ -166,7 +190,32 @@ def load_config(path: Optional[Path] = None) -> LmkConfig:
         raw = yaml.safe_load(path.read_text()) or {}
         if not isinstance(raw, dict):
             raise ConfigError(f"{path} must be a YAML mapping")
-    model, listen, cache, log, requests = (_section(raw, k) for k in ("model", "listen", "cache", "log", "requests"))
+    model_file = None
+    if isinstance(raw.get("model"), str):
+        model_file = model_config_path(path, raw["model"])
+        model = read_model_file(model_file, raw["model"])
+    else:
+        model = _section(raw, "model")
+    listen, cache, log, requests = (_section(raw, k) for k in ("listen", "cache", "log", "requests"))
+    try:
+        model_config = _model_config(model)
+    except ConfigError as e:
+        raise ConfigError(str(e), where=model_file) from None
+    return LmkConfig(
+        model=model_config,
+        host=str(listen.get("host") or DEFAULT_HOST),
+        port=int(listen.get("port") or DEFAULT_PORT),
+        cache_dir=Path(str(cache.get("dir") or lmk_home() / "cache")).expanduser(),
+        cache_max_bytes=parse_size(cache.get("max_size") or DEFAULT_CACHE_MAX_SIZE),
+        log_dir=Path(str(log.get("dir") or lmk_home() / "logs")).expanduser(),
+        requests=RequestsConfig(
+            max_parallel=_positive_int(requests, "requests", "max_parallel", DEFAULT_MAX_PARALLEL),
+            max_queue=_positive_int(requests, "requests", "max_queue", DEFAULT_MAX_QUEUE),
+            max_wait_seconds=_positive_int(requests, "requests", "max_wait_seconds", DEFAULT_MAX_WAIT_SECONDS)),
+    )
+
+
+def _model_config(model: dict) -> ModelConfig:
     source = _model_source(model)
     context_length = model.get("context_length")
     if context_length is not None:
@@ -239,22 +288,37 @@ def load_config(path: Optional[Path] = None) -> LmkConfig:
         # was not run with a vector loaded (lmk has no draft it can load for the one model the vector fits)
         raise ConfigError("model.experimental_speed_projection and model.speculative_decoding: true were never run together — "
                           "remove one of the two lines")
-    return LmkConfig(
-        model=ModelConfig(id=_default_model_id(source), source=source,
-                          context_length=context_length, thinking=thinking, reasoning_effort=effort,
-                          kv_cache_bits=int(kv_bits), kv_cache_bits_auto=kv_bits_auto, speculative_decoding=speculative, draft=draft, draft_weights=draft_weights, draft_tokens=draft_tokens,
-                          ngram_table=ngram_table, ngram_table_auto=ngram_table_auto,
-                          experimental_speed_projection=None if projection is None else Path(projection.strip()).expanduser()),
-        host=str(listen.get("host") or DEFAULT_HOST),
-        port=int(listen.get("port") or DEFAULT_PORT),
-        cache_dir=Path(str(cache.get("dir") or lmk_home() / "cache")).expanduser(),
-        cache_max_bytes=parse_size(cache.get("max_size") or DEFAULT_CACHE_MAX_SIZE),
-        log_dir=Path(str(log.get("dir") or lmk_home() / "logs")).expanduser(),
-        requests=RequestsConfig(
-            max_parallel=_positive_int(requests, "requests", "max_parallel", DEFAULT_MAX_PARALLEL),
-            max_queue=_positive_int(requests, "requests", "max_queue", DEFAULT_MAX_QUEUE),
-            max_wait_seconds=_positive_int(requests, "requests", "max_wait_seconds", DEFAULT_MAX_WAIT_SECONDS)),
-    )
+    return ModelConfig(id=_default_model_id(source), source=source,
+                       context_length=context_length, thinking=thinking, reasoning_effort=effort,
+                       kv_cache_bits=int(kv_bits), kv_cache_bits_auto=kv_bits_auto, speculative_decoding=speculative, draft=draft, draft_weights=draft_weights, draft_tokens=draft_tokens,
+                       ngram_table=ngram_table, ngram_table_auto=ngram_table_auto,
+                       experimental_speed_projection=None if projection is None else Path(projection.strip()).expanduser())
+
+
+_FILE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+
+def read_model_file(path: Path, name) -> dict:
+    """The `model:` section of a model file (design per-model-config §3): that section and nothing else."""
+    if not isinstance(name, str) or not _FILE_NAME.match(name):
+        raise ConfigError(f"model: {name!r} — write the name of a file in {MODEL_CONFIGS}/, without .yaml "
+                          "(letters, digits, '.', '-', '_')")
+    if not path.exists():
+        raise ConfigError(f"model: {name} — there is no {path}. `lmk up` writes it for a tested model; "
+                          f"for any other, copy {MODEL_CONFIGS}/model.yaml.example there")
+    text = path.read_text()
+    raw = yaml.safe_load(text) or {}
+    if not isinstance(raw, dict):
+        raise ConfigError("a model file is a `model:` section with the settings under it", where=path)
+    for key in raw:
+        if key != "model":
+            line = next((i + 1 for i, l in enumerate(text.splitlines()) if l.startswith(f"{key}:")), None)
+            at = f"line {line}: " if line else ""
+            raise ConfigError(f"{at}{key}: belongs in config.yaml — a model file holds the model: section only", where=path)
+    try:
+        return _section(raw, "model")
+    except ConfigError as e:
+        raise ConfigError(str(e), where=path) from None
 
 
 def app_dir() -> Path:

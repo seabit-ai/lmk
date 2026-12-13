@@ -145,9 +145,40 @@ def test_up_does_not_ask_again_once_a_config_exists_and_choose_does(home, mac, c
     assert "Which" not in capsys.readouterr().out and asked == ["qwen3.8-27b-4bit"] * 2
     cli.main(["up", "--choose"])
     out = capsys.readouterr().out
-    assert "Tested models that fit" in out and "now says model.name: gemma-4-e4b-4bit" in out
-    assert "docs/models/gemma-4-e4b-4bit.md" in out            # the other model settings were left: where to read what suits it
+    assert "Tested models that fit" in out and "now says model: gemma-4-e4b-4bit" in out
+    assert "from the model's page, are in" in out and (home / "model-configs" / "gemma-4-e4b-4bit.yaml").exists()
     assert asked[-1] == "gemma-4-e4b-4bit" and load_config().model.source.value == "gemma-4-e4b-4bit"
+    _at_a_terminal(monkeypatch, "qwen3.8-27b-4bit")
+    cli.main(["up", "--choose"])                               # back: its file as it was left, the page named
+    out = capsys.readouterr().out
+    assert "as you left them" in out and "docs/models/qwen3.8-27b-4bit.md" in out
+    assert load_config().model.reasoning_effort == "low"
+
+
+def test_up_moves_an_older_config_once_and_says_where_the_settings_went(home, capsys, monkeypatch):
+    from lmk.config import load_config
+
+    home.mkdir(parents=True)
+    (home / "config.yaml").write_text("model:\n  name: gemma-4-e4b-4bit\n  thinking: true\nlisten:\n  port: 9\n")
+    before = load_config()
+    _stop_at_the_download(monkeypatch)
+    cli.main(["up"])
+    out = capsys.readouterr().out
+    assert "moved the model settings from" in out and "model-configs/gemma-4-e4b-4bit.yaml" in out and "config.yaml.bak-" in out
+    assert load_config() == before and (home / "config.yaml").read_text().startswith("model: gemma-4-e4b-4bit ")
+    cli.main(["up"])
+    assert "moved" not in capsys.readouterr().out
+
+
+def test_up_writes_the_file_of_a_tested_model_named_by_hand(home, capsys, monkeypatch):
+    from lmk.config import load_config
+
+    home.mkdir(parents=True)
+    (home / "config.yaml").write_text("model: qwen4-35b-a3b-4bit\n")
+    _stop_at_the_download(monkeypatch)
+    cli.main(["up"])
+    assert "model-configs/qwen4-35b-a3b-4bit.yaml from the model's page" in capsys.readouterr().out
+    assert load_config().model.thinking is False
 
 
 def test_choose_without_a_terminal_says_what_to_edit_instead(home, capsys):
@@ -229,10 +260,12 @@ def test_up_refuses_to_run_the_service_from_a_source_checkout(home, tmp_path, ca
 
 def test_a_config_mistake_is_reported_with_the_file_it_is_in(home, capsys):
     home.mkdir(parents=True)
-    (home / "config.yaml").write_text("model: qwen3.8-27b-4bit\n")
+    (home / "config.yaml").write_text("model: mine\n")
+    (home / "model-configs").mkdir()
+    (home / "model-configs" / "mine.yaml").write_text("model:\n  name: gemma-4-e4b-4bit\n  thinking: maybe\n")
     assert cli.main(["status"]) == 2
     err = capsys.readouterr().err
-    assert "config.yaml: model must be a section" in err
+    assert "model-configs/mine.yaml: model.thinking must be true or false" in err
 
 
 def test_pull_has_nothing_to_do_for_a_local_directory(home, tmp_path, capsys):
@@ -442,3 +475,16 @@ def test_up_says_at_once_that_the_projection_file_is_not_there(starting, home, t
     assert cli.main(["up"]) == 3
     said = capsys.readouterr()
     assert f"✗ model.experimental_speed_projection: no file at {tmp_path}/nothing.gguf" in said.out + said.err
+
+
+def test_choose_on_an_older_config_that_cannot_be_moved_stops_and_changes_nothing(home, capsys, monkeypatch):
+    home.mkdir(parents=True)
+    old = "model:\n  name: gemma-4-e4b-4bit\nlisten:\n  port: 9\n"
+    (home / "config.yaml").write_text(old)
+    (home / "model-configs").mkdir()
+    (home / "model-configs" / "gemma-4-e4b-4bit.yaml").write_text("model:\n  name: gemma-4-e4b-4bit\n")
+    _at_a_terminal(monkeypatch, "qwen3.8-27b-4bit")
+    assert cli.main(["up", "--choose"]) == 2
+    out, err = capsys.readouterr()
+    assert "could not move the model settings" in out and "still a section of" in err
+    assert (home / "config.yaml").read_text() == old

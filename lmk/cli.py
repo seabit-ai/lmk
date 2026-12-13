@@ -12,11 +12,15 @@ import urllib.request
 from pathlib import Path
 from typing import Optional
 
+import yaml
+
 from lmk import render, service
 from lmk.clock import get_current_clock
 from lmk.memory import get_current_memory
-from lmk.config import ConfigError, LmkConfig, app_dir, config_path, fingerprint, load_config
-from lmk.configfiles import CannotEditConfig, ngram_table_line, refresh_example, seed_config, set_model_name
+from lmk.config import (ConfigError, LmkConfig, app_dir, config_path, fingerprint, load_config, model_config_path,
+                        model_settings_file)
+from lmk.configfiles import (CannotEditConfig, move_model_section, refresh_example, seed_config, use_model,
+                             write_model_file)
 from lmk.report import ISSUES_URL
 from lmk.models import (TESTED_MODELS, ModelNotDownloaded, download_state, mac_memory_gb, missing_weight_files,
                         model_page_url, models_that_fit, other_bit_widths_that_fit, recommended_model, resolve_model)
@@ -46,30 +50,62 @@ def _config() -> LmkConfig:
 
 
 def _config_for_start(choose: bool = False) -> LmkConfig:
-    """For `up` and `pull`. The first time, the model is chosen for this Mac and config.yaml is written
-    with it; `choose` asks again on a config that exists. Raises _StopWithCode when the question is left."""
+    """For `up` and `pull`. The first time, the model is chosen for this Mac and config.yaml and the model's file
+    are written with it; `choose` asks again on a config that exists. An older config.yaml is moved to the
+    per-model shape first (design 2026-12-12-per-model-config). Raises _StopWithCode when the question is left."""
     path = config_path()
     where = render.short_path(str(path))
     if not path.exists():
         name = _choose_model(ask=sys.stdin.isatty() and sys.stdout.isatty())
         seed_config(path, name)
-        _say(f"  wrote {where} (every value in use is written out; edit it, then `lmk up`)")
-    elif choose:
-        load_config()   # a mistake in the file is reported before the question, not after
-        if not (sys.stdin.isatty() and sys.stdout.isatty()):
-            _fail(f"✗ `lmk up --choose` asks a question and needs a terminal. Without one: set model.name in {where}", 2)
+        _say(f"  wrote {where} and {render.short_path(str(model_config_path(path, name)))} "
+             f"(every value in use is written out; edit them, then `lmk up`)")
+    else:
+        _write_named_model_file(path)
+        load_config()   # a mistake in the file is reported before anything else is changed or asked
+        if choose and not (sys.stdin.isatty() and sys.stdout.isatty()):
+            _fail(f"✗ `lmk up --choose` asks a question and needs a terminal. Without one: set the model: line in {where}", 2)
             raise _StopWithCode(2)
-        name = _choose_model(ask=True)
         try:
-            set_model_name(path, name)
+            moved = move_model_section(path)
         except CannotEditConfig as e:
-            _fail(f"✗ lmk could not change {where} by itself ({e}). Set it there:\n    model:\n      name: {name}", 2)
-            raise _StopWithCode(2) from e
-        table = (ngram_table_line(name) or "").split("#")[0].strip()
-        _say(f"  {where} now says model.name: {name}{' and ' + table if table else ''}. The other model settings in it are as they were;\n"
-             f"  what suits this model: {model_page_url(name)}")
+            moved = None
+            _say(f"  lmk could not move the model settings out of {where} by itself ({e}); it keeps working as it is")
+        if moved:
+            target, backup = moved
+            _say(f"  moved the model settings from {where} to {render.short_path(str(target))} "
+                 f"(the original: {render.short_path(str(backup))})")
+        if choose:
+            if model_settings_file(path) == path:      # still the older shape: the move above did not happen
+                _fail(f"✗ the model settings are still a section of {where}; move them to "
+                      f"{render.short_path(str(path.parent / 'model-configs'))}/<name>.yaml and write `model: <name>` there", 2)
+                raise _StopWithCode(2)
+            name = _choose_model(ask=True)
+            try:
+                wrote = write_model_file(path, name)
+                use_model(path, name)
+            except CannotEditConfig as e:
+                _fail(f"✗ lmk could not change {where} by itself ({e}). Set it there:\n    model: {name}", 2)
+                raise _StopWithCode(2) from e
+            file = render.short_path(str(model_config_path(path, name)))
+            if wrote:
+                _say(f"  {where} now says model: {name}; its settings, from the model's page, are in {file}")
+            else:
+                _say(f"  {where} now says model: {name}; its settings are in {file}, as you left them.\n"
+                     f"  What the page recommends: {model_page_url(name)}")
     refresh_example(path)
     return load_config()
+
+
+def _write_named_model_file(path) -> None:
+    """config.yaml names a tested model by hand and its file is not there yet: written from the page, as
+    `--choose` would."""
+    try:
+        name = yaml.safe_load(path.read_text()).get("model")
+    except (OSError, AttributeError, yaml.YAMLError):
+        return
+    if isinstance(name, str) and name in TESTED_MODELS and write_model_file(path, name):
+        _say(f"  wrote {render.short_path(str(model_config_path(path, name)))} from the model's page")
 
 
 def _choose_model(ask: bool) -> str:
@@ -362,7 +398,7 @@ def cmd_up(args) -> int:
     vector = cfg.model.experimental_speed_projection
     if vector is not None and not vector.is_file():
         return _fail(f"✗ {projection.no_file(vector)}\n  docs/experimental-speed-projection.md says where the file comes from; "
-                     f"or remove the line from {render.short_path(str(config_path()))}", 3)
+                     f"or remove the line from {render.short_path(str(model_settings_file(config_path())))}", 3)
 
     url = render.base_url(cfg.host, cfg.port)
     running = _get_status(cfg)
@@ -580,6 +616,9 @@ def cmd_report(args) -> int:
     engine = (status or {}).get("engine") or _engine_commit_on_disk(app_dir())
     try:
         config_text = config_path().read_text()
+        model_file = model_settings_file(config_path())
+        if model_file != config_path():
+            config_text += f"\n# {render.short_path(str(model_file))}\n" + model_file.read_text()
     except OSError as e:
         config_text = f"# could not read: {e}"
     _say(report.markdown(machine=bench.machine(), build=(status or {}).get("build") or build_id(), engine=str(engine)[:7],
@@ -637,4 +676,4 @@ def main(argv: Optional[list[str]] = None) -> int:
         return {"pull": cmd_pull, "up": cmd_up, "status": cmd_status, "logs": cmd_logs, "down": cmd_down,
                 "bench": cmd_bench, "report": cmd_report}[args.command](args)
     except ConfigError as e:
-        return _fail(f"✗ {render.short_path(str(config_path()))}: {e}", 2)
+        return _fail(f"✗ {render.short_path(str(e.where or config_path()))}: {e}", 2)

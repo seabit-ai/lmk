@@ -45,7 +45,7 @@ each; a difference of one answer is not shown to be a difference.
    ef0724c5b79297e481017be85769832bc26eb220c984ecba2b0e1b0c8426312b
    ```
 
-3. Put it somewhere it will stay, and add its path to `~/.lmk/config.yaml`:
+3. Put it somewhere it will stay, and add its path to the model's file, `~/.lmk/model-configs/qwen3.8-flash-next-oq4e.yaml`:
 
    ```yaml
    model:

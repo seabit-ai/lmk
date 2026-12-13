@@ -40,7 +40,7 @@ lmk loads the table wherever the whole model fits (48 GB and up) and leaves it o
 where it does not: that is how a 32 GB Mac runs this model. **We have not run it on a 32 GB Mac.**
 The numbers above are from a 96 GB Mac, which has room to keep every row it has read; a 32 GB Mac
 has far less, so reading may be slower there — by how much we do not know. When you choose this model, `lmk up` writes the choice for your Mac into
-`config.yaml` as `ngram_table: ssd` or `memory`, with the reason next to it; `lmk status` shows
+its file, `~/.lmk/model-configs/qwen4-35b-a3b-4bit.yaml`, as `ngram_table: ssd` or `memory`, with the reason next to it; `lmk status` shows
 where the table is.
 
 ## Speed (M3 Ultra, 96 GB — [`docs/benchmarks.md`](../benchmarks.md))

@@ -19,7 +19,7 @@ def serve() -> int:
     try:
         cfg = load_config()
     except ConfigError as e:
-        log.error("LmkConfigInvalid", str(e), path=str(config_path()))
+        log.error("LmkConfigInvalid", str(e), path=str(e.where or config_path()))
         return EXIT_WILL_NOT_FIX_ITSELF
     log.open_log_file(cfg.log_dir)
     try:

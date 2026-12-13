@@ -13,6 +13,24 @@ Bigger, not better on what we could measure: on our evaluation it scored level w
 Qwen3.8-27B, took one and a half times as long per answer, and on 96 GB it has a quarter of the
 27B's context. Our evaluation is too easy to show what a model this size is for. Read Known issues.
 
+**On this model, [strata](https://github.com/Niko1221/Strata) is faster than lmk**, and that is why it is not in the
+README's list (it still loads with `name: qwen3.8-flash-next-oq4e`). strata is a server with its own engine, written
+for this model family. Both ran the same 10-step code-review session with tools, one request at a time, on an
+M3 Ultra with 96 GB; one run each, December 2026:
+
+| | strata | lmk |
+|---|---|---|
+| reading new text | 645–753 tok/s on every step | 155 tok/s on the first step, ~310 later |
+| waiting for the first step's answer to start | 13.4 s | 63.1 s |
+| waiting summed over the next eight steps | 36 s | 96 s |
+| the eight steps, start to finish | 123 s | 316 s |
+| the step after a restart | 53 s (reads the whole conversation again) | 29 s (restores it from disk) |
+| agent tasks right | 15 / 15 | 15 / 15 |
+
+lmk comes back faster after a restart; everything else is strata's. On the models strata does not run, and on
+Qwen4 35B-A3B, where lmk reads about three times faster, lmk is the one to use. The run and its raw output:
+`research/2026-12-11-agent-session-vs-strata/`.
+
 ## Fits
 
 | | |
@@ -28,7 +46,7 @@ On the 96 GB Mac about a fifth of the memory stays free while it runs. macOS use
 the table rows it has read; lmk does not count it as its own.
 
 From 192 GB up lmk loads the whole model, table included. When you choose this model, `lmk up`
-writes the choice for your Mac into `config.yaml` as `ngram_table: ssd` or `memory`, with the
+writes the choice for your Mac into its file, `~/.lmk/model-configs/qwen3.8-flash-next-oq4e.yaml`, as `ngram_table: ssd` or `memory`, with the
 reason next to it; change the line to override it. `lmk status` shows where the table is. No Mac
 that large was tested.
 

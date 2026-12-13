@@ -113,7 +113,8 @@ This Mac has 96 GB. Tested models that fit:
 Which one? [2, the recommended one]
 ```
 
-It writes your pick to `~/.lmk/config.yaml` and downloads the model if it is not on this Mac yet (once, into the
+It writes your pick to `~/.lmk/config.yaml`, the settings its page recommends to `~/.lmk/model-configs/<name>.yaml`,
+and downloads the model if it is not on this Mac yet (once, into the
 shared HuggingFace cache; one progress line with the percentage, the rate and the time left; interrupt any
 time, it resumes). A model too big for this Mac is refused before the download, not after. Then it starts
 lmk now and at every login, and returns when the model is loaded and has answered a test request.
@@ -200,8 +201,8 @@ When a request seems stuck, `lmk status` shows what it is doing:
 
 Tested end to end with a real agent — tool calls, thinking, images and the on-disk prompt cache — on an
 M3 Ultra with 96 GB. **Each model has its own page** with what fits, how fast, the recommended
-configuration and what to know before using it. `lmk up --choose` lists the ones that fit your Mac; or put
-a name under `model.name` in `~/.lmk/config.yaml` and run `lmk up`, which downloads it.
+configuration and what to know before using it. `lmk up --choose` lists the ones that fit your Mac; or write
+a name in the `model:` line of `~/.lmk/config.yaml` and run `lmk up`, which downloads it.
 
 The groups say which Mac a model runs on, and "ctx size" the context that fits in that Mac's memory —
 how long a conversation can get (1k tokens is about 750 words of English; an agent's system prompt
@@ -252,7 +253,6 @@ recommends wherever it fits.
 | model | good for | ctx size on 96 GB / 128 GB | images | tok/s: cache hit / miss / decode |
 |---|---|---|---|---|
 | [`qwen3.5-122b-a10b-4bit`](docs/models/qwen3.5-122b-a10b-4bit.md) | the biggest here; MoE, faster than the 27B but not smarter on our tests | 165k / 262k tokens | yes | 85k / 753 / 63 |
-| [`qwen3.8-flash-next-oq4e`](docs/models/qwen3.8-flash-next-oq4e.md) | the 180B Flash-Next; 76 GB in memory, its 32 GB lookup table read from SSD; slower than the 27B and not smarter on our tests | 72k / 262k tokens | yes | 53k / 675 / 31 |
 
 Below 96 GB lmk keeps the KV cache at 8 bits for a model tested that way (automatic, `kv_cache_bits` in the config overrides it); where that changes the number, the figure at 16 bits is in parentheses. Its page says what the setting costs.
 <!-- /models-table -->
@@ -278,10 +278,27 @@ picked a model and want your agent to be fast on it every day, that is what lmk 
 
 ## Configuration
 
-There is nothing you have to configure. `~/.lmk/config.yaml` is written by the first `lmk up`, with the model you picked and every value in use, so what you see is what runs.
-`~/.lmk/config.yaml.example` next to it is a config that runs too — the defaults, plus the two settings the default
-model's page recommends — with every tested model as a line to uncomment and every other choice as a commented
-example; lmk rewrites it at each `lmk up`, so it always matches the installed version. The settings, with their defaults:
+There is nothing you have to configure. The first `lmk up` writes two files, with every value in use, so what you see
+is what runs: `~/.lmk/config.yaml` for this Mac, which names the model in one line, and that model's own file,
+`~/.lmk/model-configs/<name>.yaml`, with the settings its page recommends. Each model you choose keeps its own file:
+switch back, and its settings are as you left them. `config.yaml.example` and `model-configs/model.yaml.example` are
+configs that run too, with every choice as a commented line; lmk rewrites them at each `lmk up`, so they always match
+the installed version.
+
+`~/.lmk/config.yaml`, with its defaults:
+
+```yaml
+model: qwen3.8-27b-4bit      # the file in ~/.lmk/model-configs/ with the model's settings, without .yaml
+listen: {host: 127.0.0.1, port: 1235}
+cache:  {dir: ~/.lmk/cache, max_size: 200G}     # all models' caches together; when full, what was used longest ago goes first
+requests:
+  max_parallel: 2            # answered at the same time
+  max_queue: 16              # waiting for their turn; one more is refused at once
+  max_wait_seconds: 600      # a request that could not start by then is refused, and told why
+log:    {dir: ~/.lmk/logs}
+```
+
+`~/.lmk/model-configs/<name>.yaml`, every setting (the page's recommended block pastes in as it is):
 
 ```yaml
 model:
@@ -306,23 +323,19 @@ model:
   # context_length: 65536     # the longest prompt lmk accepts, in tokens. Default: the model's maximum; lmk lowers
                              # it if memory is short, and `lmk status` shows the value in use. A smaller value
                              # does not save memory
-  # ngram_table: auto         # Qwen4 / Flash-Next only: a third of their weights is a lookup table read a few rows
+  # ngram_table: auto         # Qwen4-family only: a third of their weights is a lookup table read a few rows
                              # per token. ssd = leave it in the weight files (less memory held; the first read of new
                              # text is slower), memory = load it. auto: a model whose page lists it on SSD gets it
                              # there where the whole model does not fit; `lmk status` shows where it is
-listen: {host: 127.0.0.1, port: 1235}
-cache:  {dir: ~/.lmk/cache, max_size: 200G}     # all models' caches together; when full, what was used longest ago goes first
-requests:
-  max_parallel: 2            # answered at the same time
-  max_queue: 16              # waiting for their turn; one more is refused at once
-  max_wait_seconds: 600      # a request that could not start by then is refused, and told why
-log:    {dir: ~/.lmk/logs}
 ```
+
+A `config.yaml` from before this, with the model's settings in a `model:` section, keeps working; the next `lmk up`
+moves that section to the model's file and keeps the original as `config.yaml.bak-<date>`.
 
 `max_size` is the limit for the whole cache directory, the caches of models you used before included: when it is full, the record used longest ago goes, whichever model it belongs to, and `lmk status` shows the split. One guard on top of it: when the disk has less than 10 GB free, lmk stops
 adding to the cache and gives space back, oldest first.
 
-To switch models: change `model:`, then `lmk up` (it downloads the new model first).
+To switch models: `lmk up --choose`, or change the `model:` line, then `lmk up` (it downloads the new model first).
 
 ## Several requests at once, and memory
 
