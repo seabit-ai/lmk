@@ -1,0 +1,22 @@
+lmk 1f8575d session files from 19b20a7 strata 7db50583b Fri Dec 11 12:48:38 PST 2026
+12:48:40 resident down exit 0
+12:49:09 strata up in 29 s (model id qwen3.8-flash-next-iq3_s, pid 11051)
+12:49:29 strata tasks: {"rounds": 5, "t1": 5, "t2": 5, "t3": 5}
+{"label": "strata", "phase": "a", "step": 0, "prompt_tokens": 10064, "cached_tokens": 0, "completion_tokens": 65, "ttft_s": 13.36, "total_s": 14.05, "finish": "tool_calls", "tool_calls": [["file_read", "{\"path\":\"lmk/server.py\"}"]], "text_start": ""}
+{"label": "strata", "phase": "a", "step": 1, "prompt_tokens": 13859, "cached_tokens": 10059, "completion_tokens": 842, "ttft_s": 5.34, "total_s": 16.21, "finish": "tool_calls", "tool_calls": [["file_read", "{\"path\":\"lmk/admission.py\"}"]], "text_start": "**lmk/server.py:** No obvious concurrency bug of its own \u2014 the shared state (`Admission`, `Board`, `"}
+{"label": "strata", "phase": "a", "step": 2, "prompt_tokens": 16225, "cached_tokens": 13854, "completion_tokens": 1267, "ttft_s": 3.66, "total_s": 19.86, "finish": "tool_calls", "tool_calls": [["file_read", "{\"path\":\"lmk/board.py\"}"]], "text_start": "**lmk/admission.py:** One real defect: a warmup counts toward `max_parallel` in `_blocked` (rule 1) "}
+{"label": "strata", "phase": "a", "step": 3, "prompt_tokens": 21266, "cached_tokens": 16220, "completion_tokens": 744, "ttft_s": 7.09, "total_s": 17.2, "finish": "tool_calls", "tool_calls": [["file_read", "{\"path\":\"lmk/chat.py\"}"]], "text_start": "**lmk/board.py (whose contents are actually the chat/streaming module):** No concurrency bug \u2014 every"}
+{"label": "strata", "phase": "a", "step": 4, "prompt_tokens": 25426, "cached_tokens": 21261, "completion_tokens": 487, "ttft_s": 6.03, "total_s": 12.64, "finish": "tool_calls", "tool_calls": [["file_read", "{\"path\":\"lmk/memory.py\"}"]], "text_start": "**lmk/board.py / lmk/chat.py:** Note the filenames and contents are offset (board.py holds the chat/"}
+{"label": "strata", "phase": "a", "step": 5, "prompt_tokens": 29577, "cached_tokens": 25421, "completion_tokens": 333, "ttft_s": 6.1, "total_s": 10.64, "finish": "tool_calls", "tool_calls": [["file_read", "{\"path\":\"lmk/engine.py\"}"]], "text_start": "**lmk/memory.py (which actually holds the on-disk prompt-cache store):** The store itself is explici"}
+{"label": "strata", "phase": "a", "step": 6, "prompt_tokens": 31144, "cached_tokens": 29572, "completion_tokens": 989, "ttft_s": 2.36, "total_s": 15.31, "finish": "tool_calls", "tool_calls": [["file_read", "{\"path\":\"lmk/clock.py\"}"]], "text_start": "**lmk/engine.py (which actually holds `Board`/`Running`):** One genuine cross-thread race, though mi"}
+{"label": "strata", "phase": "a", "step": 7, "prompt_tokens": 32817, "cached_tokens": 31139, "completion_tokens": 235, "ttft_s": 2.54, "total_s": 5.53, "finish": "tool_calls", "tool_calls": [["file_read", "{\"path\":\"lmk/sampling.py\"}"]], "text_start": "**lmk/clock.py (which actually holds the sampling/seed module):** No concurrency bug. `SeedSource.dr"}
+{"label": "strata", "phase": "a", "step": 8, "prompt_tokens": 34204, "cached_tokens": 32812, "completion_tokens": 1104, "ttft_s": 2.17, "total_s": 17.51, "finish": "tool_calls", "tool_calls": [["file_read", "{\"path\":\"lmk/log.py\"}"]], "text_start": "**lmk/sampling.py (which actually holds the output splitter):** No concurrency bug \u2014 `OutputSplitter"}
+12:51:38 strata phase a exit 0
+12:51:43 spill folder: 1 files,   0B
+12:51:43 strata stopped; restarting
+12:51:50 strata up in 7 s (model id qwen3.8-flash-next-iq3_s, pid 11375)
+{"label": "strata", "phase": "b", "step": 9, "prompt_tokens": 39574, "cached_tokens": 0, "completion_tokens": 1500, "ttft_s": 52.38, "total_s": 72.72, "finish": "length", "tool_calls": [], "text_start": "**lmk/engine.py (the mlx-engine wrapper):** Two genuine cross-thread hazards here, both around state"}
+{"label": "strata", "phase": "b", "step": 10, "prompt_tokens": 45208, "cached_tokens": 39569, "completion_tokens": 1141, "ttft_s": 7.93, "total_s": 23.02, "finish": "tool_calls", "tool_calls": [["file_read", "{\"path\":\"lmk/persistcache.py\"}"]], "text_start": "**lmk/render.py:** No concurrency bug of its own \u2014 it's pure formatting over a status document that "}
+12:53:26 strata phase b exit 0
+12:53:31 spill folder: 1 files,   0B
+12:54:08 done

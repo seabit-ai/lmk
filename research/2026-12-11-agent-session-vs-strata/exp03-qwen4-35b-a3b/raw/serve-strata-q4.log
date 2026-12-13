@@ -1,0 +1,112 @@
+loading the vision encoder ...
+loading the model (the first start takes a minute or two) ...
+[strata] starting the engine: reading the model's weights ...
+[strata] mapping the experts from the model files (about 5 GB, --mmap-experts): they are not loaded into RAM - the OS file cache reads them as the GPU's expert cache fills and as requests need them.
+         YOUR PC CAN BE SLOW OR STOP RESPONDING FOR 1-3 MINUTES NOW - this is normal.
+         Please wait and don't close this window; the server says when it is ready.
+[strata] filling the GPU's expert cache (64 experts, 0.11 GiB of VRAM) ...
+[strata] almost ready ...
+[strata] still starting (22 s) - please wait ...
+[strata] still starting (43 s) - please wait ...
+[strata] thinking level: none (effort "off" in the config; a request, or the Chat settings shared with other apps, can set its own)
+[strata] Monitor: watching GPU 0 (main) (as nvidia-smi numbers them)
+ready: http://127.0.0.1:8080/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 131072 tokens, images on)
+       open http://127.0.0.1:8080/ in a browser to chat; close this window to stop the model
+[strata] done: 1 tokens in 0 s (no speed) (length, cancel=False)
+[strata] reading the prompt: 312 tokens, 10 s so far
+[strata] reading the prompt: 307 of 312 tokens, 14 s so far
+[strata] done: 26 tokens in 15 s (92.1 tok/s) (stop, cancel=False)
+[strata] done: 57 tokens in 1 s (120.2 tok/s) (stop, cancel=False)
+[strata] done: 21 tokens in 1 s (102.0 tok/s) (stop, cancel=False)
+[strata] writing a tool call: file_read: 20 of max 4000 tokens, 80.0 tok/s, 1 s
+[strata] done: 38 tokens in 1 s (113.7 tok/s) (stop, cancel=False)
+[strata] done: 26 tokens in 0 s (112.9 tok/s) (stop, cancel=False)
+[strata] done: 57 tokens in 1 s (122.4 tok/s) (stop, cancel=False)
+[strata] done: 32 tokens in 0 s (103.7 tok/s) (stop, cancel=False)
+[strata] done: 38 tokens in 0 s (111.8 tok/s) (stop, cancel=False)
+[strata] done: 26 tokens in 0 s (113.0 tok/s) (stop, cancel=False)
+[strata] done: 55 tokens in 0 s (121.9 tok/s) (stop, cancel=False)
+[strata] done: 21 tokens in 0 s (105.3 tok/s) (stop, cancel=False)
+[strata] done: 38 tokens in 0 s (114.3 tok/s) (stop, cancel=False)
+[strata] done: 26 tokens in 0 s (112.9 tok/s) (stop, cancel=False)
+[strata] done: 57 tokens in 1 s (122.0 tok/s) (stop, cancel=False)
+[strata] done: 23 tokens in 0 s (106.1 tok/s) (stop, cancel=False)
+[strata] done: 38 tokens in 0 s (114.3 tok/s) (stop, cancel=False)
+[strata] done: 26 tokens in 0 s (112.7 tok/s) (stop, cancel=False)
+[strata] done: 57 tokens in 1 s (122.5 tok/s) (stop, cancel=False)
+[strata] done: 19 tokens in 0 s (94.1 tok/s) (stop, cancel=False)
+[strata] done: 38 tokens in 0 s (114.1 tok/s) (stop, cancel=False)
+[strata] reading the prompt: 2,048 of 9,960 tokens, 5 s so far
+[strata] reading the prompt: 4,096 of 9,960 tokens, 10 s so far
+[strata] reading the prompt: 6,144 of 9,960 tokens, 14 s so far
+[strata] reading the prompt: 8,192 of 9,960 tokens, 19 s so far
+[strata] reading the prompt: 9,955 of 9,960 tokens, 23 s so far
+[strata] done: 39 tokens in 24 s (97.2 tok/s) (stop, cancel=False)
+[strata] reading the prompt: 12,046 of 13,761 tokens, 5 s so far
+[strata] reading the prompt: 13,756 of 13,761 tokens, 9 s so far
+[strata] writing a tool call: file_read: 92 of max 1500 tokens, 94.5 tok/s, 10 s
+[strata] done: 97 tokens in 10 s (95.8 tok/s) (stop, cancel=False)
+[strata] reading the prompt: 15,905 of 16,052 tokens, 5 s so far
+[strata] writing a tool call: file_read: 56 of max 1500 tokens, 100.3 tok/s, 6 s
+[strata] done: 77 tokens in 6 s (103.4 tok/s) (stop, cancel=False)
+[strata] reading the prompt: 18,176 of 20,904 tokens, 5 s so far
+[strata] reading the prompt: 20,224 of 20,904 tokens, 10 s so far
+[strata] reading the prompt: 20,899 of 20,904 tokens, 11 s so far
+[strata] done: 90 tokens in 12 s (99.3 tok/s) (stop, cancel=False)
+[strata] reading the prompt: 23,041 of 24,939 tokens, 5 s so far
+[strata] reading the prompt: 24,934 of 24,939 tokens, 10 s so far
+[strata] done: 78 tokens in 10 s (101.2 tok/s) (stop, cancel=False)
+[strata] reading the prompt: 27,064 of 29,000 tokens, 5 s so far
+[strata] reading the prompt: 28,995 of 29,000 tokens, 10 s so far
+[strata] done: 92 tokens in 11 s (102.7 tok/s) (stop, cancel=False)
+[strata] reading the prompt: 30,468 of 30,473 tokens, 3 s so far
+[strata] done: 97 tokens in 4 s (105.9 tok/s) (stop, cancel=False)
+[strata] reading the prompt: 31,986 of 31,991 tokens, 4 s so far
+[strata] writing a tool call: file_read: 98 of max 1500 tokens, 102.0 tok/s, 5 s
+[strata] done: 113 tokens in 5 s (102.9 tok/s) (stop, cancel=False)
+[strata] reading the prompt: 33,350 of 33,355 tokens, 3 s so far
+[strata] done: 72 tokens in 4 s (115.8 tok/s) (stop, cancel=False)
+
+[strata] stopping (Ctrl+C again to end the engine at once) ...
+[strata] stopped
+loading the vision encoder ...
+loading the model (the first start takes a minute or two) ...
+[strata] starting the engine: reading the model's weights ...
+[strata] mapping the experts from the model files (about 5 GB, --mmap-experts): they are not loaded into RAM - the OS file cache reads them as the GPU's expert cache fills and as requests need them.
+         YOUR PC CAN BE SLOW OR STOP RESPONDING FOR 1-3 MINUTES NOW - this is normal.
+         Please wait and don't close this window; the server says when it is ready.
+[strata] filling the GPU's expert cache (64 experts, 0.11 GiB of VRAM) ...
+[strata] almost ready ...
+[strata] thinking level: none (effort "off" in the config; a request, or the Chat settings shared with other apps, can set its own)
+[strata] Monitor: watching GPU 0 (main) (as nvidia-smi numbers them)
+ready: http://127.0.0.1:8080/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 131072 tokens, images on)
+       open http://127.0.0.1:8080/ in a browser to chat; close this window to stop the model
+[strata] done: 1 tokens in 0 s (no speed) (length, cancel=False)
+[strata] reading the prompt: 2,048 of 38,694 tokens, 5 s so far
+[strata] reading the prompt: 4,096 of 38,694 tokens, 10 s so far
+[strata] reading the prompt: 6,144 of 38,694 tokens, 15 s so far
+[strata] reading the prompt: 8,192 of 38,694 tokens, 19 s so far
+[strata] reading the prompt: 10,240 of 38,694 tokens, 24 s so far
+[strata] reading the prompt: 12,288 of 38,694 tokens, 29 s so far
+[strata] reading the prompt: 14,336 of 38,694 tokens, 33 s so far
+[strata] reading the prompt: 16,384 of 38,694 tokens, 38 s so far
+[strata] reading the prompt: 18,432 of 38,694 tokens, 43 s so far
+[strata] reading the prompt: 20,480 of 38,694 tokens, 48 s so far
+[strata] reading the prompt: 22,528 of 38,694 tokens, 52 s so far
+[strata] reading the prompt: 24,576 of 38,694 tokens, 57 s so far
+[strata] reading the prompt: 26,624 of 38,694 tokens, 62 s so far
+[strata] reading the prompt: 28,672 of 38,694 tokens, 67 s so far
+[strata] reading the prompt: 30,720 of 38,694 tokens, 72 s so far
+[strata] reading the prompt: 32,768 of 38,694 tokens, 76 s so far
+[strata] reading the prompt: 34,816 of 38,694 tokens, 81 s so far
+[strata] reading the prompt: 36,864 of 38,694 tokens, 86 s so far
+[strata] reading the prompt: 38,689 of 38,694 tokens, 90 s so far
+[strata] answering: 90 of max 1500 tokens, 94.1 tok/s, 91 s
+[strata] done: 153 tokens in 92 s (95.7 tok/s) (stop, cancel=False)
+[strata] reading the prompt: 40,894 of 43,972 tokens, 5 s so far
+[strata] reading the prompt: 42,942 of 43,972 tokens, 10 s so far
+[strata] reading the prompt: 43,967 of 43,972 tokens, 12 s so far
+[strata] done: 67 tokens in 13 s (100.6 tok/s) (stop, cancel=False)
+
+[strata] stopping (Ctrl+C again to end the engine at once) ...
+[strata] stopped
