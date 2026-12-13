@@ -44,6 +44,15 @@ means in the product is the next design point.
   and Qwen3.5 122B.
 - A ruling, not a go: the README and model-page changes wait for an explicit go.
 
+### Flash-Next: out of the table, not last in it (owner, 2026-12-12: "agree")
+- Flash-Next leaves both README's model table and the `lmk up --choose` list. Its model page stays; a config with
+  `name: qwen3.8-flash-next-oq4e` still loads, so nobody already on it breaks.
+- The page states both sides, with conditions (M3 Ultra 96 GB, one request at a time): strata reads prompts faster on
+  Flash-Next (ASV-001). On 35B-A3B the reverse holds for reading (~420 against 670–1,320 tok/s, ASV-006) while strata
+  writes about twice as fast (96–104 against 45–70 tok/s), so lmk's win is the agent shape — much read, little written.
+- Rejected: **move it to the end of the table.** The table answers "which should I install"; a row that says "works, but
+  another tool is faster" makes the reader do that sorting themselves.
+
 ## Rejected
 - **Keep closing the speed gap inside lmk** (parallel row prefetch, fewer per-layer evals, Flash-Next's own MTP
   head): each piece is measured or estimated well short of strata, and the decode gap is in MLX's per-token cost.
