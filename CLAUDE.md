@@ -7,7 +7,7 @@
 1. 总是用中文回答 owner（他用英文提问也一样）。**产品里给用户看的字一律英文**：README、配置模板、CLI 输出、报错、日志的 msg。
 2. 本 repo 将来会公开。**不写 owner 的真名**（写 "owner"）；版权与对外署名是 **Seabit AI**（GitHub org `seabit-ai`）。
    机器上的事、私人的事不进本 repo：取自真实会话的实验载荷与原始输出放 owner 的私有笔记 repo，这里只留方法、脚本和数字。
-   （旧文档 `docs/design/2026-09-19-lmk.md`、`2026-09-20-lmk-oobe.md` 和几份早期 research 里还有真名，公开前要清，见 backlog。）
+   （旧文档和早期 research 的原始日志里还有真名，多是 `/Users/<名字>/` 路径：**owner 2026-12-12 裁：不清**，别再提；新写的字照旧不写。）
 3. Git：作者是 agent 账号 `bruce-claw <bruce@seabit.ai>`（来自 owner 机器的全局 git 配置，不在本 repo 里设）。commit message 末尾带
    当次会话给出的 `Co-Authored-By:` 署名行（模型名会变，以会话为准）。在分支上干活：短的主题名（`oobe`、`memory-guard`），合并后删。
    **合进 main 要 owner 明确授权**，而且单独问、最后问（不和别的问题叠在一条消息里）。owner 点名要的单个文档/文件（LICENSE、本文件）可直接提交在 main。
