@@ -1,0 +1,12 @@
+before the server starts: 5.73 GiB of 29.81 GiB of the table in memory (19.2%)
+after load: 5.15 GiB of 29.81 GiB of the table in memory (17.3%)
+A {"file": "dataclasses.py", "promptTokens": 10522, "cachedTokens": 0, "ttftMs": 41204, "readTokS": 255, "pageins": 351172}
+after A: 8.06 GiB of 29.81 GiB of the table in memory (27.0%)
+B {"file": "dataclasses.py", "promptTokens": 10523, "cachedTokens": 0, "ttftMs": 16816, "readTokS": 626, "pageins": 1076}
+after B: 7.33 GiB of 29.81 GiB of the table in memory (24.6%)
+C {"file": "bench", "promptTokens": 4063, "cachedTokens": 0, "ttftMs": 6793, "readTokS": 598, "pageins": 2202}
+after C: 7.35 GiB of 29.81 GiB of the table in memory (24.7%)
+D {"file": "pathlib.py", "promptTokens": 10127, "cachedTokens": 0, "ttftMs": 30555, "readTokS": 331, "pageins": 250403}
+after D: 9.32 GiB of 29.81 GiB of the table in memory (31.3%)
+E {"file": "dataclasses.py", "promptTokens": 10523, "cachedTokens": 0, "ttftMs": 16570, "readTokS": 635, "pageins": 870}
+after E: 8.84 GiB of 29.81 GiB of the table in memory (29.6%)

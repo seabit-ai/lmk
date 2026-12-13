@@ -73,6 +73,14 @@ math 137/138 · code 120/120 · format 29/30 · tools 15/15, 18 s an answer; thi
 26,624 tokens restored in 2.5 s, 3,328 in 2.7 s; inside one life 3,328 tokens in 63 ms. `lmk bench`'s
 "cached prefill" on this model was a continuation from memory, not a disk read (its 4033k tok/s is a clamp).
 
+### NGT-011 — on the 96 GB Mac, a cold read of Flash-Next is slow because of row page-ins, and the rows stay (exp10)
+M3 Ultra 96 GB, Flash-Next oQ4e, table on SSD, 10k-token prompts that miss the prompt cache. New text: 255 and
+331 tok/s (41.2 s and 30.6 s), with 351k and 250k page-ins. The same text again: 626 and 635 tok/s, with about 1k
+page-ins, also after another new text was read in between. bench's probe: 598 tok/s. At most 31% of the 29.8 GiB
+table was in memory, yet the rows a text needed stayed. Derived: about 70 µs per page-in, serial, and 33 page-ins per
+token against 16 rows (weights, scales and biases are separate arrays). This is the case NGT-003 listed as not
+measured. Not measured: fetching rows in parallel; a layout with each row's three parts together.
+
 ### What it would take to ship (read, not built)
 - mlx-vlm's layout list lacks group size 64 (one line; ours to carry in a patch or to send upstream).
 - Somebody has to prepare the directory: hard links + manifest + a changed `config.json`, 25 GB of links, a
