@@ -9,7 +9,9 @@ A warm-up first, then a canary, then the probes, temperature 0, one at a time:
                   cold probe, research/2026-09-22-more-models BNC-001). Reported on its own line.
   cold prefill  — a fixed ~4k-token text behind a random number, so no cached prefix can match
                   (the cache restores up to the longest common prefix; a fresh first token makes that zero)
-  cache hit     — the same request again: the whole prompt comes back from disk
+  cache hit     — the same request again: the prompt comes back from the cache. The server says from where:
+                  still in memory from the last request (`hot`, usually) or read from disk; only a disk read
+                  has a rate worth reporting (a hot restore is ~3 ms: 4k tokens would print as 1,348k tok/s)
   decode        — a short prompt, 400 tokens out: prose (a story), then code (a class). Both, because
                   speculative decoding gains most on code (exp05: 1.49x code, 1.14x prose) — with one prose
                   number a user who turned it on sees almost nothing (owner, 2026-09-24)
@@ -60,7 +62,8 @@ class Probe:
     completion_tokens: int
     first_token_ms: int
     total_ms: int
-    restore_ms: Optional[int] = None   # server-side: the cached part coming back from disk (lmk's usage chunk)
+    restore_ms: Optional[int] = None   # server-side: how long the cached part took to come back (lmk's usage chunk)
+    restore_source: Optional[str] = None  # ... and from where: "disk" / "hot" (memory) / "none"; None from an older lmk
     draft_accepted: Optional[int] = None  # speculative decoding: drafted tokens the model agreed with ...
     draft_drafted: Optional[int] = None   # ... out of how many it drafted; None when no draft model is loaded
     text: str = ""                        # the answer (content deltas joined): what a human would read
@@ -113,10 +116,14 @@ class BenchResult:
     @property
     def hit_tok_s(self) -> Optional[float]:
         """How fast the cached part comes back from disk, from the server's own restore timing.
-        None when the server did not report it (an older lmk)."""
-        if self.hit.restore_ms is None or self.hit.cached_tokens == 0:
+        None when it did not come from disk, or the server did not report it (an older lmk)."""
+        if self.hit.restore_source != "disk" or self.hit.restore_ms is None or self.hit.cached_tokens == 0:
             return None
         return self.hit.cached_tokens / max(1, self.hit.restore_ms) * 1000
+
+    @property
+    def hit_from(self) -> str:
+        return {"disk": "from disk", "hot": "from memory"}.get(self.hit.restore_source, "from the cache")
 
     @property
     def decode_tok_s(self) -> float:
@@ -166,7 +173,7 @@ def _probe(stream: StreamFn, model_id: str, messages: list, max_tokens: int) -> 
     return Probe(prompt_tokens=usage["prompt_tokens"],
                  cached_tokens=(usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0),
                  completion_tokens=usage["completion_tokens"], first_token_ms=first, total_ms=chunks[-1][0],
-                 restore_ms=lmk.get("restore_ms"), draft_accepted=lmk.get("draft_accepted"), draft_drafted=lmk.get("draft_drafted"),
+                 restore_ms=lmk.get("restore_ms"), restore_source=lmk.get("restore_source"), draft_accepted=lmk.get("draft_accepted"), draft_drafted=lmk.get("draft_drafted"),
                  text=text)
 
 
@@ -237,8 +244,14 @@ def markdown_row(r: BenchResult, m: dict, status: dict, date: str) -> str:
         decode = f"{r.decode_tok_s:.1f} tok/s prose · {r.decode_code_tok_s:.1f} code{_accepted(r.decode_code)}"
     wrong = " — **wrong output** (the canary answer did not match)" if r.canary_ok is False else ""
     return (f"| {m['chip']} | {mem} | {model['id']}{settings_note(model)}{wrong} | {model['context_length']:,} | {cold} | "
-            f"{_k(r.hit_tok_s)} tok/s ({r.hit.cached_tokens:,} cached; first token {r.hit_first_token_s:.2f} s) | {decode} | "
+            f"{_hit_cell(r)} ({r.hit.cached_tokens:,} cached; first token {r.hit_first_token_s:.2f} s) | {decode} | "
             f"{status.get('build', '?')} | {str(status.get('engine', '?'))[:7]} | {date} |")
+
+
+def _hit_cell(r: BenchResult) -> str:
+    if r.hit_tok_s is not None:
+        return f"{_k(r.hit_tok_s)} tok/s"
+    return "— from memory" if r.hit.restore_source == "hot" else "?"
 
 
 def _k(tok_s: Optional[float]) -> str:
@@ -248,7 +261,14 @@ def _k(tok_s: Optional[float]) -> str:
 def human_block(r: BenchResult) -> str:
     cold = (f"{r.cold_prefill_tok_s:>7.0f} tokens/s" if r.cold_was_cold
             else f"      —           (seed {r.seed} reused and the cache still had it)")
-    hit = f"{_k(r.hit_tok_s):>7} tokens/s" if r.hit_tok_s is not None else "       ? tokens/s   (this lmk does not report restore time)"
+    if r.hit_tok_s is not None:
+        hit = f"{_k(r.hit_tok_s):>7} tokens/s   ({r.hit.cached_tokens:,} of {r.hit.prompt_tokens:,} from disk; "
+        hit += f"first token {r.hit_first_token_s:.2f} s incl. the last partial block)"
+    elif r.hit.restore_source == "hot":
+        hit = (f"      —           ({r.hit.cached_tokens:,} of {r.hit.prompt_tokens:,} still in memory from the last request: "
+               "nothing read from disk, no rate to report)")
+    else:
+        hit = "       ? tokens/s   (this lmk does not say where the cache came from)"
     lines = []
     if r.canary_ok is True:
         lines.append(f"  answer           matches the reference   ({CANARY_EXPECTED[:13]}… 20)")
@@ -259,11 +279,10 @@ def human_block(r: BenchResult) -> str:
     # first, in seconds: what a step of a conversation costs here. The rates below are for comparing Macs.
     again = f"{r.hit_first_token_s:.2f} s to continue a {r.hit.prompt_tokens:,}-token conversation"
     if r.cold_was_cold:
-        again += f" (reading it the first time took {r.cold.first_token_ms / 1000:.1f} s; now it comes back from disk)"
+        again += f" (reading it the first time took {r.cold.first_token_ms / 1000:.1f} s; now it comes back {r.hit_from})"
     lines.append(f"  next step        {again}")
     lines += [f"  prefill          {cold}",
-             f"  cached prefill   {hit}   ({r.hit.cached_tokens:,} of {r.hit.prompt_tokens:,} from disk; "
-             f"first token {r.hit_first_token_s:.2f} s incl. the last partial block)",
+             f"  cached prefill   {hit}",
              f"  decode, prose    {r.decode_tok_s:>7.1f} tokens/s" + _accepted(r.decode)]
     if r.decode_code is not None:
         lines.append(f"  decode, code     {r.decode_code_tok_s:>7.1f} tokens/s" + _accepted(r.decode_code))

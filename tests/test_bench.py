@@ -12,8 +12,8 @@ def fake_stream(script):
     return run
 
 
-def chunks(first_ms, total_ms, prompt, cached, completion, restore_ms=None, accepted=None, drafted=None, text="x"):
-    lmk = {"restore_ms": restore_ms}
+def chunks(first_ms, total_ms, prompt, cached, completion, restore_ms=None, accepted=None, drafted=None, text="x", source=None):
+    lmk = {"restore_ms": restore_ms, "restore_source": source}
     if drafted is not None:
         lmk.update(draft_accepted=accepted, draft_drafted=drafted)
     return [(first_ms, {"choices": [{"delta": {"content": text}}]}),
@@ -31,7 +31,7 @@ def test_the_three_probes_and_what_is_computed_from_them():
     stream = fake_stream([chunks(300, 500, 20, 0, 8),                # warm-up
                           CANARY_OK(),
                           chunks(12_775, 14_143, 4060, 0, 32),      # cold: 4060 uncached in 12.8 s
-                          chunks(450, 1_800, 4060, 4060, 32, restore_ms=72),  # hit: all cached, back from disk in 72 ms
+                          chunks(450, 1_800, 4060, 4060, 32, restore_ms=72, source="disk"),  # hit: all cached, back from disk in 72 ms
                           chunks(422, 17_869, 66, 0, 400),          # decode, prose: 400 tokens in 17.4 s after ttft
                           CODE_CHUNKS()])
     r = bench.run_bench(stream, "m", seed=7)
@@ -68,7 +68,7 @@ def test_a_reused_seed_that_hits_the_cache_is_reported_as_such_not_as_a_cold_num
 
 
 def test_markdown_row_carries_the_conditions_next_to_the_numbers():
-    r = bench.BenchResult(seed=1, warmup=bench.Probe(20, 0, 8, 300, 500), cold=bench.Probe(4060, 0, 32, 12_775, 14_143), hit=bench.Probe(4060, 4060, 32, 450, 1800, restore_ms=72),
+    r = bench.BenchResult(seed=1, warmup=bench.Probe(20, 0, 8, 300, 500), cold=bench.Probe(4060, 0, 32, 12_775, 14_143), hit=bench.Probe(4060, 4060, 32, 450, 1800, restore_ms=72, restore_source="disk"),
                           decode=bench.Probe(66, 0, 400, 422, 17_869))
     row = bench.markdown_row(r, {"chip": "Apple M3 Ultra", "memory_gb": 96},
                              {"model": {"id": "qwen3.8-27b-4bit", "context_length": 262144}, "build": "v0.1.0",
@@ -99,7 +99,7 @@ def test_the_row_and_the_banner_say_which_switches_were_on_and_how_much_the_draf
 
 def test_human_block_is_three_numbers_and_flags_a_slow_warm_up_only_when_it_happened():
     fast = bench.BenchResult(seed=1, warmup=bench.Probe(20, 0, 8, 300, 500), cold=bench.Probe(4060, 0, 32, 12_775, 14_143),
-                             hit=bench.Probe(4060, 3840, 32, 1_010, 1_800, restore_ms=72), decode=bench.Probe(66, 0, 400, 422, 17_869))
+                             hit=bench.Probe(4060, 3840, 32, 1_010, 1_800, restore_ms=72, restore_source="disk"), decode=bench.Probe(66, 0, 400, 422, 17_869))
     # the first line is in seconds — what a step costs on this Mac; the rates after it are for comparing Macs
     assert bench.human_block(fast) == ("  next step        1.01 s to continue a 4,060-token conversation "
                                        "(reading it the first time took 12.8 s; now it comes back from disk)\n"
@@ -110,6 +110,26 @@ def test_human_block_is_three_numbers_and_flags_a_slow_warm_up_only_when_it_happ
                                        "  answers start    prose ''")
     slow = bench.BenchResult(seed=1, warmup=bench.Probe(20, 0, 8, 37_000, 37_500), cold=fast.cold, hit=fast.hit, decode=fast.decode)
     assert bench.human_block(slow).endswith("(the warm-up request took 37 s: the weights had to be paged back in; not counted)")
+
+
+def test_a_hit_still_in_memory_has_no_disk_rate_and_says_where_it_came_from():
+    """Backlog 2026-12-10: the hit right after the cold probe comes back from memory (the server's `hot` restore,
+    ~3 ms), and bench printed "now it comes back from disk" with a rate of millions of tokens/s."""
+    hot = bench.BenchResult(seed=1, warmup=bench.Probe(20, 0, 8, 300, 500), cold=bench.Probe(4045, 0, 32, 2_967, 3_100),
+                            hit=bench.Probe(4045, 4044, 32, 106, 300, restore_ms=3, restore_source="hot"),
+                            decode=bench.Probe(66, 0, 400, 422, 17_869))
+    assert hot.hit_tok_s is None
+    block = bench.human_block(hot)
+    assert "now it comes back from memory)" in block and "comes back from disk" not in block and "tokens/s   (" not in block
+    assert ("  cached prefill         —           (4,044 of 4,045 still in memory from the last request: "
+            "nothing read from disk, no rate to report)") in block
+    row = bench.markdown_row(hot, {"chip": "c", "memory_gb": 96}, {"model": {"id": "m", "context_length": 1}}, "d")
+    assert "| — from memory (4,044 cached; first token 0.11 s) |" in row
+    older = bench.BenchResult(seed=1, warmup=hot.warmup, cold=hot.cold, decode=hot.decode,
+                              hit=bench.Probe(4045, 4044, 32, 106, 300, restore_ms=3))     # a server that does not say where
+    assert older.hit_tok_s is None and "now it comes back from the cache)" in bench.human_block(older)
+    assert "(this lmk does not say where the cache came from)" in bench.human_block(older)
+    assert "| ? (4,044 cached;" in bench.markdown_row(older, {"chip": "c", "memory_gb": 96}, {"model": {"id": "m", "context_length": 1}}, "d")
 
 
 def test_a_shared_turn_header_of_a_few_cached_tokens_is_still_a_cold_run():

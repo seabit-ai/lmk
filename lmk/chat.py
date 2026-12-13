@@ -249,9 +249,11 @@ def run_chat(engine: Engine, body: dict, identity: CallerIdentity,
     usage = {"prompt_tokens": stats.prompt_tokens, "completion_tokens": stats.completion_tokens,
              "total_tokens": stats.prompt_tokens + stats.completion_tokens,
              "prompt_tokens_details": {"cached_tokens": stats.cached_tokens}}
-    # lmk's own timing next to the standard usage: how long the cached part took to come back
-    # from disk (what a client cannot see from outside; `lmk bench` reads it)
+    # lmk's own timing next to the standard usage: how long the cached part took to come back, and from
+    # where — "disk", "hot" (still in memory from the last request) or "none" (what a client cannot see
+    # from outside; `lmk bench` reads both)
     lmk_fields = {"restore_ms": state["restore_ms"], "first_token_ms": state["first_ms"],
+                  "restore_source": (stats.context_check or {}).get("restore_source"),
                   "seed": prepared.sampling.get("seed")}
     if stats.draft_drafted is not None:
         lmk_fields.update(draft_accepted=stats.draft_accepted, draft_drafted=stats.draft_drafted)

@@ -494,10 +494,11 @@ def test_the_context_check_lands_in_the_done_line_of_a_chat_and_a_warmup(capsys)
     srv, engine, _ = serve(TEXT_TURN, stats=GenerationStats(prompt_tokens=84898, cached_tokens=83712,
                                                             completion_tokens=5, context_check=CHECK))
     try:
-        post(srv, {"model": "kitten-27b", "messages": []}).read()
+        answer = json.loads(post(srv, {"model": "kitten-27b", "messages": []}).read())
         post_path(srv, "/lmk/v1/warmup", {"model": "kitten-27b", "messages": [{"role": "user", "content": "hi"}]})
     finally:
         srv.shutdown()
+    assert answer["lmk"]["restore_source"] == "disk"   # the client sees where the cache came from (`lmk bench` reads it)
     logged = [json.loads(l) for l in capsys.readouterr().err.splitlines() if l.startswith("{")]
     for event in ("LmkChatDone", "LmkWarmupDone"):
         done = [l for l in logged if l["event"] == event][0]

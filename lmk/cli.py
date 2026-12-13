@@ -343,7 +343,7 @@ def _smoke(cfg: LmkConfig) -> Optional[str]:
 
 def _first_bench(url: str, status: dict) -> None:
     """The first start of a model on this Mac goes on to measure it (design 2026-12-07-first-run §C): the one
-    moment a new user sees, on their own Mac, that the answer is right and a conversation picks up from disk.
+    moment a new user sees, on their own Mac, that the answer is right and a conversation picks up where it left off.
     Never fails `lmk up`: lmk is up either way."""
     from lmk import bench
 

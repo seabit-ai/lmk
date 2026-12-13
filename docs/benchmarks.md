@@ -3,7 +3,9 @@
 What `lmk bench` measures, from outside the service over HTTP, one request at a time, `temperature: 0`:
 
 - **cold prefill** — a fixed ~4k-token text behind a random number, so nothing in the cache matches: tokens/s of reading a prompt lmk has never seen.
-- **cached prefill** — the same request again: tokens/s at which the cached part comes back from disk (the server's own restore timing). The first-token time next to it is what a client waits: the cache restores to the last 256-token boundary, so up to 255 tokens are still computed, plus HTTP.
+- **cached prefill** — the same request again: tokens/s at which the cached part comes back from disk (the server's own restore timing). The first-token time next to it is what a client waits: the cache restores to the last 256-token boundary, so up to 255 tokens are still computed, plus HTTP. Since the server keeps the last request's cache in memory, the same request again usually comes
+  back from there instead of from disk, in a few milliseconds: such a row has no rate, it says `— from memory` and keeps the
+  first-token time. The rows with a rate were read from disk: 3,840 cached is the 256-token boundary a disk restore stops at.
 - **decode** — a short prompt, 400 tokens out: tokens/s while writing. Measured twice, on prose (a story) and on code (a class):
   speculative decoding gains most on code, so one prose number would hide it. Where a draft model was in use, the share of
   drafted tokens the model accepted is next to the code number.
