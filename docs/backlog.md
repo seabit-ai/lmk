@@ -20,6 +20,7 @@
 | kitten 调用方身份头（`X-Lmk-Purpose` / `X-Lmk-Ref-Id`），kitten 集成测试从 `/lmk/v1/status` 读回名字 | 完成，已合 kitten main | kitten `merge cce7615` |
 | repo | `github.com/seabit-ai/lmk`，公开（2026-09-22 起，v0.1.0），MIT；当前 `v0.7.1`。`brew install seabit-ai/tap/lmk` 或 `curl \| sh`；owner 机器 `make install` 部署，launchd 常驻 | — |
 | n-gram 嵌入表留在 SSD（`model.ngram_table`，Qwen4 家族）+ 上表 `qwen3.8-flash-next-oq4e`（96 GB 起，表自动留 SSD） | 完成，已合 main（2026-12-10）；96 GB 以外的机器都没实测 | `docs/design/2026-12-09-ngram-table-on-ssd.md`、`research/2026-12-09-ngram-table-on-ssd/` |
+| 一个模型一个配置文件（`~/.lmk/model-configs/<name>.yaml`，config.yaml 只留 `model: <name>` 一行；`lmk up` 把老配置迁一次并留备份）+ Flash-Next 退出 README 表与 `--choose`（页留着，写明 strata 在这台机器上更快） | 分支 `per-model-config`，单测/lint/itest 过（itest 13 过 5 跳），owner 机器上迁移 + `--choose` 切到 Qwen4 照用户跑过（2026-12-12），**未合**；Flash-Next 页链接的 research 在分支 `agent-vs-strata` 上 | `docs/design/2026-12-12-per-model-config.md`、`docs/design/2026-12-11-lmk-after-strata.md` |
 | `model.experimental_speed_projection`（strata 的 control vector 搬到 lmk：一个路径键，Flash-Next 专用，文件用户自己拿） | 分支 `refusal-direction` 实现并验收完（exp08），**未合**；fork `lmk` = `ad2fd74` **未 push**（`ENGINE_COMMIT` 已指向它，owner 要先 push fork）；没在 owner 机器上 `make install` | `docs/design/2026-12-10-experimental-speed-projection.md`、`research/2026-12-10-refusal-direction/` |
 
 测试：单测 214、跳过 8（`make test`，468ed98）。集成测试与真机验收的数字按功能分散记在各自 `research/` 里，不在此复述。
@@ -32,7 +33,7 @@
   2-token 校验约等于两步。把它换成普通批量乘法后端到端散文 1.18×、代码 1.32×，接受率不变，agent 任务全对（FMT-014）。
 - 开草稿后贪心答案与不开时 8/8 不同（打不打补丁都一样）；质量评测没做。
 - 待 owner 定：做不做成功能、补丁放 fork 还是提上游、拆头放在哪一步、与 speed projection 互斥要不要改。
-- 另欠：`lmk up --choose` 换模型后留下不合适的 `speculative_decoding` / `draft_weights`，服务干净退出起不来（未修）。
+- ~~`lmk up --choose` 换模型后留下不合适的 `speculative_decoding` / `draft_weights`~~：分支 `per-model-config` 起每个模型自己一个文件，换模型不再带着上一个的设置。
 
 ## 2026-12-10 experimental speed projection：还欠的
 - 没验收的形状：比三个 agent 任务更长的会话、带图片的请求、96 GB 以外的机器、别的向量文件。
@@ -244,7 +245,7 @@ owner 已同意方向（2026-09-25），SAD 还没开题。引擎侧已有 `json
 - Qwen4 在 32 GB 的 Mac 上自动把表留 SSD、README 从 32 GB 起列它（owner 裁，2026-12-10，设计 §6）。**32 GB 真机没跑过**：唯一一次模拟没结果（NGT-004），模型页用粗体写明了。有真机就跑一遍，把页上的 77k 和速度换成实测。
 - `lmk bench` 在服务端从内存接续（`restoreSource: hot`）时仍印 "now it comes back from disk" 和一个 cached prefill 速度（Flash-Next 上印出 4033k tok/s）。
   benchmarks.md 里 Flash-Next 那行的 cached 数是 exp09 另量的。
-- `lmk up` 列表顺序：Flash-Next 排第三（没动 owner 定的头两行）；要不要按"新的在上"提到第一，owner 定。
+- `lmk up` 列表顺序：Flash-Next 已退出列表（owner 2026-12-12，分支 `per-model-config`），按名字仍能加载。
 - TensorFold 3-bit 那份（91 GB，不能用）和 Jundot 这份（108 GB）都还在本机 HF cache 里；前者可删，owner 定。
 - 模型来源按"整份下载装不装得下"在下载前判断：`model.repo` 给的 Qwen4 家族模型，下载前不知道表多大，装不下整份就拒绝下载（实测表里的模型按 `ngram_table_gb` 放行）。
 
