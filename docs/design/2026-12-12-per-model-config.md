@@ -1,0 +1,31 @@
+# One config file per model
+
+Date 2026-12-12. SAD with the owner. Status: point 1 decided; the rest open. A ruling, not a go.
+
+## Why
+- `lmk up --choose` rewrites only the `name:` line (`configfiles.set_model_name`). Keys that belong to the old model stay;
+  one of them, `draft_weights`, is refused for a tested model (`config.py`), so the service exits cleanly and does not come
+  back. Logged twice in the backlog (2026-12-10), never fixed.
+- The owner keeps nine `config.yaml.bak-*` copies in `~/.lmk/`: switching between models and wanting each one's tuning
+  back is real use, done by hand today.
+- The line already exists in the file: every key that follows the model lives under `model:` (name / repo / path,
+  thinking, reasoning_effort, kv_cache_bits, speculative_decoding, draft, draft_weights, draft_tokens, ngram_table,
+  context_length, experimental_speed_projection); `listen`, `cache`, `requests`, `log` belong to the machine.
+
+## 1. The split (owner, 2026-12-12: "agree, A")
+Each model gets its own file holding exactly what is today the `model:` section. The main config names which one is in
+use in a single line. `--choose` creates the file from the model page's recommended configuration when it does not exist
+yet, then changes that line; switching back finds the earlier settings untouched. The cache identity does not change: it
+is computed from the model and the values, not from which file they came from.
+
+Rejected:
+- **B: one file, `--choose` replaces the whole `model:` section and keeps the old one aside.** Smallest change, but
+  switching back means digging the old section out — half of what the owner does by hand with `.bak` files.
+- **C: several model sections in one file, one marked active.** Every model's settings in one place invites editing
+  the wrong section.
+
+## Open
+- 2. Where the files live and what they are called (`~/.lmk/models/` is taken: local model folders).
+- 3. What the main config's line looks like, and what a model file may and may not contain.
+- 4. Moving an existing single-file config over.
+- 5. `config.yaml.example`: one example or two.
