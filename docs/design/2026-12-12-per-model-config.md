@@ -1,6 +1,6 @@
 # One config file per model
 
-Date 2026-12-12. SAD with the owner. Status: points 1–4 decided; the rest open. A ruling, not a go.
+Date 2026-12-12. SAD with the owner. Status: points 1–5 decided. A ruling, not a go.
 
 ## Why
 - `lmk up --choose` rewrites only the `name:` line (`configfiles.set_model_name`). Keys that belong to the old model stay;
@@ -56,5 +56,13 @@ Rejected: **refuse the old shape** (an upgrade stops the service, and the user d
 `lmk migrate`** (a decision the user should not have to make, one more command to know); **move only on `--choose`**
 (two shapes live on users' machines for good, and every report starts with "which one is yours").
 
-## Open
-- 5. `config.yaml.example`: one example or two.
+## 5. Examples (owner, 2026-12-12: "agree")
+Two, each the shape of the file it shows, both rewritten at every `lmk up`:
+- `~/.lmk/config.yaml.example`: the main config — `model: <default>` with the tested names as commented lines, then
+  `listen`, `cache`, `requests`, `log`.
+- `~/.lmk/model-configs/model.yaml.example`: a model file with every model key, wording as today's `model:` section.
+  Only `*.yaml` in that folder is a model file.
+- A model file lmk writes (the page's two or three lines) starts with a comment pointing at `model.yaml.example`.
+
+Rejected: **one example with the model file as a commented block** — the example stops being a config that runs, and
+copying the model part means uncommenting and re-indenting.
