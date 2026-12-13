@@ -1,6 +1,6 @@
 # One config file per model
 
-Date 2026-12-12. SAD with the owner. Status: points 1–3 decided; the rest open. A ruling, not a go.
+Date 2026-12-12. SAD with the owner. Status: points 1–4 decided; the rest open. A ruling, not a go.
 
 ## Why
 - `lmk up --choose` rewrites only the `name:` line (`configfiles.set_model_name`). Keys that belong to the old model stay;
@@ -44,6 +44,17 @@ changes path, for no gain to the user).
 
 Rejected: **keys at the top level, no `model:` wrapper** — one less indent, but the page's block no longer pastes as is.
 
+## 4. Moving an existing config over (owner, 2026-12-12: "agree")
+- `lmk serve` reads both shapes: `model:` as a section is the old one, as a name points at the file. After an upgrade the
+  service launchd starts keeps running on the old file.
+- `lmk up` on an old file moves it once: the `model:` section's text, comments included, into
+  `model-configs/<name>.yaml`; one line `model: <name>` in its place; the original kept as `config.yaml.bak-<date>`; one
+  line printed saying where the settings went. `lmk up` is the command the user types and already writes the config.
+- README and the example show the new shape only.
+
+Rejected: **refuse the old shape** (an upgrade stops the service, and the user does not see why); **a separate
+`lmk migrate`** (a decision the user should not have to make, one more command to know); **move only on `--choose`**
+(two shapes live on users' machines for good, and every report starts with "which one is yours").
+
 ## Open
-- 4. Moving an existing single-file config over.
 - 5. `config.yaml.example`: one example or two.
