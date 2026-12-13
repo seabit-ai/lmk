@@ -1,6 +1,6 @@
 # One config file per model
 
-Date 2026-12-12. SAD with the owner. Status: points 1–2 decided; the rest open. A ruling, not a go.
+Date 2026-12-12. SAD with the owner. Status: points 1–3 decided; the rest open. A ruling, not a go.
 
 ## Why
 - `lmk up --choose` rewrites only the `name:` line (`configfiles.set_model_name`). Keys that belong to the old model stay;
@@ -33,7 +33,17 @@ Rejected: **`~/.lmk/` itself** (mixed in with `app`, `bin`, `python`); **`models
 applies", here one does); **moving `config.yaml` into a new `config/` folder** (every existing install and document
 changes path, for no gain to the user).
 
+## 3. The line and the file (owner, 2026-12-12: "agree")
+- Main config: `model: qwen4-35b-a3b-4bit` — the file's name in `model-configs/`, without `.yaml`.
+- A model file has the same shape as the model page's Recommended configuration: a `model:` section with the keys under
+  it. The page's block pastes as a file unchanged, and an old config's `model:` section moves over unchanged.
+- A model file holds the `model:` section and nothing else; `listen`, `cache` or any other section there is an error
+  naming the line, not merged (otherwise one key can have two values and a rule for which wins).
+- The model id clients send still comes from `name` / `repo` / `path` inside; the file name is a label, renaming it
+  changes nothing for clients.
+
+Rejected: **keys at the top level, no `model:` wrapper** — one less indent, but the page's block no longer pastes as is.
+
 ## Open
-- 3. What the main config's line looks like, and what a model file may and may not contain.
 - 4. Moving an existing single-file config over.
 - 5. `config.yaml.example`: one example or two.
