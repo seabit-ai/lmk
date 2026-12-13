@@ -23,6 +23,10 @@ Rejected:
   switching back means digging the old section out — half of what the owner does by hand with `.bak` files.
 - **C: several model sections in one file, one marked active.** Every model's settings in one place invites editing
   the wrong section.
+- **D: write a file for every tested model up front** (owner asked, 2026-12-13; kept as decided: "Ok"). Files are never
+  overwritten, so the recommendation would freeze on the install day for models not used yet; models that do not fit or
+  were never downloaded leave files nobody needs. Editing the `model:` line by hand already works: `lmk up` writes a
+  tested model's file from its page when it is missing.
 
 ## 2. Where they live (owner, 2026-12-12: "agree")
 `~/.lmk/model-configs/<name>.yaml`, next to `config.yaml`. The file name is the name the main config's line uses. For a
@@ -64,5 +68,9 @@ Two, each the shape of the file it shows, both rewritten at every `lmk up`:
   Only `*.yaml` in that folder is a model file.
 - A model file lmk writes (the page's two or three lines) starts with a comment pointing at `model.yaml.example`.
 
-Rejected: **one example with the model file as a commented block** — the example stops being a config that runs, and
+Rejected: **the tested names as commented lines in `config.yaml` itself** (my proposal, 2026-12-13, withdrawn): the
+seeded config full of comments is what the owner called noise on 2026-09-22; the list lives in the example and in
+`lmk up --choose`.
+
+Also rejected: **one example with the model file as a commented block** — the example stops being a config that runs, and
 copying the model part means uncommenting and re-indenting.
