@@ -1,6 +1,6 @@
 # One config file per model
 
-Date 2026-12-12. SAD with the owner. Status: point 1 decided; the rest open. A ruling, not a go.
+Date 2026-12-12. SAD with the owner. Status: points 1–2 decided; the rest open. A ruling, not a go.
 
 ## Why
 - `lmk up --choose` rewrites only the `name:` line (`configfiles.set_model_name`). Keys that belong to the old model stay;
@@ -24,8 +24,16 @@ Rejected:
 - **C: several model sections in one file, one marked active.** Every model's settings in one place invites editing
   the wrong section.
 
+## 2. Where they live (owner, 2026-12-12: "agree")
+`~/.lmk/model-configs/<name>.yaml`, next to `config.yaml`. The file name is the name the main config's line uses. For a
+tested model it is the model's name (`qwen4-35b-a3b-4bit.yaml`), and that is what lmk writes; for a HuggingFace repo or
+a local folder the user picks the name and writes `repo:` or `path:` inside.
+
+Rejected: **`~/.lmk/` itself** (mixed in with `app`, `bin`, `python`); **`models.d/`** (`.d` means "every file in here
+applies", here one does); **moving `config.yaml` into a new `config/` folder** (every existing install and document
+changes path, for no gain to the user).
+
 ## Open
-- 2. Where the files live and what they are called (`~/.lmk/models/` is taken: local model folders).
 - 3. What the main config's line looks like, and what a model file may and may not contain.
 - 4. Moving an existing single-file config over.
 - 5. `config.yaml.example`: one example or two.
